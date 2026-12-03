@@ -1,0 +1,18 @@
+project:
+  uuid: 5c731dd8-d434-44e4-be7b-4e8416cce2c8
+  slug: saltline
+  node_id: cf0113fe75e6
+  build_id: 0d75550b-d725-5ae9-8f6c-744a8f3bd059
+mission_type_activations:
+- software-dev
+- documentation
+- research
+- plan
+vcs:
+  type: git
+agents:
+  available:
+  - claude
+  auto_commit: true
+  lint_on_edit: false
+charter: .kittify/charter/charter.yaml
