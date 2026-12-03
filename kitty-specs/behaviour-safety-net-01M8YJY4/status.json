@@ -58,6 +58,9 @@
       "last_event_id": "01M8Z4PWST3338FYJ3R4TK5X2B",
       "last_transition_at": "2026-12-03T23:44:21.818890+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: three projects + snapshot policy; four scenes via WP01 driver; tolerance measured (threshold 0.1, maxDiffPixelRatio 0.0005, 10/10); references 4.0 MB created only by explicit update run; deliberate dist change caught 3/3; boot 3/3 in 39 s parallel (baseline 85 s serial)."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 15521,
