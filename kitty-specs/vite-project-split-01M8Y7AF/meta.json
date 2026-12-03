@@ -1,0 +1,15 @@
+{
+  "coordination_branch": "kitty/mission-vite-project-split-01M8Y7AF",
+  "created_at": "2026-12-03T15:10:46.702630+00:00",
+  "flattened": false,
+  "friendly_name": "Split Saltline into a Vite project",
+  "mission_id": "01M8Y7AFWR5N8SD65NZW3SBDF5",
+  "mission_number": null,
+  "mission_slug": "vite-project-split-01M8Y7AF",
+  "mission_type": "software-dev",
+  "purpose_context": "Saltline currently lives in one 1.4 MB HTML file with three.js pasted inline, which makes it hard to change safely. This mission restructures it into separate source files with a build step and automated boot checks, so future gameplay work can be made, reviewed and verified with confidence. Players should notice no difference.",
+  "purpose_tldr": "Turn the single captured index.html into a maintainable Vite project without changing how the game plays or looks.",
+  "slug": "vite-project-split-01M8Y7AF",
+  "target_branch": "feat/vite-project-split",
+  "topology": "coord"
+}
