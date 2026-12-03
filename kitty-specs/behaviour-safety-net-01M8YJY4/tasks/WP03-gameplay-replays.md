@@ -220,7 +220,15 @@ structured mismatches (contracts/replay-format.md).
 ### Subtask T014 – Author the movement-and-interaction replay script
 
 **Purpose**: Exact-compare replay covering idle, walk, sprint, jump, crouch,
-mouse turn, relay approach and interaction (FR-005, contracts/replay-format.md).
+keyboard turn, relay approach and interaction (FR-005, contracts/replay-format.md).
+
+**Use keyboard input only (WP01 review finding).** Synthetic mouse events have no
+effect under the driver: the game reads the mouse only under pointer lock, and a
+click's lock request falls back to drag mode after a 1200 ms real-time timeout,
+which is not repeatable under frame stepping. The game's own key bindings cover
+the same actions: `ArrowLeft`/`ArrowRight` or `KeyJ`/`KeyL` turn, `ArrowUp`/
+`ArrowDown` or `KeyI`/`KeyK` look up/down, `Enter` fires. Replays must contain no
+`mousemove`, `mousedown` or `mouseup` events.
 
 **Steps**:
 
@@ -237,10 +245,11 @@ mouse turn, relay approach and interaction (FR-005, contracts/replay-format.md).
    - sprint (`ShiftLeft` held) during part of the walk,
    - strafe with `KeyA`/`KeyD`,
    - jump (`Space`) and crouch (`KeyC` or `ControlLeft`, released),
-   - mouse-look turn via `mousemove` events (`dx`, `dy`),
+   - turn by holding `ArrowLeft`/`ArrowRight` (keydown, then keyup some frames
+     later); record the resulting `player.yaw` change,
    - approach the nearest relay: read `__G.level.objectives` and the player's
      start (`__G.level.playerStart`) during authoring, compute the heading,
-     then bake frame-keyed key/mouse inputs that walk to it,
+     then bake frame-keyed key inputs that walk to it,
    - hold `KeyE` until the relay is cut (assert `run.relays[i].cut` becomes
      true and `run.cut` increments; release `E` before the end).
 3. Invariants (data-model.md): frames non-decreasing; every `keydown` has a
@@ -286,8 +295,8 @@ unchanged and no enemy reached an attacking mode; 3/3 identical snapshots
 
 1. Build `tests/replays/firing.json`: canonical URL (autostart, noaudio, shot,
    seed, dt), `frames` sufficient to engage at least one enemy (measure),
-   `inputs` including mouse movement to aim and `mousedown`/`mouseup` button 0
-   to fire, and `KeyR` to reload; release every key and button before the end.
+   `inputs` including arrow keys (or `KeyJ`/`KeyL`, `KeyI`/`KeyK`) to aim and
+   `Enter` keydown/keyup to fire, and `KeyR` to reload; release every key and button before the end.
 2. `expect.mode: 'tolerance'`; choose fields and bounds from 10 measured runs:
    - `enemies.alive` → `{ min: measured − 1, max: measured + 1 }` (or `abs: 1`)
    - `enemies.totalHp` → `abs` of a measured small range (weapon randomness)
