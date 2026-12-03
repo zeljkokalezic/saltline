@@ -43,6 +43,7 @@ owned_files:
 - scripts/extract-capture.mjs
 - tests/unit/fidelity.test.js
 - tests/fixtures/capture-hashes.json
+agent: claude
 role: implementer
 tags: []
 task_type: implement

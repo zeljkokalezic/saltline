@@ -39,6 +39,7 @@ owned_files:
 - vite.config.js
 - vitest.config.js
 - .gitignore
+agent: claude
 role: implementer
 tags: []
 task_type: implement

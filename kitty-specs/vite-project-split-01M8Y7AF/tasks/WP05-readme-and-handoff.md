@@ -28,6 +28,7 @@ execution_mode: code_change
 model: ''
 owned_files:
 - README.md
+agent: claude
 role: communicator
 tags: []
 task_type: implement

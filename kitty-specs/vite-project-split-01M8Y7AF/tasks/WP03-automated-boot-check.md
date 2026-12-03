@@ -36,6 +36,7 @@ owned_files:
 - playwright.config.js
 - tests/e2e/boot-check.js
 - tests/e2e/boot.spec.js
+agent: claude
 role: implementer
 tags: []
 task_type: implement

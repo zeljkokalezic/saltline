@@ -28,6 +28,7 @@ execution_mode: code_change
 model: ''
 owned_files:
 - scripts/bench-compare.mjs
+agent: claude
 role: implementer
 tags: []
 task_type: implement
