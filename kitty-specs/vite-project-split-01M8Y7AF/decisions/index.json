@@ -49,6 +49,31 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-03T15:16:27.908192Z",
+      "decision_id": "01M8Y7MX44TZKDBE9WBQ7YFHXN",
+      "final_answer": "Install current Node Active LTS via nvm (per-user), pinned in .nvmrc",
+      "input_key": "node_runtime_install",
+      "mission_id": "01M8Y7AFWR5N8SD65NZW3SBDF5",
+      "mission_slug": "vite-project-split-01M8Y7AF",
+      "opened_by": "cli",
+      "options": [
+        "Install current Node Active LTS via nvm (per-user)",
+        "Install via distro package manager",
+        "Owner installs Node themselves",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Node.js and npm are not installed on this machine (Python Playwright 1.65 with Chromium is). The charter's tooling (Vite, Vitest, Playwright Test) needs Node. How should Node be provided?",
+      "rationale": null,
+      "resolved_at": "2026-12-03T15:17:17.733040Z",
+      "resolved_by": null,
+      "slot_key": "plan.environment.node-runtime",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01M8Y7AFWR5N8SD65NZW3SBDF5",
