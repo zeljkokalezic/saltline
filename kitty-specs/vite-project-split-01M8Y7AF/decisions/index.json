@@ -1,0 +1,56 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-03T15:11:18.638510Z",
+      "decision_id": "01M8Y7BF3EE41Z58GYG86MB6MF",
+      "final_answer": "Restructure as-is, untangle later",
+      "input_key": "source_reconstruction_scope",
+      "mission_id": "01M8Y7AFWR5N8SD65NZW3SBDF5",
+      "mission_slug": "vite-project-split-01M8Y7AF",
+      "opened_by": "cli",
+      "options": [
+        "Restructure as-is, untangle later",
+        "Also separate three.js",
+        "Full readable reconstruction now",
+        "Original sources exist",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "The game script is a minified bundle with three.js and game code merged together. How far should this mission go: (A) restructure as-is: Vite project, CSS and HTML split out, the minified bundle kept as one JS file, plus smoke test and tooling; later missions untangle the code; (B) also separate three.js from the game code and swap in the npm package; (C) full reconstruction into readable, named game modules now; or do original unminified sources exist?",
+      "rationale": null,
+      "resolved_at": "2026-12-03T15:13:01.784453Z",
+      "resolved_by": null,
+      "slot_key": "specify.scope.source-reconstruction",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-03T15:13:18.210167Z",
+      "decision_id": "01M8Y7F3W2PFYR499KGN1SD1XP",
+      "final_answer": "Drop it",
+      "input_key": "artifact_version_banner",
+      "mission_id": "01M8Y7AFWR5N8SD65NZW3SBDF5",
+      "mission_slug": "vite-project-split-01M8Y7AF",
+      "opened_by": "cli",
+      "options": [
+        "Drop it",
+        "Keep it unchanged",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "The captured page ends with a 'Version 8 \u00b7 the one-shotted build / Back to the updated version' banner from the artifact's version history (its button only reloads the page). Keep it, or drop it in the Vite project?",
+      "rationale": null,
+      "resolved_at": "2026-12-03T15:13:38.386927Z",
+      "resolved_by": null,
+      "slot_key": "specify.scope.artifact-version-banner",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01M8Y7AFWR5N8SD65NZW3SBDF5",
+  "version": 1
+}
