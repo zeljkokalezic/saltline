@@ -31,7 +31,7 @@ Then playtest (SALT-002). Handy URLs:
 - `?seed=4207` — fixed world seed
 - `?noaudio=1` — mute
 - `?q=<preset>` — force a quality preset
-- `?bench` — built-in benchmark overlay
+- `?bench=1` (or `#bench`) — built-in benchmark overlay; a bare `?bench` does not enable it
 
 ## Frame-rate comparison against the original (owner, real GPU)
 

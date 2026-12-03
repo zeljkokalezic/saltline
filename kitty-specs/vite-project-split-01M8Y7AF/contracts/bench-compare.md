@@ -1,5 +1,7 @@
 # Contract: benchmark comparison (`npm run bench`)
 
+> Correction (2026-12-03, found in WP04): the game enables bench mode with `!!params.bench || location.hash === "#bench"`, so a bare `?bench` (empty value) does NOT enable it. Use `?bench=1` (or `#bench`). Same check in the c27501f capture, so the comparison stays like-for-like.
+
 Owner-run on their own machine with a real GPU. Never run headless.
 
 ## Procedure
@@ -10,7 +12,7 @@ Owner-run on their own machine with a real GPU. Never run headless.
 3. Serve the temp dir and `dist/` on two local ports.
 4. Launch Chromium **headed**, window 1280×720, `deviceScaleFactor: 1`.
 5. For each target, alternating capture/build, 3 runs each:
-   open `<url>?bench`, record time from navigation to `window.__ready === true`,
+   open `<url>?bench=1`, record time from navigation to `window.__ready === true`,
    wait 35 s (one full 30 s cinematic loop plus warm-up), read `pre#bench`.
 6. Parse `frame ms avg X  median Y  p99 Z`, the GPU line, buffer, quality, DPR
    and the error count.

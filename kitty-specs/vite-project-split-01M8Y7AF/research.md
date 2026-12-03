@@ -57,7 +57,7 @@ Game script facts that drive the design:
 - **Alternatives considered**: Python Playwright (already installed) — rejected to keep one toolchain per charter C-001; screenshot diffing — rejected as brittle under software rendering.
 
 ### D7 — Benchmark comparison owned by the owner
-- **Decision**: `npm run bench` builds, extracts the capture to a temp dir, serves both, and drives headed Chromium (real GPU, fixed 1280×720 window, DPR 1) through `?bench`, 3 runs each, ≥ 35 s per run. Reads `pre#bench`, records median frame ms and time-to-ready (`__ready`), reports medians of medians and PASS/FAIL against 5% / 10%.
+- **Decision**: `npm run bench` builds, extracts the capture to a temp dir, serves both, and drives headed Chromium (real GPU, fixed 1280×720 window, DPR 1) through `?bench=1` (bare `?bench` is falsy in the game: `!!params.bench || location.hash === "#bench"`), 3 runs each, ≥ 35 s per run. Reads `pre#bench`, records median frame ms and time-to-ready (`__ready`), reports medians of medians and PASS/FAIL against 5% / 10%.
 - **Rationale**: Software rendering numbers are meaningless; only the owner's GPU tells the truth (SALT-003).
 
 ### D8 — Toolchain provisioning
