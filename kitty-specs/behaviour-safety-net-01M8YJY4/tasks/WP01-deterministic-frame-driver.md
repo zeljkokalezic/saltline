@@ -441,3 +441,5 @@ repo.
 > Append entries at the END, oldest first: `- YYYY-MM-DDTHH:MM:SSZ – <agent_id> – <action>`
 
 - 2026-12-03T19:33:19Z – system – Prompt created.
+- 2026-12-03T21:25:28Z – claude – shell_pid=348834 – T001/T002/T004 verified by probe: __driver.ready=true while __frames=0 and __ready=false; openGame stepped 2 drawn frames -> __ready=true (frame 2); step(30,{render:false}) dT=0.5 dFrame=30 and render.frame restored (identical object); step(1,{render:true}) drew exactly once; input() alone advanced no frames.
+- 2026-12-03T21:25:44Z – claude – shell_pid=348834 – T005 probe: 450-frame movement replay (30 idle, KeyW 240, KeyD 120, 60 idle; dt=1/60, drawing off) 3/3 identical snapshots; play() 72-83 ms; frame 452 (2 boot + 450), t 7.533333, player.pos (-16.954599,0,10.873068), yaw -1.570796, health 100, state playing, 3 enemies, errors clean. Snapshot 60 idle frames: frame 93, t 1.55, weapon 30/150 idle, relays relay_a/b/c uncut. Relay fields id/short/cut; enemies.aliveCount() exists, no totalHp field (totalHp=sum hp of alive). Broken-script openGame rejects in 19 ms. npm test 10/10, capture hashes unchanged.
