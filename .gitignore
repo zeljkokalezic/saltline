@@ -35,3 +35,10 @@
 .kittify/workspaces/
 .worktrees/
 kitty-ops/ops-index.jsonl
+
+# Saltline project
+node_modules/
+dist/
+test-results/
+playwright-report/
+blob-report/

@@ -24,7 +24,6 @@
   "purpose_context": "Saltline currently lives in one 1.4 MB HTML file with three.js pasted inline, which makes it hard to change safely. This mission restructures it into separate source files with a build step and automated boot checks, so future gameplay work can be made, reviewed and verified with confidence. Players should notice no difference.",
   "purpose_tldr": "Turn the single captured index.html into a maintainable Vite project without changing how the game plays or looks.",
   "slug": "vite-project-split-01M8Y7AF",
-  "status_phase": "1",
   "target_branch": "feat/vite-project-split",
   "topology": "coord",
   "vcs": "git",

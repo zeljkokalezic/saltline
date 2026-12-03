@@ -1,0 +1,11 @@
+{
+  "source_commit": "c27501f",
+  "css": {
+    "sha256": "e8de46e058377fd7151396f1d4b53b321cb008856570d7535172523cb4d5fdf9",
+    "bytes": 30777
+  },
+  "script": {
+    "sha256": "8d0057dc4d6dac77e20be2ef1f2b623e19346b5803fde1b3dbabbab508d75d9d",
+    "bytes": 1391985
+  }
+}

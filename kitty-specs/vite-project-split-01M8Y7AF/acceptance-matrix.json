@@ -1,0 +1,129 @@
+{
+  "mission_slug": "vite-project-split-01M8Y7AF",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "manual_probe",
+      "evidence": "npm run dev serves / and game/saltline.js 200; headless boot ready, __fatal null, screen none (WP02 review 364f6b2, WP05 reviews)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrator; reviewer-renata reviews)",
+      "verified_at": "2026-12-03T17:46:21.274881+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "npm run build -> dist/ (index.html, game/saltline.js, assets/*.css); boot check passes on vite preview from / and /saltline/ (WP03 2fca27e)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrator; reviewer-renata reviews)",
+      "verified_at": "2026-12-03T17:46:23.538237+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "review",
+      "evidence": "index.html shell 836 B: no inline style/script from capture; #app markup byte-identical (WP02 review)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrator; reviewer-renata reviews)",
+      "verified_at": "2026-12-03T17:46:25.848528+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "src/styles/ui.css sha256 e8de46e0..fdf9 = capture <style>; built CSS hash identical (tests/unit/fidelity.test.js, WP02)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrator; reviewer-renata reviews)",
+      "verified_at": "2026-12-03T17:46:28.170728+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Verify FR-005 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "public/game/saltline.js sha256 8d0057dc..5d9d, 1,391,985 B = capture script; dist copy identical (fidelity.test.js; independent python extraction in WP02 review)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrator; reviewer-renata reviews)",
+      "verified_at": "2026-12-03T17:46:30.453951+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Verify FR-006 is satisfied",
+      "proof_type": "review",
+      "evidence": "no v8-bar markup/script and no claude:viewport-fit-sides meta in shell (WP02 review)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrator; reviewer-renata reviews)",
+      "verified_at": "2026-12-03T17:46:32.601609+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Verify FR-007 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "npm run check:boot: 8 contract rules (rule 8 amended cc0afb9), root + /saltline/ tests pass; 10/10 + 4/4 repeats (WP03 2fca27e)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrator; reviewer-renata reviews)",
+      "verified_at": "2026-12-03T17:46:34.859862+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Verify FR-008 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "negative test (same checkBoot) fails 3/3 on throwing script; mutants for rules 1/6/8 fail (WP03 review)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrator; reviewer-renata reviews)",
+      "verified_at": "2026-12-03T17:46:37.151345+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Verify FR-009 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "npm test: vitest 10/10 fidelity tests (WP02)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrator; reviewer-renata reviews)",
+      "verified_at": "2026-12-03T17:46:39.388479+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Verify FR-010 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "scripts/bench-compare.mjs (90e4305): smoke run exit 0, exit codes 0/1/2 verified; real-GPU run is owner step (NFR-001/002, SALT-003)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrator; reviewer-renata reviews)",
+      "verified_at": "2026-12-03T17:46:41.656573+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Verify FR-011 is satisfied",
+      "proof_type": "review",
+      "evidence": "README.md (07f42a0, 92e1117): install/run/build/test/check/bench/controls/URL settings verified against game script (WP05 cycle-2 review)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrator; reviewer-renata reviews)",
+      "verified_at": "2026-12-03T17:46:43.941213+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "Verify FR-012 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "README references c27501f; extract-capture --page output byte-identical to git show c27501f:index.html (WP05 review)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrator; reviewer-renata reviews)",
+      "verified_at": "2026-12-03T17:46:46.248277+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    }
+  ],
+  "negative_invariants": []
+}
