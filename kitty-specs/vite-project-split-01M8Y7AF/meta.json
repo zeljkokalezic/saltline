@@ -14,9 +14,8 @@
   "accepted_by": "claude",
   "accepted_from_commit": "93dc275717122f0504a5832e00afbeb2ced6b976",
   "baseline_merge_commit": "a16fc4f1e335a4f2b87237cb2cef26d3f7ceeb19",
-  "coordination_branch": "kitty/mission-vite-project-split-01M8Y7AF",
   "created_at": "2026-12-03T15:10:46.702630+00:00",
-  "flattened": false,
+  "flattened": true,
   "friendly_name": "Split Saltline into a Vite project",
   "mission_id": "01M8Y7AFWR5N8SD65NZW3SBDF5",
   "mission_number": null,
@@ -27,7 +26,6 @@
   "slug": "vite-project-split-01M8Y7AF",
   "status_phase": "1",
   "target_branch": "feat/vite-project-split",
-  "topology": "coord",
   "vcs": "git",
   "vcs_locked_at": "2026-12-03T15:29:21.102320+00:00"
 }
