@@ -31,14 +31,14 @@ history:
 - at: '2026-12-03T19:33:19Z'
   actor: system
   action: Prompt generated via /spec-kitty.tasks
-agent_profile: curator-carla
+agent_profile: implementer-ivan
 authoritative_surface: README.md
 create_intent: []
 execution_mode: code_change
 model: ''
 owned_files:
 - README.md
-role: curator
+role: implementer
 tags: []
 task_type: implement
 tracker_refs: []
@@ -50,8 +50,8 @@ tracker_refs: []
 
 Use the `/ad-hoc-profile-load` skill to load the agent profile specified in the frontmatter (or any user-defined profile), and behave according to its guidance before parsing the rest of this prompt.
 
-- **Profile**: `curator-carla`
-- **Role**: `curator`
+- **Profile**: `implementer-ivan`
+- **Role**: `implementer`
 - **Agent/tool**: `claude`
 
 If no profile is specified, run `spec-kitty agent profile list` and select the best match for this work package's `task_type` and `authoritative_surface`.

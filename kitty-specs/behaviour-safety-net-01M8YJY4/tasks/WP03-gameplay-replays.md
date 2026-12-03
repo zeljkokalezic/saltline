@@ -245,6 +245,19 @@ mouse turn, relay approach and interaction (FR-005, contracts/replay-format.md).
 3. Invariants (data-model.md): frames non-decreasing; every `keydown` has a
    later `keyup` for the same code; **no** `mousedown` button 0 and no `Enter`
    anywhere; no code path touching weapon spread or audio (R7).
+   **No enemy contact (analysis U1):** the walk to the relay must not engage
+   enemies, because enemy attacks and combat effects may use unseeded
+   randomness. During authoring, log every enemy's `mode` and the player's
+   `health` each 30 frames. In the final replay, `player.health` must stay at
+   its starting value and no enemy may reach an attacking mode (anything other
+   than its starting patrol/idle mode — confirm the mode names in the probe and
+   record them). Add both as exact expectations: `player.health` and a
+   per-enemy `enemies.list[i].mode` (or an `enemies.engaged` count of 0 if the
+   snapshot provides it). If contact cannot be avoided on the way to the
+   nearest relay, try another relay or path; if every route engages enemies,
+   end the replay before contact (keep the relay approach but drop the cut)
+   and record that in the Activity Log and the replay `description`, rather
+   than accepting a non-deterministic exact replay.
 4. `expect.values` must list at least: `time.frame`, `time.t`, `game.state`,
    `run.cut`, `run.allCut`, `run.retries`, each `run.relays[i].cut`,
    `player.pos.{x,y,z}`, `player.vel.{x,y,z}`, `player.yaw`,
@@ -258,9 +271,10 @@ mouse turn, relay approach and interaction (FR-005, contracts/replay-format.md).
 
 **Files**: `tests/replays/movement.json` (new).
 
-**Validation**: a probe run of the final inputs reaches the relay cut and a
-`playing` state; 3/3 identical snapshots (`JSON.stringify`), and the JSON's
-inputs contain no fire events.
+**Validation**: a probe run of the final inputs reaches the relay cut (or the
+documented pre-contact end point) and a `playing` state; player health is
+unchanged and no enemy reached an attacking mode; 3/3 identical snapshots
+(`JSON.stringify`), and the JSON's inputs contain no fire events.
 
 ### Subtask T015 – Author the firing replay script
 
