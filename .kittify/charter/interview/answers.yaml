@@ -1,0 +1,90 @@
+schema_version: 1.0.0
+mission: software-dev
+profile: comprehensive
+answers:
+  project_intent: >-
+    Saltline is a three.js (r180) WebGL browser game, originally captured
+    unmodified from a Claude artifact as a single self-contained index.html
+    (commit c27501f). The goal now is to modify and expand the game: new
+    gameplay, content and polish. The first structural step is to move from the
+    single captured file to a maintainable source layout with a build step,
+    while preserving the game's existing behaviour and look.
+  languages_frameworks: >-
+    JavaScript (ES modules) with HTML and CSS, rendered with three.js r180 via
+    WebGL. Target layout: game code and CSS split into source modules, three.js
+    consumed as a pinned npm dependency instead of an inline bundle, Vite as
+    dev server and bundler, Node.js/npm as tooling. TypeScript is not required;
+    adopting it later is an explicit decision, not drift.
+  testing_requirements: >-
+    Every change must pass a headless-browser smoke check (Playwright): the
+    built page boots, the WebGL canvas renders, the game reaches its playable
+    state, and there are no uncaught errors or console errors. Pure game logic
+    (rules, scoring, state transitions, spawning, maths helpers) that is
+    extracted into modules gets unit tests with Vitest where practical.
+    Rendering and feel are verified by a manual playtest by the human owner.
+    Test-first is not mandated; tests must protect behaviour, not mirror
+    implementation.
+  quality_gates: >-
+    Before a change is handed off: npm run build succeeds, unit tests pass, the
+    Playwright smoke check passes with zero console errors, and the agent
+    states exactly how to playtest the change (what to do in game, what to look
+    for). A work package is not done until the human has playtested it or
+    explicitly waived the playtest.
+  review_policy: >-
+    Solo project: the human owner is the single approver. Review checks
+    gameplay correctness, performance impact, and consistency with the
+    existing visual language. Agent reviewers must flag any change to frame
+    budget, render loop, asset size, or UI styling explicitly.
+  performance_targets: >-
+    Frame rate must not regress. Target a steady 60 fps on a mid-range desktop
+    GPU and remain playable on mobile/weaker GPUs. Changes touching the render
+    loop, scene graph, materials, shaders, particles, lights or shadows must
+    report before/after frame time (e.g. via the renderer info / a dev FPS
+    overlay) and draw-call or triangle counts. Avoid per-frame allocations in
+    hot paths; dispose of geometries, materials and textures that are removed.
+  deployment_constraints: >-
+    The output is a static site (Vite build output) playable by opening it in a
+    WebGL-capable browser or serving it from any static host; no backend.
+    Google Fonts remain the only runtime network dependency and the game must
+    still work offline with fallback fonts. Main branch is main.
+  documentation_policy: >-
+    Keep README.md accurate: how to install, run the dev server, build, test,
+    and play. Record material decisions (build tooling, module boundaries,
+    performance trade-offs, new game systems) as short decision notes. Player
+    controls must be documented whenever they change.
+  risk_boundaries: >-
+    Most costly failures, in order: (1) the game fails to load or becomes
+    unplayable/unfinishable; (2) frame rate drops; (3) look-and-feel drift
+    away from the established style (dark port-authority signage meets film
+    title card: Big Shoulders Display / Barlow Condensed / IBM Plex Mono, the
+    ink/bone/signal/rust/steel/alarm palette in ui.css tokens). New UI must
+    reuse the existing CSS tokens and type scale rather than introduce new
+    colours or fonts. The restructure from the single captured file must be
+    behaviour-preserving: no gameplay changes mixed into the refactor. New npm
+    dependencies need a stated reason and must be reviewed for supply-chain
+    risk; prefer none.
+  amendment_process: >-
+    The human owner amends the charter via /spec-kitty.charter; changes are
+    committed with a chore(charter) message.
+  exception_policy: >-
+    A gate (smoke check, unit tests, performance check, playtest) may be
+    skipped only with the human owner's explicit approval, recorded in the work
+    package or commit message with the reason.
+selected_paradigms:
+  - brownfield-onboarding
+selected_directives:
+  - DIRECTIVE_001
+  - DIRECTIVE_003
+  - DIRECTIVE_024
+  - DIRECTIVE_030
+  - DIRECTIVE_033
+  - DIRECTIVE_041
+  - DIRECTIVE_051
+available_tools:
+  - spec-kitty
+  - git
+  - node
+  - npm
+  - vite
+  - vitest
+  - playwright
