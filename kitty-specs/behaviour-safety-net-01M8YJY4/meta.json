@@ -10,5 +10,7 @@
   "purpose_tldr": "Add automated checks that catch any change in how Saltline looks or plays, so the game code can be restructured safely.",
   "slug": "behaviour-safety-net-01M8YJY4",
   "target_branch": "feat/behaviour-safety-net",
-  "topology": "lanes"
+  "topology": "lanes",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-03T20:23:24.479145+00:00"
 }
