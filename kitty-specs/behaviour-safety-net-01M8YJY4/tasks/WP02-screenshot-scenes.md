@@ -17,6 +17,9 @@ requirement_refs:
 planning_base_branch: feat/behaviour-safety-net
 merge_target_branch: feat/behaviour-safety-net
 branch_strategy: Planning artifacts for this mission were generated on feat/behaviour-safety-net. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/behaviour-safety-net unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-behaviour-safety-net-01M8YJY4
+base_commit: 475724f62f7e60b457451fe471084b0ff956e64e
+created_at: '2026-12-03T21:54:55.532720+00:00'
 subtasks:
 - T006
 - T007
