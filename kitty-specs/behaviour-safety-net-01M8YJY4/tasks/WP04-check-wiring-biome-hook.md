@@ -17,7 +17,7 @@ requirement_refs:
 - NFR-007
 planning_base_branch: feat/behaviour-safety-net
 merge_target_branch: feat/behaviour-safety-net
-branch_strategy: Planning artifacts for this mission were generated on feat/behaviour-safety-net. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/behaviour-safety-net unless the human explicitly redirects the landing branch. Execution worktrees are allocated per computed lane from lanes.json.
+branch_strategy: Planning artifacts for this mission were generated on feat/behaviour-safety-net. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/behaviour-safety-net unless the human explicitly redirects the landing branch.
 subtasks:
 - T018
 - T019
@@ -28,10 +28,9 @@ subtasks:
 - T024
 phase: Phase 3 - Check wiring and tooling
 history:
-- !!omap
-  - at: '2026-12-03T19:33:19Z'
-  - actor: system
-  - action: Prompt generated via /spec-kitty.tasks
+- at: '2026-12-03T19:33:19Z'
+  actor: system
+  action: Prompt generated via /spec-kitty.tasks
 agent_profile: implementer-ivan
 authoritative_surface: package.json
 create_intent:

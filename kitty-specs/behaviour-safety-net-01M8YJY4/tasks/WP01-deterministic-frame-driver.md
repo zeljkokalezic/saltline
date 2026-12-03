@@ -12,7 +12,7 @@ requirement_refs:
 - NFR-002
 planning_base_branch: feat/behaviour-safety-net
 merge_target_branch: feat/behaviour-safety-net
-branch_strategy: Planning artifacts for this mission were generated on feat/behaviour-safety-net. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/behaviour-safety-net unless the human explicitly redirects the landing branch. Execution worktrees are allocated per computed lane from lanes.json.
+branch_strategy: Planning artifacts for this mission were generated on feat/behaviour-safety-net. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/behaviour-safety-net unless the human explicitly redirects the landing branch.
 subtasks:
 - T001
 - T002
@@ -21,10 +21,9 @@ subtasks:
 - T005
 phase: Phase 1 - Foundational
 history:
-- !!omap
-  - at: '2026-12-03T19:33:19Z'
-  - actor: system
-  - action: Prompt generated via /spec-kitty.tasks
+- at: '2026-12-03T19:33:19Z'
+  actor: system
+  action: Prompt generated via /spec-kitty.tasks
 agent_profile: frontend-freddy
 authoritative_surface: tests/e2e/support/
 create_intent:

@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "mission_slug": "behaviour-safety-net-01M8YJY4",
+  "mission_id": "01M8YJY4Q4W3BBN8QKJ5PV3SRM",
+  "mission_branch": "kitty/mission-behaviour-safety-net-01M8YJY4",
+  "target_branch": "feat/behaviour-safety-net",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "tests/e2e/support/driver.js",
+        "tests/e2e/support/frame-driver.js"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell",
+        "artifact-rendering",
+        "tracker-integration",
+        "workspace"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "playwright.config.js",
+        "tests/e2e/visual.spec.js",
+        "tests/visual/__screenshots__/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering",
+        "legacy-cleanup",
+        "workspace"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "tests/e2e/replay.spec.js",
+        "tests/e2e/support/compare.js",
+        "tests/replays/**",
+        "tests/unit/compare.test.js"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "workspace"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        ".githooks/pre-commit",
+        "biome.json",
+        "package-lock.json",
+        "package.json",
+        "scripts/bench-compare.mjs",
+        "scripts/extract-capture.mjs",
+        "scripts/hooks-install.mjs",
+        "tests/e2e/boot-check.js",
+        "tests/e2e/boot.spec.js",
+        "tests/unit/fidelity.test.js",
+        "vite.config.js",
+        "vitest.config.js"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "tracker-integration",
+        "workspace"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b",
+        "lane-c"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "README.md"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell",
+        "artifact-rendering",
+        "workspace"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b",
+        "lane-c",
+        "lane-d"
+      ],
+      "parallel_group": 3
+    }
+  ],
+  "computed_at": "2026-12-03T20:11:09.391983+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "8e69114d7fbede090da61d0465e1960323bfc5e1"
+}
