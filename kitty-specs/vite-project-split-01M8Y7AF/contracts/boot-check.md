@@ -22,8 +22,15 @@
    `net::ERR_FAILED` for the blocked font hosts.
 7. `.menu` `data-screen === "none"` within 15 s after ready (game entered play
    via autostart).
-8. `window.__frames` increases by at least 20 over a 5 s observation window
-   after rule 7.
+8. Frames keep advancing after rule 7: over a 15 s observation window,
+   `window.__frames` increases by at least 10 in total AND by at least 1 in
+   the second half (last 7.5 s). The late-half condition catches a game that
+   renders an opening burst and then freezes.
+
+   *Amended 2026-12-03 (WP03):* the original "≥ 20 frames in 5 s" is
+   unreachable under headless SwiftShader on the dev machine (measured: a
+   12–17 frame burst, a ~6 s stall, then ~0.35 fps). Frame *rate* is not this
+   check's job — that is `npm run bench` on a real GPU (SALT-003).
 
 On FAIL the verdict lists every broken rule and the captured errors.
 
