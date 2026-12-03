@@ -11,5 +11,7 @@
   "purpose_tldr": "Turn the single captured index.html into a maintainable Vite project without changing how the game plays or looks.",
   "slug": "vite-project-split-01M8Y7AF",
   "target_branch": "feat/vite-project-split",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-03T15:29:21.102320+00:00"
 }
