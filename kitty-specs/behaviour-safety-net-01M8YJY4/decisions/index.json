@@ -1,0 +1,80 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-03T18:34:17.652983Z",
+      "decision_id": "01M8YJZ4NMPB67FVNV55BJN3KW",
+      "final_answer": "Movement-only replay compared exactly, plus a firing replay compared within tolerances",
+      "input_key": "replay_determinism",
+      "mission_id": "01M8YJY4Q4W3BBN8QKJ5PV3SRM",
+      "mission_slug": "behaviour-safety-net-01M8YJY4",
+      "opened_by": "cli",
+      "options": [
+        "Movement-only replay compared exactly, plus a firing replay compared within tolerances (Recommended)",
+        "Make firing deterministic by seeding Math.random in the test page only",
+        "Movement and interaction only, no firing",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Weapon effects use unseeded Math.random, so a replay with firing is not exactly repeatable. What should the gameplay replay compare?",
+      "rationale": null,
+      "resolved_at": "2026-12-03T19:02:53.474576Z",
+      "resolved_by": null,
+      "slot_key": "specify.replay.determinism",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-03T19:02:54.974188Z",
+      "decision_id": "01M8YMKHQY4RDZR4TN76C8MB09",
+      "final_answer": "Small tolerance; baselines in repo, refreshed only by an explicit command",
+      "input_key": "visual_tolerance",
+      "mission_id": "01M8YJY4Q4W3BBN8QKJ5PV3SRM",
+      "mission_slug": "behaviour-safety-net-01M8YJY4",
+      "opened_by": "cli",
+      "options": [
+        "Small tolerance, baselines stored in repo, regenerated only by explicit command (Recommended)",
+        "Pixel-exact",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "How strict should screenshot comparisons be?",
+      "rationale": null,
+      "resolved_at": "2026-12-03T19:03:11.092626Z",
+      "resolved_by": null,
+      "slot_key": "specify.visual.tolerance",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-03T19:03:12.552210Z",
+      "decision_id": "01M8YMM2X8CZTJJPJ7XTQKCPHW",
+      "final_answer": "Local git hook only; no CI workflow",
+      "input_key": "ci_substitute",
+      "mission_id": "01M8YJY4Q4W3BBN8QKJ5PV3SRM",
+      "mission_slug": "behaviour-safety-net-01M8YJY4",
+      "opened_by": "cli",
+      "options": [
+        "Local git pre-push hook runs npm run check; CI workflow file added for when a remote exists (Recommended)",
+        "Local hook only",
+        "Nothing automatic; manual npm run check",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "No git remote exists, so there's nowhere to run CI. How should checks run automatically?",
+      "rationale": null,
+      "resolved_at": "2026-12-03T19:04:47.460419Z",
+      "resolved_by": null,
+      "slot_key": "specify.automation.ci",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01M8YJY4Q4W3BBN8QKJ5PV3SRM",
+  "version": 1
+}
