@@ -37,7 +37,8 @@ Invariant: generated once by `scripts/extract-capture.mjs` from
 | `pageErrors` | string[] | Uncaught exceptions |
 | `fatal` | string \| null | `window.__fatal` at the end |
 | `gameErrors` | string[] | `window.__errors` at the end |
-| `framesAdvanced` | number | Frames rendered during the observation window |
+| `framesAdvanced` | number | Frames rendered during the 15 s observation window (rule 8: must be ≥ 10) |
+| `lateFramesAdvanced` | number | Frames rendered in the second half of the observation window (rule 8: must be ≥ 1) |
 | `screen` | string \| null | `.menu` `data-screen` at the end |
 
 ## BenchRun / BenchReport (`scripts/bench-compare.mjs`)
