@@ -2,9 +2,9 @@
   "event_count": 40,
   "last_event_id": "01M8YGBA17EV0FPRXX29AT2F05",
   "materialized_at": "2026-12-03T17:48:30.631804+00:00",
-  "mission_number": "1",
+  "mission_number": "",
   "mission_slug": "vite-project-split-01M8Y7AF",
-  "mission_type": "software-dev",
+  "mission_type": "",
   "summary": {
     "approved": 0,
     "blocked": 0,
@@ -20,161 +20,82 @@
     "WP01": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "lane": "done",
       "last_event_id": "01M8YGB6P8331AEF5PS6KPYN5D",
       "last_transition_at": "2026-12-03T17:48:27.208742+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Ready for review",
-        "Review passed (reviewer-renata): all 7 checklist items PASS; 3 exact-pinned devDeps, 0 runtime deps, lockfile reproducible, signatures verified, no install scripts, configs per plan. --force authorised by owner solely for the lane kitty-specs guard: flagged files (status.events.jsonl, status.json, tasks/WP01 file) were placed on the lane by spec-kitty's own review-claim merge 34dd31a, not by WP01 (deliverable 835a1e0 touches no kitty-specs files)."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/mnt/data/experiments/saltline/kitty-specs/vite-project-split-01M8Y7AF/tasks/WP01-toolchain-and-scaffold/review-cycle-1.md",
         "reference": "review-cycle://vite-project-split-01M8Y7AF/WP01-toolchain-and-scaffold/review-cycle-1.md",
         "reviewer": "user",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 131625,
-      "shell_pid_created_at": "1796313362.75",
-      "subtasks": {
-        "T001": "done",
-        "T002": "done",
-        "T003": "done",
-        "T004": "done",
-        "T005": "done"
-      }
+      "shell_pid": 109425,
+      "shell_pid_created_at": "1796311791.27"
     },
     "WP02": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 2,
       "lane": "done",
       "last_event_id": "01M8YGB7HJ3VZ37HXR18Q86JYN",
       "last_transition_at": "2026-12-03T17:48:28.082221+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Ready for review. --force used only for the lane guard 'Committed kitty-specs files on this lane branch' (owner-authorised). Flagged files: kitty-specs/vite-project-split-01M8Y7AF/status.events.jsonl, status.json, tasks/WP01-toolchain-and-scaffold.md, tasks/WP01-toolchain-and-scaffold/review-cycle-1.md - all placed on the lane by spec-kitty's own merge/status commits (e.g. bfada9b, 6d3e7b3, 7ed96e7). WP02 commit 364f6b2 touches no kitty-specs files (verified with git show --stat): index.html, src/styles/ui.css, public/game/saltline.js, scripts/extract-capture.mjs, tests/unit/fidelity.test.js, tests/fixtures/capture-hashes.json.",
-        "Review passed: independent byte-level Python extraction of c27501f matches src/styles/ui.css (e8de46e0..., 30777 B) and public/game/saltline.js (8d0057dc..., 1391985 B) and the fixture; shell matches D1/D4 with verbatim #app markup and classic script last; extractor --parts/--page/--hashes cmp-identical and fails loudly; npm run build && npm test 10/10, dist mutations fail 2-3 tests; preview and dev boot headless ready, fatal null, errors [], frames advancing, screen none, matches baseline capture probe; scope limited to the 6 owned files. --force used only for the lane guard (owner-authorised): flagged kitty-specs/vite-project-split-01M8Y7AF/{status.events.jsonl,status.json,tasks/WP01-toolchain-and-scaffold.md,tasks/WP01-toolchain-and-scaffold/review-cycle-1.md,tasks/WP02-page-split-with-fidelity.md} came from spec-kitty's own merge/auto-rebase/planning commits (fa58f90, 7ed96e7, bfada9b, 6d3e7b3, ba22841 etc.); deliverable 364f6b2 touches no kitty-specs files."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/mnt/data/experiments/saltline/kitty-specs/vite-project-split-01M8Y7AF/tasks/WP02-page-split-with-fidelity/review-cycle-1.md",
         "reference": "review-cycle://vite-project-split-01M8Y7AF/WP02-page-split-with-fidelity/review-cycle-1.md",
         "reviewer": "user",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 146786,
-      "shell_pid_created_at": "1796314046.8",
-      "subtasks": {
-        "T006": "done",
-        "T007": "done",
-        "T008": "done",
-        "T009": "done",
-        "T010": "done"
-      }
+      "shell_pid": 138645,
+      "shell_pid_created_at": "1796313718.27"
     },
     "WP03": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 2,
       "lane": "done",
       "last_event_id": "01M8YGB8C7X8FNCJ81ZQA62156",
       "last_transition_at": "2026-12-03T17:48:28.935095+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Ready for review. --force used only for the lane guard 'Committed kitty-specs files on this lane branch' (flagged: status.events.jsonl, status.json, tasks/WP01-toolchain-and-scaffold.md, tasks/WP01-toolchain-and-scaffold/review-cycle-1.md, tasks/WP02-page-split-with-fidelity.md and 1 more). Those came from spec-kitty's own commits (lane merges a004b16 FR-009 planning-artifact merge, bc96d5b dependency lane-b merge, fe3d168 mission-branch merge); WP03 commit 2fca27e touches no kitty-specs files (git show --stat: playwright.config.js, tests/e2e/boot-check.js, tests/e2e/boot.spec.js only). Rule 8 calibrated away from the contract's 20 frames/5 s; see the DEVIATION history entry.",
-        "Review passed: all 8 boot-check rules (amended rule 8: >=10 frames/15 s AND >=1 in last 7.5 s) implemented in one checkBoot with distinct 'rule N:' reasons; non-vacuity proven by scratch mutants against the committed checkBoot (WebGL stubbed -> 'rule 1: WebGL unavailable'; injected console.error -> rule 6 (+rule 4); aborted non-font ERR_FAILED -> rule 6, so the font filter is narrow; rAF frozen 4 s after ready -> only the late-half rule 8 reason, total 17 >= 10). Negative test uses the same checkBoot, fails via rule 2 + rule 5 'injected boot failure'. Sub-path served at /saltline/game/saltline.js 200. Reviewer runs: npm run check (clean) exit 0 79.5 s; root 4/4 PASS; negative 3/3 FAIL-asserted; check:boot 88.4 s (load ~18/64) and 86.5 s (load ~7): NFR-004 met with only 2-4% headroom, not load-driven (non-blocking risk). No leaked chrome/vite processes. Scope: only the 3 owned files in 2fca27e; package.json/lock untouched. Non-blocking: lateFramesAdvanced not yet in data-model.md BootVerdict; custom page fixture ignores future config use options (trace/video). --force reason: sole refusal was the lane guard 'Committed kitty-specs files on this lane branch' (status.events.jsonl, status.json, tasks/WP01..WP05 task files, WP01/WP02/WP04 review-cycle-1.md, WP01 baseline-tests.json, tasks.md, lanes.json, meta.json, analysis-report.md). git show --stat 2fca27e touches no kitty-specs files; the flagged files came from spec-kitty's own commits (planning/scaffold commits, FR-009 planning-artifact merges, dependency-lane merges, auto-rebase 491686a). Force authorised by owner for this refusal only."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/mnt/data/experiments/saltline/kitty-specs/vite-project-split-01M8Y7AF/tasks/WP03-automated-boot-check/review-cycle-1.md",
         "reference": "review-cycle://vite-project-split-01M8Y7AF/WP03-automated-boot-check/review-cycle-1.md",
         "reviewer": "user",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 223835,
-      "shell_pid_created_at": "1796317954.25",
-      "subtasks": {
-        "T011": "done",
-        "T012": "done",
-        "T013": "done",
-        "T014": "done",
-        "T015": "done"
-      }
+      "shell_pid": 154198,
+      "shell_pid_created_at": "1796314382.89"
     },
     "WP04": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 2,
       "lane": "done",
       "last_event_id": "01M8YGB96MJWC2D6MK4F2SDNYX",
       "last_transition_at": "2026-12-03T17:48:29.780257+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Ready for review. --force used only for the lane guard 'Committed kitty-specs files on this lane branch' (owner-authorised for this case). Flagged: kitty-specs/vite-project-split-01M8Y7AF/status.events.jsonl, status.json, tasks/WP01-toolchain-and-scaffold.md, tasks/WP01-toolchain-and-scaffold/review-cycle-1.md, tasks/WP02-page-split-with-fidelity.md, and 1 more the guard did not name. All came from spec-kitty's own commits on this lane (status transition batches, 'Start WP04 implementation', dependency/planning merges e.g. 5228405, 60313bb, f3cd5ac, 682371a, dc75db0). The WP04 commit 90e4305 touches only scripts/bench-compare.mjs (verified with git show --stat).",
-        "Review passed: scripts/bench-compare.mjs (sole file in 90e4305, no new deps) conforms to corrected contracts/bench-compare.md: build check (exit 2 + hint), capture via extract-capture readCapture(c27501f) served byte-identical, one node:http static server per root on 127.0.0.1 (traversal ../ %2f %5c %00 bad-encoding symlink rejected; html/js/css only; GET/HEAD only), headed 1280x720 DPR1 real mode, alternating c/b order, 3 runs x 35 s, ?bench=1 for both targets (verified game uses !!params.bench||hash==='#bench'), identical font blocking, ready via in-page performance.now(), overlay parse, contract report layout, INVALID exit 2 on GPU/buffer/quality/dpr mismatch, errors>0 or invalid run, PASS at exactly +5.0/+10.0 and FAIL at +5.1/+10.1. Reviewer smoke: npm run build && --smoke --runs 1 --port-base 4350 -> SMOKE (no verdict), exit 0, 145 s, no leftover procs/temp dir/ports; SIGINT 130 / SIGTERM 143 clean; missing dist, bad args, EADDRINUSE -> exit 2. Non-blocking notes for WP05 handoff: real-mode --seconds < 30 lowers the full-loop check to min(30,s)-1 so a verdict can come from a partial loop; no warning if real-mode GPU string is a software renderer; readyMs polled at 20 ms. --force used per owner authorisation: sole refusal was lane guard 'Committed kitty-specs files on this lane branch' (status.events.jsonl, status.json, WP01/WP02 task files, WP01 review-cycle-1.md and 2 more); these came from spec-kitty's own merge/bookkeeping commits (0732fcc, dc75db0, 682371a, f3cd5ac, ...), deliverable 90e4305 touches no kitty-specs files."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/mnt/data/experiments/saltline/kitty-specs/vite-project-split-01M8Y7AF/tasks/WP04-benchmark-comparison/review-cycle-1.md",
         "reference": "review-cycle://vite-project-split-01M8Y7AF/WP04-benchmark-comparison/review-cycle-1.md",
         "reviewer": "user",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 187315,
-      "shell_pid_created_at": "1796316077.37",
-      "subtasks": {
-        "T016": "done",
-        "T017": "done",
-        "T018": "done",
-        "T019": "done"
-      }
+      "shell_pid": 154786,
+      "shell_pid_created_at": "1796314410.68"
     },
     "WP05": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 4,
       "lane": "done",
       "last_event_id": "01M8YGBA17EV0FPRXX29AT2F05",
       "last_transition_at": "2026-12-03T17:48:30.631804+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Ready for review. --force used only for the lane-guard false positive 'Committed kitty-specs files on this lane branch' (owner-authorised). Flagged files (status.events.jsonl, status.json, tasks/WP01-WP04 *.md and review-cycle-1.md, and other kitty-specs/vite-project-split-01M8Y7AF/* planning files) came from spec-kitty's own commits (dependency-lane merges, mission-branch merges, auto-rebase 491686a/ba22841, 'Merge recorded planning-artifact commit' FR-009 merges). WP05 commit 07f42a0 touches README.md only.",
-        "Cycle 2: addressed review-feedback-1 (melee, drag-look, q auto-detect). --force used only for the lane-guard false positive: flagged kitty-specs files (status.events.jsonl, status.json, tasks/WP01..WP05 *.md and review-cycle-1.md, etc.) came from spec-kitty's own commits (chore(spec-kitty) status transitions, Start/Record review, mission-branch merges such as df9bd99); WP05 commit 92e1117 touches README.md only.",
-        "Review passed (cycle 2, reviewer-renata): 92e1117 touches README.md only and resolves all cycle-1 items. (1) Melee: table row marked no effect; playtest checklist excludes Melee and says F/V/middle/RB/R3 and Q do nothing, matching the original; no remaining text claims melee works. Verified: melee bound in h_ (~1217611), mouse g() (~1219759), pad map X (~1224417) but never read (only down('interact'), pressed jump/pause/reload; weapon:melee listened ~1207533, never emitted; same at c27501f). (2) Mouse fallback matches describeMode() (~1218538), mousemove drag with no button (~1220270), edge-turn x<.12/>.88 y<.1/>.9 (~1225249). (3) q row matches zy() (~702749) and saved-quality override (~1366944). (4) Gamepad mapping==='standard' (~1224761) and Enter deploys on title (~1376740) confirmed. Full README read: consistent. npm run build exit 0, npm test 10/10. Anti-pattern checklist: PASS/N/A (docs-only WP). --force used per owner rule for the lane-guard false positive only: flagged files kitty-specs/vite-project-split-01M8Y7AF/{status.events.jsonl,status.json,tasks/WP01..WP05 *.md, tasks/WP01/review-cycle-1.md, ...and 7 more} came solely from spec-kitty's own commits (chore(spec-kitty) status transitions/annotations, Start WP05 review/implementation, Record review-cycle-1, lane merges); git show --stat 92e1117 touches no kitty-specs files."
-      ],
-      "provider": "__resolved_provider_absent__",
-      "review": null,
       "review_result": {
         "feedback_path": "/mnt/data/experiments/saltline/kitty-specs/vite-project-split-01M8Y7AF/tasks/WP05-readme-and-handoff/review-cycle-2.md",
         "reference": "review-cycle://vite-project-split-01M8Y7AF/WP05-readme-and-handoff/review-cycle-2.md",
         "reviewer": "user",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 256378,
-      "shell_pid_created_at": "1796319826.21",
-      "subtasks": {
-        "T020": "done",
-        "T021": "done",
-        "T022": "done"
-      }
+      "shell_pid": 254205,
+      "shell_pid_created_at": "1796319688.56"
     }
   }
 }
