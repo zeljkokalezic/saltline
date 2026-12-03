@@ -20,6 +20,7 @@ is what agents see first at each workflow action.
 - SALT-006 (warn): Output is a static, offline-capable site with no backend; Google Fonts is the only runtime network dependency. New npm dependencies need a stated reason and a supply-chain check; prefer none.
 - SALT-007 (warn): Keep README.md current (install, dev, build, test, play, controls) and record material decisions as short notes.
 - SALT-008 (info): Skipping any gate requires the owner's explicit approval, recorded with the reason.
+- SALT-009 (warn): Create Spec Kitty missions from a feature branch (or with `--topology lanes`), never from main, and commit Spec Kitty setup files first. Before the first implement claim, check meta.json is not `"topology": "coord"`; if it is, recreate the mission.
 
 ## Stack
 

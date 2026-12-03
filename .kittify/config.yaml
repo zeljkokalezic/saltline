@@ -3,6 +3,9 @@ project:
   slug: saltline
   node_id: cf0113fe75e6
   build_id: 0d75550b-d725-5ae9-8f6c-744a8f3bd059
+  path_conventions:
+    # No docs/ folder: user docs are README.md; specs, plans and decision notes live in kitty-specs/.
+    documentation: kitty-specs/
 mission_type_activations:
 - software-dev
 - documentation
