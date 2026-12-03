@@ -73,6 +73,54 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-03T19:19:22.013972Z",
+      "decision_id": "01M8YNHNMXR0M9RQ7B915Y4HJ1",
+      "final_answer": "Test-driven frame stepping from frame 1 with fixed dt; drawing off for replays, on only for screenshot frames",
+      "input_key": "frame_driver",
+      "mission_id": "01M8YJY4Q4W3BBN8QKJ5PV3SRM",
+      "mission_slug": "behaviour-safety-net-01M8YJY4",
+      "opened_by": "cli",
+      "options": [
+        "Yes: test-driven frames, drawing off for replays (Recommended)",
+        "No: let the game run in real time with ?dt and wait",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Should tests drive the game frame by frame themselves (capture the animation loop from the test page), with drawing off for replays and on only for screenshot frames?",
+      "rationale": null,
+      "resolved_at": "2026-12-03T19:21:53.440664Z",
+      "resolved_by": null,
+      "slot_key": "plan.architecture.frame-driver",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-03T19:21:54.916058Z",
+      "decision_id": "01M8YNPAZ421JXKNC9ETZQA089",
+      "final_answer": "Biome",
+      "input_key": "format_lint_tool",
+      "mission_id": "01M8YJY4Q4W3BBN8QKJ5PV3SRM",
+      "mission_slug": "behaviour-safety-net-01M8YJY4",
+      "opened_by": "cli",
+      "options": [
+        "Biome (Recommended)",
+        "ESLint + Prettier",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Formatter and linter: Biome (one package) or ESLint + Prettier (three packages)?",
+      "rationale": null,
+      "resolved_at": "2026-12-03T19:22:17.861542Z",
+      "resolved_by": null,
+      "slot_key": "plan.tooling.format-lint",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01M8YJY4Q4W3BBN8QKJ5PV3SRM",
