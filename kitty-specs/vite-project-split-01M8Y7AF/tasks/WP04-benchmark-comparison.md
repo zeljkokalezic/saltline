@@ -9,7 +9,7 @@ requirement_refs:
 - NFR-002
 planning_base_branch: feat/vite-project-split
 merge_target_branch: feat/vite-project-split
-branch_strategy: Planning artifacts were generated on feat/vite-project-split; completed changes must merge back into feat/vite-project-split.
+branch_strategy: Planning artifacts for this mission were generated on feat/vite-project-split. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/vite-project-split unless the human explicitly redirects the landing branch.
 subtasks:
 - T016
 - T017
@@ -17,10 +17,9 @@ subtasks:
 - T019
 phase: Phase 3 - Verification tooling
 history:
-- !!omap
-  - at: '2026-12-03T15:22:11Z'
-  - actor: system
-  - action: Prompt generated via /spec-kitty.tasks
+- at: '2026-12-03T15:22:11Z'
+  actor: system
+  action: Prompt generated via /spec-kitty.tasks
 agent_profile: node-norris
 authoritative_surface: scripts/bench-compare.mjs
 create_intent:
