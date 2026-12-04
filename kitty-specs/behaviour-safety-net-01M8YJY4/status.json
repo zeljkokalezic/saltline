@@ -50,7 +50,7 @@
     },
     "WP02": {
       "actor": "user",
-      "agent": "claude",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -62,6 +62,7 @@
         "Ready for review: three projects + snapshot policy; four scenes via WP01 driver; tolerance measured (threshold 0.1, maxDiffPixelRatio 0.0005, 10/10); references 4.0 MB created only by explicit update run; deliberate dist change caught 3/3; boot 3/3 in 39 s parallel (baseline 85 s serial)."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "/mnt/data/experiments/saltline/kitty-specs/behaviour-safety-net-01M8YJY4/tasks/WP02-screenshot-scenes/review-cycle-1.md",
         "reference": "review-cycle://behaviour-safety-net-01M8YJY4/WP02-screenshot-scenes/review-cycle-1.md",
@@ -69,15 +70,15 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 116144,
-      "shell_pid_created_at": "1796342846.0",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T006": "done",
-        "T007": "done",
-        "T008": "done",
-        "T009": "done",
-        "T010": "done",
-        "T011": "done"
+        "T006": "planned",
+        "T007": "planned",
+        "T008": "planned",
+        "T009": "planned",
+        "T010": "planned",
+        "T011": "planned"
       }
     },
     "WP03": {
