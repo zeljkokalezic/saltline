@@ -92,6 +92,9 @@
       "last_event_id": "01M91N44G4G1K399FX8BPS9EHK",
       "last_transition_at": "2026-12-04T23:09:41.764615+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: compare engine (exact/abs/range/missing + errors rules; non-numeric values compare exactly in tolerance mode so game.state/run.allCut hold {abs:0}; 37 unit tests green) + replay.spec.js (both replays via the WP01 driver; errors-must-be-zero in every mode; per-line mismatch reporting; REPLAY_REFRESH=1 is the only write path - normal runs verified to write nothing via mtimes) + movement.json (exact: idle/walk/sprint/strafe/jump/crouch/keyboard-turn/walk-to-nearest-Relay-A/KeyE-until-cut, 1089f, 64 inputs, keyboard-only, no enemy contact, all patrol, cut=1) + firing.json (tolerance: nav, trigger on first raycast-hittable frame f1019, tracking lead-aim bursts kill gull1 f1086-1137, reload reserve 150->141, 1338f, 132 inputs; bounds from 10 measured runs - all constant except player.health {93,100}, range widened so refresh re-centring keeps both modes interior). Evidence in Activity Log: determinism archaeology (hound patrol unseeded Math.random - never targeted nor expected; gull early-engage deterministic inside the spawn-seeded flipT window; spread uses the boot-seeded rng fork), 10-run firing verification, stability 10/10 (runs 4-6 under 3 parallel vite builds), change detection (walk-speed patch fails movement 3/3 on final position; gull-hp patch fails firing 3/3 on combat outcome alive 3/2 totalHp 268/185; restore passes 3/3+3/3; dist byte-identical to public afterwards), expectations created via REPLAY_REFRESH=1 (chromium 159.0.8154.6, playwright 1.65.1). Commits: 22ccc75 (owned test files) + 5a47fcb (kitty-specs lane/planning sync per move-task remediation); worktree clean."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 168274,
