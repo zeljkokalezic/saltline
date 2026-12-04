@@ -26,7 +26,8 @@ fidelity tests; charter SALT-005).
 Decisions: replay comparison DM-01M8YJZ4NMPB67FVNV55BJN3KW (movement replay
 exact, firing replay within tolerances); screenshot strictness
 DM-01M8YMKHQY4RDZR4TN76C8MB09 (small tolerance, explicit refresh only);
-automation DM-01M8YMM2X8CZTJJPJ7XTQKCPHW (local git hook only, no CI).
+automation DM-01M8YMM2X8CZTJJPJ7XTQKCPHW (amended 2026-12-04: local commands
+only — no CI and no commit hook; checks are suggested after committing).
 
 ```mermaid
 flowchart LR
@@ -106,22 +107,23 @@ developer's machine from a clean build.
 
 ---
 
-### User Story 4 - Consistent code and fast feedback on commit (Priority: P3)
+### User Story 4 - Consistent code and suggested checks after commit (Priority: P3)
 
 Code the project owns (tests, scripts, configuration) has one formatting style
-and is linted, and the quick checks run by themselves when committing.
+and is linted. Commits stay fast: no hook runs on commit, and the README
+suggests running the comparison checks after committing.
 
 **Why this priority**: Later missions add a lot of new code; a shared style
 and early feedback keep it reviewable. Less urgent than the safety net itself.
 
-**Independent Test**: Commit a badly formatted test file; the commit is
-refused with the reason. Commit only Spec Kitty bookkeeping files; the commit
-is not slowed down or blocked.
+**Independent Test**: Commit a badly formatted test file — the commit succeeds
+(no hook) and a subsequent `npm run lint` reports the problems. Commit only
+Spec Kitty bookkeeping files; commits are never slowed down or blocked.
 
 **Acceptance Scenarios**:
 
-1. **Given** a commit that includes owned code with formatting or lint errors, **When** the developer commits, **Then** the commit is refused and the problems are listed.
-2. **Given** a commit that touches only Spec Kitty files (`kitty-specs/`, `.kittify/`), **When** it is committed, **Then** the hook does not run the code checks.
+1. **Given** owned code with formatting or lint errors, **When** the developer runs the suggested checks after committing, **Then** lint/comparisons report the problems in the output.
+2. **Given** a commit that touches only Spec Kitty files (`kitty-specs/`, `.kittify/`), **When** it is committed, **Then** no checks run (there is no hook) and the commit is not slowed.
 3. **Given** the verbatim game script, **When** formatting or linting runs, **Then** the game script is excluded and never rewritten.
 
 ### Edge Cases
@@ -131,7 +133,7 @@ is not slowed down or blocked.
 - **Timing**: replay results must not depend on machine speed or load; a replay that passes on an idle machine must also pass on a busy one.
 - **Unseeded randomness**: weapon effects use unseeded randomness; only the firing replay is affected and it is compared within tolerances, never exactly.
 - **Fonts blocked**: the checks run with the font service blocked, as the boot check does; reference images are made under the same condition.
-- **Hook bypass**: a developer can still bypass the commit hook in an emergency; the full check remains the handoff gate.
+- **Commit not guarded**: commits never run checks (no hook); the checks are a suggested step after committing, and the full check remains the handoff gate.
 
 ## Requirements *(mandatory)*
 
@@ -150,8 +152,8 @@ is not slowed down or blocked.
 | FR-009 | Part of the full check | As the developer, I want the screenshot and replay tests included in the project's full check, so that one command verifies boot, fidelity, look and play. | High | Open |
 | FR-010 | Faster boot check | As the developer, I want the boot check's independent tests to run in parallel, so that it fits comfortably inside its time budget. | Medium | Open |
 | FR-011 | Formatting and linting for owned code | As the developer, I want one formatter and one linter applied to the project's own tests, scripts and configuration, with the verbatim game script excluded. | Medium | Open |
-| FR-012 | Local commit hook | As the developer, I want a local git hook that runs the quick checks (formatting, lint, unit tests) on commits that touch owned code and skips commits that only touch Spec Kitty files. | Medium | Open |
-| FR-013 | README updated | As the developer, I want the README to explain the new tests, how to read their failures, how to refresh references, the commit hook and how to install it (SALT-007). | Medium | Open |
+| FR-012 | Post-commit comparison suggestion | As the developer, I want the README to suggest running the comparison checks after committing (no hook, so commits stay fast), so checks still happen before handoff. | Medium | Open |
+| FR-013 | README updated | As the developer, I want the README to explain the new tests, how to read their failures, how to refresh references, and the suggested post-commit comparison run (SALT-007). | Medium | Open |
 
 ### Non-Functional Requirements
 
@@ -162,7 +164,7 @@ is not slowed down or blocked.
 | NFR-003 | Change detection | Each new test fails in 3 out of 3 runs against its deliberate change (at least one visual and one gameplay change per test). | Reliability | High | Open |
 | NFR-004 | Boot check speed | The boot check completes in under 60 seconds on the developer's machine. | Performance | Medium | Open |
 | NFR-005 | Full check speed | The full check, from a clean build, completes in under 3 minutes on the developer's machine. | Performance | Medium | Open |
-| NFR-006 | Commit hook speed | The commit hook completes in under 10 seconds for a commit touching owned code, and adds under 1 second to commits touching only Spec Kitty files. | Performance | Medium | Open |
+| NFR-006 | Post-commit check speed | The suggested post-commit comparison run (`npm run check`) completes in under 3 minutes on the developer's machine; commits themselves run no checks. | Performance | Medium | Open |
 | NFR-007 | Dependency footprint | No more than 3 additional direct development dependencies and no runtime dependencies; each has a stated reason and passes the supply-chain checks (SALT-006, DIRECTIVE_051). | Security | Medium | Open |
 | NFR-008 | Reference size | Stored reference images total no more than 5 MB. | Performance | Low | Open |
 
@@ -173,7 +175,7 @@ is not slowed down or blocked.
 | C-001 | Game untouched | The game script and page are not changed; the existing fidelity tests still pass with the same recorded hashes (SALT-005). | Technical | High | Open |
 | C-002 | Use the game's own hooks | Tests drive and observe the game only through what it already exposes (URL settings, test hooks, game state object, input events); no test-only code is added to the game. | Technical | High | Open |
 | C-003 | Exact where possible | The movement-and-interaction replay is compared exactly; tolerances are used only for screenshots and for the firing replay. | Technical | High | Open |
-| C-004 | No CI | No CI service or workflow is added; automation is a local git hook only (decision DM-01M8YMM2X8CZTJJPJ7XTQKCPHW). | Business | Medium | Open |
+| C-004 | No CI | No CI service or workflow is added; automation is local commands only — no CI and no commit hook (decision DM-01M8YMM2X8CZTJJPJ7XTQKCPHW, amended 2026-12-04). | Business | Medium | Open |
 | C-005 | Existing toolchain | Build with the project's existing tools (Vite, Vitest, Playwright, npm); new tools only for formatting and linting. | Technical | Medium | Open |
 | C-006 | Owner playtest | The mission closes after the owner's playtest of the unchanged game or an explicit waiver (SALT-002). | Business | Medium | Open |
 

@@ -4,10 +4,10 @@
 nvm use
 npm ci --ignore-scripts
 npx playwright install chromium
-npm run hooks:install        # once per clone: quick checks on commit
 ```
 
-Before handing off any change:
+There is no commit hook to install: commits run no checks. After committing,
+run the comparison checks as a suggested step (no CI, nothing automatic):
 
 ```bash
 npm run check                # build + lint + unit + boot + screenshots + replays

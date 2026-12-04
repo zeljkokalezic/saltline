@@ -44,9 +44,9 @@ not committed.
 - **Decision**: `fullyParallel: true`, `workers` default 3 (overridable by env), measured on the owner's machine; boot specs unchanged otherwise. Driver never installed on boot pages.
 - **Rationale**: The two positive boot tests are independent (~35 s each); running them together brings the boot check to roughly 40–45 s.
 
-### D6 — Biome and the commit hook (DM-01M8YNPAZ421JXKNC9ETZQA089, DM-01M8YMM2X8CZTJJPJ7XTQKCPHW)
-- **Decision**: `@biomejs/biome` 2.6.9 (exact). `biome.json` includes `tests/`, `scripts/`, root config files; excludes `public/`, `src/styles/ui.css`, `index.html`, `dist/`, `kitty-specs/`, `.kittify/`, `package-lock.json`, `test-results/`, `playwright-report/`. Hook: `.githooks/pre-commit` (POSIX sh); `npm run hooks:install` sets `git config core.hooksPath .githooks`. Hook exits 0 at once when every staged path is under `kitty-specs/` or `.kittify/`; when `node_modules/.bin/biome` is missing it prints a skip notice and exits 0; otherwise runs `biome check` on staged owned files and `npm test`.
-- **Rationale**: One package for format + lint; no hook manager dependency; Spec Kitty bookkeeping and lane worktrees are never blocked.
+### D6 — Biome and post-commit suggestion (DM-01M8YNPAZ421JXKNC9ETZQA089, DM-01M8YMM2X8CZTJJPJ7XTQKCPHW, amended 2026-12-04)
+- **Decision**: `@biomejs/biome` 2.6.9 (exact). `biome.json` includes `tests/`, `scripts/`, root config files; excludes `public/`, `src/styles/ui.css`, `index.html`, `dist/`, `kitty-specs/`, `.kittify/`, `package-lock.json`, `test-results/`, `playwright-report/`. **No commit hook**: commits run no checks and are never blocked or slowed. The README suggests running the comparison checks after committing — `npm run check` (full gate) or `npm run check:visual` / `npm run check:replay` (shorter); `contracts/post-commit-check.md` holds the policy.
+- **Rationale**: One package for format + lint, no hook manager dependency, and no hook: the comparison checks take minutes, so commits stay fast and the suggested post-commit run keeps checks before handoff without blocking lane worktrees.
 
 ## Supply chain (DIRECTIVE_051)
 
@@ -70,6 +70,6 @@ request). Single-reviewer challenges and dispositions:
 | A2 | "Skipping `render.frame` in replays hides render-coupled logic." | **accepted with mitigation** — screenshots step through the same frames and draw; the owner's playtest covers interactive play (D2). |
 | A3 | "Exact float compare breaks on a Chromium/V8 upgrade." | **accepted** — round to 1e-6; an upgrade that shifts values is reviewed and refreshed explicitly via `npm run test:refresh` (diff shown). |
 | A4 | "Screenshot tolerance could hide a real but small change." | **changed** — tolerance is set from measured noise of identical runs, not chosen up front; evidence must include a small deliberate CSS change that still fails. |
-| A5 | "A repo-wide `core.hooksPath` breaks Spec Kitty lane commits." | **changed** — hook skips Spec Kitty-only commits and skips with a notice when Biome is absent. |
+| A5 | "A repo-wide `core.hooksPath` breaks Spec Kitty lane commits." | **changed** — the commit hook was dropped entirely (owner amendment 2026-12-04): commits run no checks, so neither lane commits nor missing `node_modules` can block; the README suggests the comparison run after committing instead. |
 | A6 | "Biome could reformat the verbatim CSS and break fidelity." | **changed** — explicit excludes plus `npm test` after the first format run. |
 | A7 | "Parallel workers overload the CPU and cause boot timeouts." | **deferred_with_rationale** — worker count chosen by measurement on the owner's machine (64 cores); env override documented. |

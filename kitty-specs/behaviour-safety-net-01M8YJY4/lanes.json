@@ -71,13 +71,11 @@
         "WP04"
       ],
       "write_scope": [
-        ".githooks/pre-commit",
         "biome.json",
         "package-lock.json",
         "package.json",
         "scripts/bench-compare.mjs",
         "scripts/extract-capture.mjs",
-        "scripts/hooks-install.mjs",
         "tests/e2e/boot-check.js",
         "tests/e2e/boot.spec.js",
         "tests/unit/fidelity.test.js",

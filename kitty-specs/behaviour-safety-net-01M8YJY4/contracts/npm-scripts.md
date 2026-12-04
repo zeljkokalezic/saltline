@@ -15,7 +15,6 @@ are this mission's; the rest are unchanged.
 | `npm run check:replay` **new** | Build, then Playwright project `replay` | Both replays match expectations |
 | `npm run check` **changed** | `vite build && npm run lint && vitest run && playwright test` (all projects) | The SALT-001 handoff gate; < 3 min from a clean build (NFR-005) |
 | `npm run test:refresh` **new** | Build, then visual + replay projects with reference/expectation update | The ONLY way references and expectations are created or changed; prints what changed |
-| `npm run hooks:install` **new** | `git config core.hooksPath .githooks` | Idempotent; prints the active hooks path |
 | `npm run bench` | unchanged | unchanged |
 
 Playwright projects: `boot` (`boot.spec.js`), `visual` (`visual.spec.js`),
@@ -23,4 +22,9 @@ Playwright projects: `boot` (`boot.spec.js`), `visual` (`visual.spec.js`),
 1280×720, DPR 1, fonts blocked. A normal run never updates snapshots
 (`updateSnapshots: 'none'`).
 
-Install contract: `npm ci --ignore-scripts && npx playwright install chromium && npm run hooks:install`.
+Install contract: `npm ci --ignore-scripts && npx playwright install chromium`.
+
+No commit hook (contracts/post-commit-check.md): commits never run checks.
+After committing, run the comparison checks as a suggested step — `npm run
+check` for the full gate, or `npm run check:visual` / `npm run check:replay`
+for a shorter run — before handing off.

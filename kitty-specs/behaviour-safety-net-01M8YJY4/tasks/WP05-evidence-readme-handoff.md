@@ -82,13 +82,14 @@ Close the mission with evidence and documentation, without touching the game
 
 1. `README.md` explains the new safety net: what each test catches, how to read
    failures, how references/expectations are refreshed, the recorded
-   tolerances/exclusions/masks, and the commit hook (install + emergency
-   bypass).
+   tolerances/exclusions/masks, and the suggested post-commit comparison run
+   (there is no commit hook).
 2. A recorded evidence table proves the net works: every new test fails 3/3 on
    a deliberate scratch change and passes again after undo; no false failures
    in 10 runs of an unchanged build.
 3. Final timing numbers from a clean build: boot < 60 s, full check < 3 min,
-   hook < 10 s / < 1 s (contracts/visual.md, NFR-004/005/006).
+   suggested post-commit run < 3 min (contracts/visual.md, NFR-004/005/006).
+   Commits run no checks.
 4. The owner's playtest of the unchanged game is handed over (or a recorded
    waiver) before the mission closes (C-006, SALT-002).
 
@@ -112,15 +113,15 @@ Close the mission with evidence and documentation, without touching the game
 Read first:
 
 - `kitty-specs/behaviour-safety-net-01M8YJY4/spec.md` — SC-001–SC-004, edge
-  cases (hooks bypass, browser update, fonts blocked).
+  cases (commits not guarded, browser update, fonts blocked).
 - `kitty-specs/behaviour-safety-net-01M8YJY4/contracts/npm-scripts.md` — the
   commands the README must document.
 - `kitty-specs/behaviour-safety-net-01M8YJY4/contracts/visual.md` — recorded
   tolerances/masks/refresh policy to document.
-- `kitty-specs/behaviour-safety-net-01M8YJY4/contracts/commit-hook.md` —
-  hook behaviour and `--no-verify` policy.
+- `kitty-specs/behaviour-safety-net-01M8YJY4/contracts/post-commit-check.md` —
+  suggested post-commit comparison run (no hook; commits never run checks).
 - The Activity Logs of WP01–WP04 — they carry the measurements (tolerances,
-  worker count, hook timings, run counts). Use them; do not re-invent numbers.
+  worker count, full-check timings, run counts). Use them; do not re-invent numbers.
 - Existing `README.md` — keep its structure and voice; update, don't rewrite
   the game description.
 
@@ -153,10 +154,11 @@ not build it (FR-013, SALT-007).
 1. **Commands table**: replace/extend the existing table with the exact
    contract rows from `contracts/npm-scripts.md`: `lint`, `format`,
    `check:boot`, `check:visual`, `check:replay`, `check`, `test:refresh`,
-   `hooks:install`, plus unchanged `dev`/`build`/`preview`/`test`/`bench`.
+   plus unchanged `dev`/`build`/`preview`/`test`/`bench`.
    State that `npm run check` is the handoff gate.
-2. **Get started**: add `npm run hooks:install` (once per clone) to the setup
-   block; keep `npm ci --ignore-scripts` and `npx playwright install chromium`.
+2. **Get started**: keep `npm ci --ignore-scripts` and
+   `npx playwright install chromium`; state that there is no commit hook to
+   install.
 3. **Verifying a change**: update the automated-check section:
    - `npm run check` now includes lint, boot, screenshots and replays;
    - update the boot-check time from "about 80–90 seconds" to the measured
@@ -182,18 +184,17 @@ not build it (FR-013, SALT-007).
    State plainly: references and expectations change **only** through this
    command; a normal run never writes them; a browser update that shifts images
    must be resolved by a reviewed refresh, not a loosened tolerance.
-6. **Commit hook section**: what it runs (Biome on staged owned files + Vitest),
-   what it skips (Spec Kitty-only commits, missing `node_modules` with a
-   notice), the install command, the `< 10 s` / `< 1 s` budgets, and
-   `git commit --no-verify` as emergency-only (SALT-008). The full check
-   remains the gate.
+6. **Post-commit checks section**: state plainly that **no commit hook exists**
+   and commits run no checks. Recommend running the comparisons after
+   committing — `npm run check` before handoff (target < 3 min), or the shorter
+   `npm run check:visual` / `npm run check:replay`. Make clear that a green
+   commit is not a green check (per `contracts/post-commit-check.md`).
 7. **Dependencies table**: add `@biomejs/biome` 2.6.9 with its reason
    (format + lint owned code) and note four exact dev dependencies, zero
    runtime.
 8. **Project layout**: add the new files (`tests/e2e/visual.spec.js`,
    `tests/e2e/replay.spec.js`, `tests/e2e/support/*`, `tests/replays/`,
-   `tests/visual/__screenshots__/`, `tests/unit/compare.test.js`, `biome.json`,
-   `.githooks/pre-commit`, `scripts/hooks-install.mjs`).
+   `tests/visual/__screenshots__/`, `tests/unit/compare.test.js`, `biome.json`).
 9. Keep the controls/URL-settings sections accurate — the game is unchanged;
    do not alter behaviour claims.
 10. Cross-check every README command against `package.json` and every file
@@ -270,9 +271,9 @@ source changes, clean tree after rebuild.
    worker count used.
 2. From another clean state (`rm -rf dist test-results`), run `npm run check`
    timed end to end; must be < 3 min and exit 0; record wall time.
-3. Record hook timings from WP04 (or re-measure quickly): owned-code commit
-   < 10 s; Spec Kitty-only < 1 s. Do not include the hook timing in the full
-   check budget.
+3. Record the suggested post-commit comparison timing from WP04 (or re-measure
+   quickly): the recommended `npm run check` after committing is the full-check
+   number from step 2. There is no hook timing; commits run nothing.
 4. Compare the numbers with SC-002 and NFR-004/NFR-005; if any budget is missed,
    report it explicitly with the bottleneck rather than claiming success.
 
@@ -346,10 +347,10 @@ end. Record every number.
 ## Definition of Done
 
 - README accurate on commands, failures, refresh workflow, tolerances/masks,
-  hook and dependencies; no stale timing.
+  the suggested post-commit run and dependencies; no stale timing.
 - Evidence table recorded: 4 deliberate changes × 3/3 fails + undo pass;
   screenshots 10/10; replays 10/10 (≥ 3 loaded); boot < 60 s; full check < 3 min;
-  hook timings within budget.
+  suggested post-commit run < 3 min; commits never run checks.
 - Owner playtest outcome recorded (or explicit waiver) — no fabricated closure.
 - Final `npm run check` exits 0; fidelity hashes unchanged; no game/page
   edits in `git status`.

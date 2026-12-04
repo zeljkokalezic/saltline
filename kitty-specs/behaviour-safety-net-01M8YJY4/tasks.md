@@ -33,14 +33,12 @@ hashes must stay identical throughout.
 | T015 | Author the firing replay script: aim and fire at enemies until at least one is hit, then reload; expectation within tolerances (WP03) | WP03 | |
 | T016 | Write `tests/e2e/replay.spec.js`: play both replays through the driver, compare against JSON expectations, print every mismatch as `path: expected X, got Y (rule)`, and run refresh only when explicitly enabled by env (WP03) | WP03 | |
 | T017 | Write `tests/replays/movement.json` and `firing.json` (inputs + expectations + `recordedWith`) via the explicit refresh path; verify 10/10 stability including 3 runs under load (WP03) | WP03 | |
-| T018 | Update `package.json` scripts to `contracts/npm-scripts.md`: `lint`, `format`, `check:boot`, `check:visual`, `check:replay`, `check`, `test:refresh`, `hooks:install` (WP04) | WP04 | |
+| T018 | Update `package.json` scripts to `contracts/npm-scripts.md`: `lint`, `format`, `check:boot`, `check:visual`, `check:replay`, `check`, `test:refresh` (WP04) | WP04 | |
 | T019 | Add `@biomejs/biome` 2.6.9 as an exact devDependency with `--ignore-scripts`; verify signature audit, install-script inventory, version, and lockfile (WP04) | WP04 | |
 | T020 | Write `biome.json`: include `tests/`, `scripts/`, root config files; exclude game/page verbatim, governance and build output per research D6 (WP04) | WP04 | |
-| T021 | Write `.githooks/pre-commit` (POSIX `sh`, executable) per `contracts/commit-hook.md`; exercise every branch: skip, missing-deps notice, lint failure, test failure, success (WP04) | WP04 | |
-| T022 | Write `scripts/hooks-install.mjs` (`git config core.hooksPath .githooks`); verify it is idempotent and prints the active path (WP04) | WP04 | |
 | T023 | One-time reformat of owned code with `npm run format`; then prove fidelity hashes unchanged (`npm test`) and `npm run lint` exits 0, with excluded paths untouched (WP04) | WP04 | |
-| T024 | Measure the commit hook: < 10 s for a commit touching owned code, < 1 s for a Spec Kitty-only commit; sanity-check `npm run check` under 3 min (WP04) | WP04 | |
-| T025 | Update `README.md`: new commands, how to read screenshot/replay failures, refresh workflow and review gate, recorded tolerances/masks, commit-hook install and emergency bypass (WP05) | WP05 | |
+| T024 | Measure `npm run check` under 3 min from a clean build; confirm commits are never blocked (no hook, no `core.hooksPath`) and record the suggested post-commit comparison command (WP04) | WP04 | |
+| T025 | Update `README.md`: new commands, how to read screenshot/replay failures, refresh workflow and review gate, recorded tolerances/masks, and the suggested post-commit comparison run (no hook) (WP05) | WP05 | |
 | T026 | Record reliability evidence: screenshots 10/10 consecutive passes; replays 10/10 including ≥ 3 runs under load (WP05) | WP05 | |
 | T027 | Record change-detection evidence: ≥ 4 deliberate changes (2 visual, 2 gameplay) in a scratch copy of `dist/` only — each caught 3/3 and passing again after undo; never committed (WP05) | WP05 | |
 | T028 | Record timing evidence from a clean build: boot check < 60 s, full check < 3 min; reconcile with SC-002 and NFR-004/NFR-005 (WP05) | WP05 | |
@@ -101,22 +99,20 @@ T017 Write replay JSON expectations and prove stability (WP03)
 
 ## Phase 3 — Check wiring and tooling
 
-### WP04 — Full check wiring, Biome and commit hook
+### WP04 — Full check wiring and Biome
 
-**Prompt**: [tasks/WP04-check-wiring-biome-hook.md](./tasks/WP04-check-wiring-biome-hook.md) · **Priority**: P2 · **Est. prompt size**: ~560 lines
-**Goal**: One `npm run check` covering build, lint, unit tests, boot, screenshots and replays; Biome formatting/linting for owned code with the verbatim game excluded; a dependency-free pre-commit hook that runs the quick checks and skips Spec Kitty-only commits.
-**Independent test**: `npm run check` exits 0; a badly formatted owned file is refused on commit with the problems listed; a Spec Kitty-only commit adds < 1 s; formatting leaves fidelity hashes unchanged.
+**Prompt**: [tasks/WP04-check-wiring-biome.md](./tasks/WP04-check-wiring-biome.md) · **Priority**: P2 · **Est. prompt size**: ~560 lines
+**Goal**: One `npm run check` covering build, lint, unit tests, boot, screenshots and replays; Biome formatting/linting for owned code with the verbatim game excluded. No commit hook: commits run nothing, and the README suggests running the comparison checks after committing.
+**Independent test**: `npm run check` exits 0; a badly formatted owned file is reported by `npm run lint` (the commit itself is not blocked); formatting leaves fidelity hashes unchanged.
 
 T018 Update `package.json` scripts (WP04)
 T019 Install and audit `@biomejs/biome` 2.6.9 (WP04)
 T020 Write `biome.json` includes/excludes (WP04)
-T021 Write and exercise `.githooks/pre-commit` (WP04)
-T022 Write `scripts/hooks-install.mjs` (WP04)
 T023 One-time reformat with fidelity and lint proof (WP04)
-T024 Measure hook and full-check timings (WP04)
+T024 Measure the full check and record the post-commit suggestion (WP04)
 
 **Dependencies**: Depends on WP02, WP03 (their specs and data must exist to wire and time them); transitively on WP01
-**Risks**: Biome touching `src/styles/ui.css`, `public/game/`, `index.html` would break fidelity; `core.hooksPath` applies to lane worktrees lacking `node_modules`; a repo-wide reformat could rewrite files owned by earlier WPs (they land before this WP — expected, not an ownership conflict).
+**Risks**: Biome touching `src/styles/ui.css`, `public/game/`, `index.html` would break fidelity; commits are no longer guarded by checks (accepted: the README suggests the post-commit run); a repo-wide reformat could rewrite files owned by earlier WPs (they land before this WP — expected, not an ownership conflict).
 
 ## Phase 4 — Evidence and handoff
 

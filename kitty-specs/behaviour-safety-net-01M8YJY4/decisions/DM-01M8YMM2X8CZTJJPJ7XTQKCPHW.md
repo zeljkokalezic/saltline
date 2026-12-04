@@ -33,3 +33,12 @@ _(none)_
 
 - `2026-12-03T19:03:12.552210+00:00` — opened
 - `2026-12-03T19:04:47.460419+00:00` — resolved (final_answer="Local git hook only; no CI workflow")
+
+## Amendment (owner, 2026-12-04)
+
+The owner changed the automation decision: **no commit hook**. The comparison
+checks take minutes, so commits must stay fast and unblocked. Automation is
+local commands only: run `npm run check` (or `check:visual` / `check:replay`)
+after committing as a suggested step; nothing runs on commit itself. No CI
+workflow. This amendment supersedes the original "Local git hook only" answer.
+

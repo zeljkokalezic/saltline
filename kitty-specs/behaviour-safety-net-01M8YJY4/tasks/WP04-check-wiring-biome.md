@@ -1,6 +1,6 @@
 ---
 work_package_id: WP04
-title: Full check wiring, Biome and commit hook
+title: Full check wiring and Biome
 dependencies:
 - WP01
 - WP02
@@ -22,8 +22,6 @@ subtasks:
 - T018
 - T019
 - T020
-- T021
-- T022
 - T023
 - T024
 phase: Phase 3 - Check wiring and tooling
@@ -31,20 +29,19 @@ history:
 - at: '2026-12-03T19:33:19Z'
   actor: system
   action: Prompt generated via /spec-kitty.tasks
+- at: '2026-12-04T00:00:00Z'
+  actor: user
+  action: Amended: commit hook dropped; checks are suggested after committing instead
 agent_profile: implementer-ivan
 authoritative_surface: package.json
 create_intent:
 - biome.json
-- .githooks/pre-commit
-- scripts/hooks-install.mjs
 execution_mode: code_change
 model: ''
 owned_files:
 - package.json
 - package-lock.json
 - biome.json
-- .githooks/pre-commit
-- scripts/hooks-install.mjs
 - tests/e2e/boot-check.js
 - tests/e2e/boot.spec.js
 - tests/unit/fidelity.test.js
@@ -58,7 +55,7 @@ task_type: implement
 tracker_refs: []
 ---
 
-# Work Package Prompt: WP04 – Full check wiring, Biome and commit hook
+# Work Package Prompt: WP04 – Full check wiring and Biome
 
 ## ⚡ Do This First: Load Agent Profile
 
@@ -91,27 +88,28 @@ Check the `review_ref` field in the event log (`spec-kitty agent status`) or the
 
 ## Objectives & Success Criteria
 
-Turn the pieces into one gate and one fast local feedback loop:
+Turn the pieces into one gate and one fast local feedback loop, **without a commit hook**:
 
 1. `npm run check` = build, Biome lint, Vitest, all Playwright projects
    (boot, visual, replay), in under 3 minutes from a clean build (FR-009,
    NFR-005).
 2. Biome formats and lints **owned code only** — never the verbatim game
    script, stylesheet, page, governance files or build output (FR-011, C-001).
-3. `.githooks/pre-commit` runs the quick checks on commits touching owned code,
-   exits immediately for Spec Kitty-only commits, prints a skip notice when
-   dependencies are absent, and fits < 10 s / < 1 s (FR-012, NFR-006).
-4. `scripts/hooks-install.mjs` makes installation a one-time, idempotent step.
-5. Exactly **one** new direct dev dependency (Biome), zero runtime
-   dependencies (NFR-007, SALT-006); no CI (C-004).
+3. Commits are never blocked or slowed by tests. Instead the workflow
+   **suggests running the comparison checks after committing** — `npm run check`
+   (or the narrower `npm run check:visual` / `npm run check:replay`) — and the
+   exact suggestion is recorded for WP05's README (FR-012). The full check
+   stays the handoff gate (SALT-001).
+4. Exactly **one** new direct dev dependency (Biome), zero runtime
+   dependencies (NFR-007, SALT-006); no CI (C-004); no git hook files.
 
 **Done when**:
 
 - `npm run check` exits 0 on the merged lane, timed < 3 min from a clean build.
 - `npm run lint` and `npm run format` behave per the contract; excluded paths
   are untouched (verified by fidelity hashes).
-- The hook passes/fails/skips correctly in all four scenarios and meets both
-  timing budgets.
+- No `.githooks/` directory or hook-install script exists; a plain commit runs
+  no checks and no `core.hooksPath` is set.
 - Existing fidelity tests pass after the one-time reformat (same recorded
   hashes).
 - No CI workflow file exists; the dependency count stays at four dev
@@ -125,8 +123,9 @@ Read first:
 
 - `kitty-specs/behaviour-safety-net-01M8YJY4/contracts/npm-scripts.md` — the
   exact script contract (names, behaviour, Playwright projects).
-- `kitty-specs/behaviour-safety-net-01M8YJY4/contracts/commit-hook.md` — hook
-  order, messages and exit codes.
+- `kitty-specs/behaviour-safety-net-01M8YJY4/contracts/post-commit-check.md` —
+  the suggested post-commit comparison run (no hook; commits are never
+  blocked).
 - `kitty-specs/behaviour-safety-net-01M8YJY4/research.md` — D5/D6 and the
   Supply chain table (Biome 2.6.9 chosen; 2.6.10 is < 7 days old and rejected).
 - `package.json`, `playwright.config.js` (WP02's state), `vitest.config.js`.
@@ -135,21 +134,22 @@ Read first:
 
 Constraints and ownership:
 
-- Owned files: `package.json`, `package-lock.json`, `biome.json`,
-  `.githooks/pre-commit`, `scripts/hooks-install.mjs`, plus the **existing**
-  owned files this WP formats once (`tests/e2e/boot-check.js`,
+- Owned files: `package.json`, `package-lock.json`, `biome.json`, plus the
+  **existing** owned files this WP formats once (`tests/e2e/boot-check.js`,
   `tests/e2e/boot.spec.js`, `tests/unit/fidelity.test.js`,
   `scripts/bench-compare.mjs`, `scripts/extract-capture.mjs`,
   `vite.config.js`, `vitest.config.js`).
 - Do **not** edit `playwright.config.js` (WP02), `tests/e2e/visual.spec.js`,
   `tests/e2e/replay.spec.js`, `tests/e2e/support/**`, `tests/replays/**`,
   `tests/visual/**`, `README.md` (WP05), or the game/page/stylesheet.
+- Do **not** create `.githooks/`, `scripts/hooks-install.mjs` or any other
+  commit hook; the owner dropped the hook because the comparison checks take
+  minutes and commits must stay fast.
 - The one-time `npm run format` run may rewrite files created by WP01–WP03 that
   have already landed in this lane. That is expected and not an ownership
   violation — do not list those files in `owned_files`; simply format what is
   present and record the file list in the Activity Log.
 - No hook-manager package and no CI service (C-004, NFR-007).
-- Linux/POSIX shell only; the hook is `#!/bin/sh`.
 - nvm per shell: `. ~/.nvm/nvm.sh && nvm use >/dev/null && <command>`.
 
 ---
@@ -172,8 +172,7 @@ Constraints and ownership:
    "check:visual": "vite build && playwright test --project visual",
    "check:replay": "vite build && playwright test --project replay",
    "check": "vite build && npm run lint && vitest run && playwright test",
-   "test:refresh": "vite build && playwright test --project visual --update-snapshots && REPLAY_REFRESH=1 playwright test --project replay",
-   "hooks:install": "node scripts/hooks-install.mjs"
+   "test:refresh": "vite build && playwright test --project visual --update-snapshots && REPLAY_REFRESH=1 playwright test --project replay"
    ```
 
    Notes:
@@ -182,10 +181,12 @@ Constraints and ownership:
    - `test:refresh` is the only command that updates references/expectations;
      it must print what changed (Playwright prints updated snapshots; the replay
      spec prints old → new lines).
-   - `REPLAY_REFRESH=1` is a POSIX prefix; the repo targets Linux and the hook
-     is POSIX — acceptable. Do not add `cross-env` (NFR-007).
+   - `REPLAY_REFRESH=1` is a POSIX prefix; the repo targets Linux. Do not add
+     `cross-env` (NFR-007).
 3. Verify every script exists with `npm run 2>/dev/null` or `npm pkg get scripts`.
-4. Do not add CI or pre-push hooks.
+4. Do not add `hooks:install`, a pre-commit or pre-push hook, or CI. Commits
+   stay plain git commits; the suggested post-commit run lives in the README
+   (WP05) and in this WP's Activity Log.
 
 **Files**: `package.json` (edit).
 
@@ -232,7 +233,7 @@ paths excluded (research D6; SALT-005 protection).
 2. Include owned code: `tests/` (excluding reference PNGs and replay JSON? —
    JSON is owned data and fine to format, but references are binary), `scripts/`,
    root config files (`package.json`, `playwright.config.js`, `vite.config.js`,
-   `vitest.config.js`, `.githooks/pre-commit` is shell — Biome ignores it).
+   `vitest.config.js`).
 3. Exclude explicitly: `public/`, `src/styles/ui.css`, `index.html`, `dist/`,
    `kitty-specs/`, `.kittify/`, `package-lock.json`, `test-results/`,
    `playwright-report/`, and binary references (`tests/visual/**`).
@@ -248,68 +249,6 @@ paths excluded (research D6; SALT-005 protection).
 
 **Validation**: `npx biome check` exits 0 on owned code; excluded paths
 untouched; no ignored file listed in output.
-
-### Subtask T021 – Write and exercise `.githooks/pre-commit`
-
-**Purpose**: Fast local feedback that never blocks Spec Kitty bookkeeping or
-lane worktrees without dependencies (A5 disposition).
-
-**Steps**:
-
-1. Create `.githooks/pre-commit`, POSIX `sh`, executable (`chmod +x`). Follow
-   `contracts/commit-hook.md` exactly:
-   - get staged paths: `git diff --cached --name-only --diff-filter=ACMR`;
-   - if **every** staged path is under `kitty-specs/` or `.kittify/` → exit 0
-     immediately (no tool lookups, < 1 s);
-   - if `node_modules/.bin/biome` is missing → print
-     `pre-commit: dependencies not installed here; skipping checks (run npm ci --ignore-scripts)`
-     and exit 0;
-   - run Biome on the staged owned files (Biome's own excludes apply) — e.g.
-     `printf '%s\n' "$FILES" | ...` or pass paths to `node_modules/.bin/biome check`;
-     on failure print the problems and `run: npm run format` then exit 1;
-   - run `npm test` (Vitest) and exit 1 on failure;
-   - exit 0 otherwise.
-2. Edge cases to handle: filenames with spaces (read loop with `while IFS=`
-   or use `git diff -z` + `xargs -0`); deleted files (excluded by
-   `--diff-filter=ACMR`); a commit with no staged files (exit 0).
-3. Never run the build, boot, screenshots or replays in the hook
-   (`npm run check` stays the handoff gate, SALT-001).
-4. Exercise every path manually (no real commits needed):
-   - Spec Kitty-only: stage a `kitty-specs/` file, `time sh .githooks/pre-commit`,
-     expect < 1 s exit 0;
-   - missing-deps: run the hook from a copy/worktree with no `node_modules`
-     (or temporarily rename `.bin/biome`), expect the skip notice exit 0;
-   - lint failure: stage a deliberately misformatted scratch owned file, expect
-     exit 1 with problems and the `npm run format` hint; clean up (no commit);
-   - success: stage a clean owned file, expect exit 0, timed < 10 s;
-   - `--no-verify` bypass remains possible (document only, not a script).
-5. Record each scenario and timing in the Activity Log.
-
-**Files**: `.githooks/pre-commit` (new).
-
-**Validation**: all scenarios behave per contract; hook is executable; no
-commit was created during testing.
-
-### Subtask T022 – Write `scripts/hooks-install.mjs`
-
-**Purpose**: One-time, idempotent activation without a dependency.
-
-**Steps**:
-
-1. Node ESM script (existing toolchain, no new package):
-   - run `git config core.hooksPath .githooks` (via `node:child_process`
-     `execFileSync('git', ['config','core.hooksPath','.githooks'])`);
-   - read it back (`git config --get core.hooksPath`) and print
-     `hooks path: .githooks`;
-   - exit 0; exit non-zero with a clear message if git fails.
-2. Idempotent: running twice prints the same path and leaves configuration
-   unchanged; verify.
-3. No shell profile edits, no sudo, no hooks for other repos.
-
-**Files**: `scripts/hooks-install.mjs` (new).
-
-**Validation**: run `npm run hooks:install` twice; read back the same value;
-`git config --get core.hooksPath` returns `.githooks`.
 
 ### Subtask T023 – One-time reformat with fidelity and lint proof
 
@@ -339,28 +278,35 @@ needs correcting).
 **Validation**: fidelity green, lint green, excluded paths untouched, changed
 file list recorded.
 
-### Subtask T024 – Measure hook and full-check timings
+### Subtask T024 – Measure the full check and record the post-commit suggestion
 
-**Purpose**: Prove NFR-005/NFR-006 budgets on the owner's machine.
+**Purpose**: Prove NFR-005/NFR-006 budgets and make the suggested post-commit
+run concrete.
 
 **Steps**:
 
-1. Measure the commit hook:
-   - Spec Kitty-only staged path → timed `< 1 s`;
-   - owned-code clean path → timed `< 10 s`;
-   - record both with the timing method (e.g. `date +%s%N` around the hook).
-2. Measure `npm run check` from a clean build (`rm -rf dist test-results` first)
+1. Measure `npm run check` from a clean build (`rm -rf dist test-results` first)
    end to end; it must exit 0 and finish `< 3 min`; record wall time and the
    per-phase split (build, lint, vitest, boot/visual/replay) if available.
-3. Sanity-check `npm run check:visual` and `npm run check:replay` independently
-   — both exit 0.
-4. If the full check exceeds 3 min, report the bottleneck and the measured
+2. Sanity-check `npm run check:visual` and `npm run check:replay` independently
+   — both exit 0; record their wall times. These are the shorter commands the
+   post-commit suggestion offers when full-check time is unwanted.
+3. Confirm plain commits are never blocked: with no `core.hooksPath` set
+   (`git config --get core.hooksPath` must print nothing or be unset) and no
+   hook files present, a scratch commit of a deliberately misformatted file
+   succeeds; do not leave that commit behind. Record the evidence.
+4. Record the exact post-commit suggestion for WP05's README (e.g. "After
+   committing, run `npm run check` before handing off; for a quick check run
+   `npm run check:visual` / `npm run check:replay`"). Keep the wording factual;
+   no hook is installed and nothing runs automatically.
+5. If the full check exceeds 3 min, report the bottleneck and the measured
    worker count; do not silently trim tests. The owner decides whether to tune
    workers (WP02's env override) — record the recommendation.
 
 **Files**: none new (Activity Log evidence).
 
-**Validation**: timings recorded and within budgets; all wired commands exit 0.
+**Validation**: timings recorded and within budgets; all wired commands exit 0;
+commit path proven unblocked; suggested command recorded.
 
 ---
 
@@ -372,13 +318,14 @@ npm ci --ignore-scripts
 npm run lint
 npm test
 npm run check:boot
+npm run check:visual
+npm run check:replay
 rm -rf dist test-results && npm run check        # timed, must exit 0
-npm run hooks:install                            # twice, idempotent
-sh .githooks/pre-commit                          # scenario matrix, no commits
+git config --get core.hooksPath                  # must print nothing
 ```
 
-Record every timing and audit result in the Activity Log. No CI, no extra
-dependency.
+Record every timing and audit result in the Activity Log. No CI, no hook, no
+extra dependency.
 
 ---
 
@@ -389,10 +336,11 @@ dependency.
   failure (A6).
 - **Repo-wide reformat rewriting WP01–WP03 files** → expected; they landed
   before this WP; do not add them to `owned_files`; record the file list.
-- **`core.hooksPath` breaks lane worktrees without `node_modules`** → the hook
-  prints the skip notice and exits 0 (A5).
-- **Hook slowing normal commits** → Spec Kitty-only fast path and < 10 s
-  budget measured; no build/boot/screenshot work in the hook.
+- **Commits are no longer guarded by checks** → accepted by the owner: commits
+  stay fast, and WP05's README states plainly that the comparison run is a
+  suggested step after committing, not an automatic one.
+- **Someone recreating the dropped hook** → do not add `.githooks/`,
+  `hooks:install`, `core.hooksPath`, or pre-push scripts; verify none exist.
 - **Playwright CLI flag `--update-snapshots` fighting config
   `updateSnapshots: 'none'`** → CLI flag intentionally overrides for
   `test:refresh`; verify normal runs still write nothing.
@@ -409,10 +357,11 @@ dependency.
   exits 0 in < 3 min.
 - `@biomejs/biome` 2.6.9 exact, audits clean, no install scripts, one new dev
   dep; `biome.json` includes/excludes verified; excluded files untouched.
-- `.githooks/pre-commit` executable and correct in all four scenarios; timings
-  recorded (< 10 s / < 1 s); `scripts/hooks-install.mjs` idempotent.
 - One-time format complete; fidelity hashes unchanged; lint exits 0.
-- No CI workflow created; hook bypass documented for WP05.
+- No commit hook: `.githooks/` absent, `hooks:install` not in scripts, no
+  `core.hooksPath` set; plain commits run no checks.
+- The post-commit suggestion (run `npm run check` after committing; narrower
+  project commands available) recorded for WP05; no CI workflow created.
 - `git status` clean except intended files; no test commits left behind.
 
 ## Reviewer Guidance
@@ -425,8 +374,9 @@ dependency.
   `kitty-specs/`, `.kittify/`, `package-lock.json`, `test-results/`,
   `playwright-report/`, and that fidelity hashes are unchanged after the format
   run.
-- Confirm hook order and messages match `contracts/commit-hook.md`; check
-  spaces-in-filenames handling and the missing-deps skip.
+- Confirm **no** commit hook exists and no `core.hooksPath` is configured;
+  commits must neither run checks nor be blocked.
+- Confirm the recorded post-commit suggestion matches `contracts/post-commit-check.md`.
 - Confirm `test:refresh` is the only writer and prints changes; normal runs
   write nothing.
 - Confirm recorded timings are measurements, not estimates.
@@ -436,3 +386,5 @@ dependency.
 > Append entries at the END, oldest first: `- YYYY-MM-DDTHH:MM:SSZ – <agent_id> – <action>`
 
 - 2026-12-03T19:33:19Z – system – Prompt created.
+- 2026-12-04T00:00:00Z – user – Amended: commit hook dropped; checks are suggested after committing instead.
+
