@@ -31,7 +31,7 @@ history:
   action: Prompt generated via /spec-kitty.tasks
 - at: '2026-12-04T00:00:00Z'
   actor: user
-  action: Amended: commit hook dropped; checks are suggested after committing instead
+  action: 'Amended: commit hook dropped; checks are suggested after committing instead'
 agent_profile: implementer-ivan
 authoritative_surface: package.json
 create_intent:
