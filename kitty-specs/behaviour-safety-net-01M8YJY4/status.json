@@ -1,7 +1,7 @@
 {
-  "event_count": 15,
-  "last_event_id": "01M8Z6E8C6021QK6EEJGRQH0C6",
-  "materialized_at": "2026-12-04T00:14:35.910351+00:00",
+  "event_count": 17,
+  "last_event_id": "01M8Z6ZNGQFS2VBJKNEV2FP5Z1",
+  "materialized_at": "2026-12-04T00:24:06.422555+00:00",
   "mission_number": "",
   "mission_slug": "behaviour-safety-net-01M8YJY4",
   "mission_type": "software-dev",
@@ -12,9 +12,9 @@
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 0,
+    "in_progress": 1,
     "in_review": 0,
-    "planned": 4
+    "planned": 3
   },
   "work_packages": {
     "WP01": {
@@ -49,14 +49,14 @@
       }
     },
     "WP02": {
-      "actor": "user",
+      "actor": "claude",
       "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
-      "lane": "planned",
-      "last_event_id": "01M8Z6E8C6021QK6EEJGRQH0C6",
-      "last_transition_at": "2026-12-04T00:14:35.910351+00:00",
+      "lane": "in_progress",
+      "last_event_id": "01M8Z6ZNGQFS2VBJKNEV2FP5Z1",
+      "last_transition_at": "2026-12-04T00:24:06.422555+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review: three projects + snapshot policy; four scenes via WP01 driver; tolerance measured (threshold 0.1, maxDiffPixelRatio 0.0005, 10/10); references 4.0 MB created only by explicit update run; deliberate dist change caught 3/3; boot 3/3 in 39 s parallel (baseline 85 s serial)."
@@ -69,7 +69,7 @@
         "reviewer": "user",
         "verdict": "changes_requested"
       },
-      "role": "reviewer",
+      "role": "implementer",
       "shell_pid": null,
       "shell_pid_created_at": null,
       "subtasks": {
