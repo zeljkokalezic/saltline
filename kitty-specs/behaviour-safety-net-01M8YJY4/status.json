@@ -1,20 +1,20 @@
 {
-  "event_count": 30,
-  "last_event_id": "01M91PTE0V4JX9K3EE1FNPGNM2",
-  "materialized_at": "2026-12-04T23:39:20.987601+00:00",
+  "event_count": 31,
+  "last_event_id": "01M91PVRX6WQRBCHJ1Z6PT79AM",
+  "materialized_at": "2026-12-04T23:40:04.902730+00:00",
   "mission_number": "",
   "mission_slug": "behaviour-safety-net-01M8YJY4",
   "mission_type": "software-dev",
   "summary": {
     "approved": 4,
-    "blocked": 0,
+    "blocked": 1,
     "canceled": 0,
     "claimed": 0,
     "done": 0,
     "for_review": 0,
     "in_progress": 0,
     "in_review": 0,
-    "planned": 1
+    "planned": 0
   },
   "work_packages": {
     "WP01": {
@@ -148,11 +148,11 @@
       }
     },
     "WP05": {
-      "actor": "finalize-tasks",
+      "actor": "claude",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01M8YRGFEMNEZXAGCCWANSAB78",
-      "last_transition_at": "2026-12-03T20:11:08.628841+00:00"
+      "lane": "blocked",
+      "last_event_id": "01M91PVRX6WQRBCHJ1Z6PT79AM",
+      "last_transition_at": "2026-12-04T23:40:04.902730+00:00"
     }
   }
 }
