@@ -124,6 +124,9 @@
       "last_event_id": "01M91PJWZYM6D3ZRE1NPW87DFZ",
       "last_transition_at": "2026-12-04T23:35:14.174729+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: check wiring + Biome. package.json now carries the contracts/npm-scripts.md contract (lint, format, check:boot, check:visual, check:replay, check, test:refresh) with Biome after the build in check; @biomejs/biome 2.6.9 exact via --ignore-scripts (no lifecycle scripts, 40/40 verified signatures, 23 attestations, 0 vulns, 4 dev / 0 runtime deps); biome.json scopes formatting to owned code by allowlist so the verbatim game files are structurally unreachable; one-time format done with fidelity unchanged 37/37 and all excluded paths proven untouched. Measured from a clean build: check 76.09 s, check:boot 39.10 s, check:visual 38.41 s, check:replay 21.28 s — all exit 0, all inside budget. No hook created, no core.hooksPath, no CI; a misformatted scratch commit was proven to succeed and was undone. Activity Log carries the full evidence, the recorded post-commit suggestion for WP05's README, one disclosed disabled rule (usePlaywrightValidDescribeCallback, false positive on a local describe() helper) and the residual 23 useOptionalChain warnings that no sanctioned command can clear."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 340004,
