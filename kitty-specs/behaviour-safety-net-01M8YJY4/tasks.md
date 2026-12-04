@@ -101,7 +101,7 @@ T017 Write replay JSON expectations and prove stability (WP03)
 
 ### WP04 — Full check wiring and Biome
 
-**Prompt**: [tasks/WP04-check-wiring-biome.md](./tasks/WP04-check-wiring-biome.md) · **Priority**: P2 · **Est. prompt size**: ~560 lines
+**Prompt**: [tasks/WP04-check-wiring-biome-hook.md](./tasks/WP04-check-wiring-biome-hook.md) · **Priority**: P2 · **Est. prompt size**: ~560 lines
 **Goal**: One `npm run check` covering build, lint, unit tests, boot, screenshots and replays; Biome formatting/linting for owned code with the verbatim game excluded. No commit hook: commits run nothing, and the README suggests running the comparison checks after committing.
 **Independent test**: `npm run check` exits 0; a badly formatted owned file is reported by `npm run lint` (the commit itself is not blocked); formatting leaves fidelity hashes unchanged.
 
