@@ -121,7 +121,8 @@
       "last_transition_at": "2026-12-05T22:54:26.622174+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Ready for review: DRIFT-1 (FR-014) closed — mouse-event note added to behaviour-safety-net data-model.md and contracts/frame-driver.md, invariant reworded; one commit 70aff19 on feat/three-from-npm with exactly the two files; SALT-002 blanket playtest waiver on file (activity log, docs-only WP)"
+        "Ready for review: DRIFT-1 (FR-014) closed — mouse-event note added to behaviour-safety-net data-model.md and contracts/frame-driver.md, invariant reworded; one commit 70aff19 on feat/three-from-npm with exactly the two files; SALT-002 blanket playtest waiver on file (activity log, docs-only WP)",
+        "Review passed: commit 70aff19 on feat/three-from-npm touches exactly data-model.md and contracts/frame-driver.md; notes match README 'Replays' (pointer lock, 1200 ms real-time fallback to drag, keyboard alternatives) and the game bundle; only existing text changed is the invariant rewording plus the appended input() row sentence, as T030/T031 specify. FR-014 covered (docs-only, no tests applicable). Anti-pattern checklist: 1-4 N/A (no code), 5 PASS, 6 PASS (schema unchanged), 7 PASS (files owned only by WP06), 8 N/A. SALT-002: blanket owner waiver recorded in Activity Log; docs-only so it still applies."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
