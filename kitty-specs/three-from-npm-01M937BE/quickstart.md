@@ -20,7 +20,7 @@ the lane, before the swap.
 ## 2. Regenerate the game module (after the generator exists)
 
 ```bash
-npm run derive:game                               # writes src/game/saltline.js from c27501f
+node scripts/derive-game-module.mjs               # writes src/game/saltline.js from c27501f
 node scripts/derive-game-module.mjs --check       # exit 0 = committed file matches
 ```
 

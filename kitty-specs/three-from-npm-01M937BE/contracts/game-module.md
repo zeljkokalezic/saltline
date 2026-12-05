@@ -14,7 +14,8 @@ node scripts/derive-game-module.mjs [--commit <rev>] [--out <file>] [--check]
 | `--out` | `src/game/saltline.js` | Where to write the module. |
 | `--check` | off | Do not write. Exit 0 if `--out` already equals the derived bytes; otherwise exit 1 and print the first differing offset. |
 
-An npm script `derive:game` runs it. It also exports `deriveGameModule(captureScriptText) → { code, renames, removed }`
+There is no npm script: `package.json` is owned by a different work package, and the generator runs only when the
+generated module must change. It also exports `deriveGameModule(captureScriptText) → { code, renames, removed }`
 for the unit tests.
 
 ## Input
@@ -41,7 +42,8 @@ for the unit tests.
 6. **Scope-resolved renaming**: in the kept statements, every identifier reference that resolves to the IIFE
    top-level binding of a removed declaration is handled as follows:
    - a getter-table target → `THREE.<exportName>`;
-   - `lt` (only ever `lt.<Name>` with a static property) → `THREE`;
+   - `lt` → `THREE`, in exactly two forms: a static member read `lt.<Name>` (18 today) and the value of a
+     non-shorthand object property, `{THREE:lt}` (2 today);
    - the add-on function → `mergeGeometries`;
    - anything else, any write, any computed `lt[...]` access, or any shorthand/property-key use that would
      change meaning → **fail** with the binding name and offset. This is FR-011 stop-and-ask, and it is never
@@ -62,7 +64,7 @@ for the unit tests.
 - Deterministic: the same capture gives the same bytes on every machine and Node version that runs Vite 8.
 - The rename table and removed regions are printed with `--verbose` (counts per export) for review.
 
-## Tests (`tests/unit/fidelity.test.js`, `tests/unit/derive-game-module.test.js`)
+## Tests (`tests/unit/derive-game-module.test.js`; shell and stylesheet checks in `tests/unit/fidelity.test.js`)
 
 - **Regeneration**: `deriveGameModule(capture).code` equals the committed `src/game/saltline.js` byte for byte.
   It replaces "public/game/saltline.js equals capture bytes".

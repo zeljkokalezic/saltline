@@ -8,7 +8,7 @@
 |---|---|
 | `dist/index.html` | Same shell as `index.html`: fonts link, local stylesheet, `#app` markup, then exactly one `<script type="module" crossorigin src="./assets/<name>-<hash>.js">` emitted by Vite. Relative URLs (`base: './'`), so the `/saltline/` sub-path boot keeps working. |
 | `dist/assets/*.css` | Byte-identical to the captured CSS (`cssMinify: false` unchanged). |
-| `dist/assets/*.js` | The game entry, with three.js bundled in. **Exactly one three.js copy**: `REVISION` defined once, and three's `__THREE__` registration present once. |
+| `dist/assets/*.js` | The game entry, with three.js bundled in. **Exactly one three.js copy**: three's instance-registration warning `WARNING: Multiple instances of Three.js being imported.` occurs exactly once (each copy has it once; `__THREE__` itself appears twice per copy). |
 | `dist/game/saltline.js` | **Absent**, and no other file carries the embedded library. |
 | Size | Total bytes of `dist/assets/*.js` ≤ 1,531,183 (the captured game script 1,391,985 + 10%, NFR-004). |
 | Network | No new runtime URL. Google Fonts remain the only external request (the boot check already fails on others). |

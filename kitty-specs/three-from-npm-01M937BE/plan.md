@@ -10,8 +10,8 @@ IIFE (bytes 0–701,818) are three.js r180 plus esbuild's two export helpers. Th
 two tree-shaken add-on functions (`mergeGeometries`, `mergeAttributes`) inlined among it. Research
 ([research.md](research.md)) found that:
 
-- the game code uses only public three.js exports: 89 of them, in 797 places, plus 20 `lt.X` namespace
-  reads;
+- the game code uses only public three.js exports: 89 of them, in 797 places, plus 20 uses of the namespace
+  `lt` (18 `lt.X` reads, and 2 `{THREE:lt}` property values that expose it as `window.__G.THREE`);
 - it never writes to a three.js binding, and three.js never refers to game code;
 - the embedded library matches official r180 (exports and literals), and the inlined add-on matches the npm
   add-on.
@@ -127,6 +127,7 @@ kitty-specs/three-from-npm-01M937BE/
 ```
 index.html                       # CHANGED: <script type="module" src="./src/game/saltline.js">
 package.json / package-lock.json  # CHANGED: dependencies.three = "0.180.0"; lint fails on warnings
+playwright.config.js             # CHANGED: adds the `stats` project
 src/
 ├── styles/ui.css                # unchanged (still byte-checked against the capture)
 └── game/saltline.js             # NEW, GENERATED: game code as an ES module using THREE.* (do not hand-edit)
@@ -140,12 +141,12 @@ tests/
 │   ├── capture-hashes.json      # unchanged (css + original script hashes still describe the capture)
 │   └── render-stats.json        # NEW: baseline draw calls / triangles of the fixed in-game scene
 ├── unit/
-│   ├── fidelity.test.js         # CHANGED: game-script byte check → regeneration check; shell expects a module script
-│   ├── derive-game-module.test.js # NEW: generator invariants (rename table, removed ranges, imports)
+│   ├── fidelity.test.js         # CHANGED: game-script byte checks retired; shell expects a module script; CSS checks kept
+│   ├── derive-game-module.test.js # NEW: regeneration byte equality + generator invariants and fail-closed cases
 │   └── build-output.test.js     # NEW: one three.js copy, no game/saltline.js, size budget
 └── e2e/
     ├── boot.spec.js             # CHANGED: failure injection targets the bundled module asset
-    ├── stats.spec.js            # NEW (or a test inside visual.spec.js): render stats == baseline
+    ├── stats.spec.js            # NEW: render stats == baseline (own Playwright project `stats`)
     └── support/frame-driver.js  # CHANGED only for the unused-catch-binding lint fix
 biome.json                       # unchanged includes (src/ not linted; the generated module is excluded)
 ```
@@ -179,6 +180,8 @@ biome.json                       # unchanged includes (src/ not linted; the gene
 - **Affected surfaces**:
   - `package.json`: the `lint` script becomes `biome check --error-on-warnings`, which `check` inherits.
   - The files Biome reports, under `tests/e2e/**`, `tests/unit/**` and `scripts/**`.
+  - **Work-package cut**: the `three@0.180.0` dependency is added in the same work package, because both changes
+    live in `package.json`. The dependency is unused until the swap, so the build doesn't change.
 - **Sequencing/depends-on**: IC-01 (needs `npm ci`). It lands before IC-03, so the swap diff contains no lint
   noise.
 - **Risks**:

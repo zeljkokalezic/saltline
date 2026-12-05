@@ -28,7 +28,8 @@ This file models the **artifacts** the mission produces, and the invariants that
 ### Rename table (derived, not hand-written)
 
 - **Rows**: `{ minified, exportName, count }`, one per three.js binding the game code references. There are 89
-  rows today, plus `lt` → `THREE` (namespace reads) and `sa` → `mergeGeometries`.
+  rows today, plus `lt` → `THREE` (18 namespace reads and 2 `{THREE:lt}` property values) and
+  `sa` → `mergeGeometries`.
 - **Derivation**: from the `br(lt,{ Name: () => minified, … })` getter table in the capture itself.
 - **Invariants**:
   - every referenced three.js binding has a row; otherwise the generator fails (stop-and-ask, FR-011);

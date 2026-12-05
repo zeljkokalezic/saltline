@@ -34,8 +34,14 @@ directory and never installed. The research scripts are throwaway and are not co
     `He`→`Float32BufferAttribute` ×31, `Ae`→`Vector2` ×30, `Ye`→`Matrix4` ×28, `wt`→`Group` ×26 and
     `Ve`→`Color` ×21. Also used: `ShaderChunk`, `PMREMGenerator`, `WebGLRenderer`, constants such as
     `PCFSoftShadowMap`, and others.
-  - **Non-exported bindings used**: only `lt` (20 static reads: `lt.Vector3`, `lt.BufferAttribute`,
-    `lt.PlaneGeometry`, …) and `br` (9 calls, esbuild helper, kept).
+  - **Non-exported bindings used**: only `lt` and `br` (9 calls, esbuild helper, kept). `lt` has 20 uses: 18
+    static reads (`lt.Vector3`, `lt.BufferAttribute`, `lt.PlaneGeometry`, …) and 2 **value** uses in object
+    literals, `{G:i,THREE:lt,…}` (a level-builder context) and the game object `{THREE:lt,params:i,…}`. The
+    game never reads `.THREE` back, and there is no `.THREE` access or `THREE:` destructuring anywhere in the
+    game code, so the property only surfaces as `window.__G.THREE` for debugging.
+  - **Shorthand properties** (`{W}`) referring to three.js bindings: **0**. Reference contexts are `new` callee
+    ×636, property value ×45, assignment right side ×39, member object ×34, call callee ×9, declarator init ×9,
+    call argument ×9, `new` argument ×8, conditional ×6 and binary right side ×2.
   - **Writes** to any three.js binding from game code: **0**. References from three.js into game code: **0**.
   - **Runtime adjustments**: the game assigns to properties of `ShaderChunk`, for example
     `It.shadowmap_pars_fragment=…`. That is property mutation of the shared exported object, which is legal
@@ -43,7 +49,7 @@ directory and never installed. The research scripts are throwaway and are not co
   - **Collisions**: none. The game's own identifiers are minified (1–3 characters). The readable names found in
     game text all occur as `lt.<Name>` property reads, which are exactly the references being renamed.
 - **Decision**: Rename every reference to `THREE.<ExportName>` (DM-01M9384FQ236GZ2C2YD9F9N5Z8). Rename
-  `lt.X` to `THREE.X`. Rename the 5 `sa(` calls to `mergeGeometries(` through a named import. The generator
+  `lt.X` to `THREE.X`, and the 2 value uses `THREE:lt` to `THREE:THREE` (the ES module namespace object). Rename the 5 `sa(` calls to `mergeGeometries(` through a named import. The generator
   fails on any binding outside the expected set: a non-export, a write, or an unknown helper.
 - **Rationale**: The namespace form cannot collide by construction, and it maps the existing `lt.X` uses
   directly.
@@ -126,9 +132,10 @@ rule, this records a self-challenge of the dependency and design decisions, with
 | # | Challenge | Disposition |
 |---|---|---|
 | A1 | "Exports and strings match" doesn't prove logic matches: a patched comparison operator would leave strings intact. | **deferred_with_rationale**: the owner chose the behaviour net as final proof (DM-01M938750TWRTFHRFTGSXQJ5PG). Exact movement replay, screenshots and draw-call equality would catch rendering or simulation drift. |
-| A2 | The addon import could pull a second copy of `three` (separate module instance), so the `ShaderChunk` patches would miss the renderer. | **accepted**: `build-output.test.js` asserts exactly one three.js copy (one `REVISION` marker or `__THREE__` registration). The add-on imports `three` by package name, so it resolves to the same instance. |
+| A2 | The addon import could pull a second copy of `three` (separate module instance), so the `ShaderChunk` patches would miss the renderer. | **accepted**: `build-output.test.js` asserts exactly one three.js copy (one occurrence of three's "Multiple instances of Three.js" warning text). The add-on imports `three` by package name, so it resolves to the same instance. |
 | A3 | Vite's minifier (oxc) re-minifies three.js differently from esbuild, which could change float results. | **accepted**: minifiers don't change IEEE semantics for constant folding of finite literals. The screenshots and exact replay are the check, and any difference goes to the owner (spec edge case). |
 | A4 | Tree-shaking through `THREE.X` property reads could drop a three.js module with side effects the game relied on. | **accepted**: three marks only `src/nodes/**` as having side effects (it's in `package.json` `sideEffects`, and the game doesn't use it). The embedded bundle was also built from the same namespace import. The boot, screenshot and replay checks cover the rest. |
 | A5 | A generated 690 KB module committed to git is hard to review. | **changed**: review targets the generator plus the regeneration test. The generated file is committed only together with its generator change, and its header names the command that produced it. |
 | A6 | A floating `^0.180.0` pin would let `npm install` drift to 0.180.x patches. | **accepted**: exact pin `"0.180.0"` and lockfile integrity. `build-output.test.js` also asserts the installed `three` version is `0.180.0`. |
 | A7 | The swap changes the asset URL, so the boot failure-injection test could become vacuous (route matches nothing, test still "fails" for another reason). | **accepted**: the boot test must assert that its injected error text appears, which it already does (`pageErrors` contains "injected boot failure"), and it routes the bundled module asset. |
+| A8 | Passing the namespace as a value (`THREE:lt` → `THREE:THREE`) changes it from a plain getter object into a sealed, null-prototype module namespace object, and stops the bundler from tree-shaking three.js. | **accepted**: the game never reads `.THREE` back or enumerates or writes it (R2), so only `window.__G.THREE` in devtools can tell the difference. Tree-shaking is lost, but the bundle then carries the full library, as the embedded copy did, so the NFR-004 budget (+10%) is the guard. |
