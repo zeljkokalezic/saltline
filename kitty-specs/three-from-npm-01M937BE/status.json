@@ -1,7 +1,7 @@
 {
-  "event_count": 31,
-  "last_event_id": "01M9494J7GTFPD37GCS0R3ZEDD",
-  "materialized_at": "2026-12-05T23:37:56.208577+00:00",
+  "event_count": 33,
+  "last_event_id": "01M9495VBBEKM14SAF3VW01J6N",
+  "materialized_at": "2026-12-05T23:38:38.314594+00:00",
   "mission_number": "",
   "mission_slug": "three-from-npm-01M937BE",
   "mission_type": "software-dev",
@@ -12,9 +12,9 @@
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 0,
+    "in_progress": 1,
     "in_review": 0,
-    "planned": 3
+    "planned": 2
   },
   "work_packages": {
     "WP01": {
@@ -82,14 +82,14 @@
       }
     },
     "WP03": {
-      "actor": "user",
+      "actor": "claude-strata",
       "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 2,
-      "lane": "planned",
-      "last_event_id": "01M9494J7GTFPD37GCS0R3ZEDD",
-      "last_transition_at": "2026-12-05T23:37:56.208577+00:00",
+      "lane": "in_progress",
+      "last_event_id": "01M9495VBBEKM14SAF3VW01J6N",
+      "last_transition_at": "2026-12-05T23:38:38.314594+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review: generator + generated module + unit test committed at b36fa82; npm run check green"
