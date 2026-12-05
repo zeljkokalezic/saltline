@@ -48,10 +48,10 @@
       "criterion_id": "FR-005",
       "description": "Verify FR-005 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "tests/replays/movement.json exact mode, 26 values, keyboard-only, relay cut; walk 3.8->3.9/4.4 fails player.pos.x/z (WP03 review, WP05 T027)",
+      "pass_fail": "pass",
+      "verified_by": "claude (acceptance; evidence from WP reviews and activity logs, no re-run)",
+      "verified_at": "2026-12-05T00:22:03.975178+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
