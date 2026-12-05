@@ -10,5 +10,7 @@
   "purpose_tldr": "Replace the copy of three.js built into Saltline's game script with the official npm package, without players noticing any difference.",
   "slug": "three-from-npm-01M937BE",
   "target_branch": "feat/three-from-npm",
-  "topology": "lanes"
+  "topology": "lanes",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-05T14:27:06.216747+00:00"
 }
