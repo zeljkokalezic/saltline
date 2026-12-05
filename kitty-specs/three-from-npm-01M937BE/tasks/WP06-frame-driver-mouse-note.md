@@ -151,3 +151,4 @@ repo (warn mode) and don't block.
 ## Activity Log
 
 - 2026-12-05T14:15:37Z – system – Prompt generated via /spec-kitty.tasks
+- 2026-12-05T14:26:24Z – claude – SALT-002 playtest waiver (blanket, granted by the owner 2026-12-05 before implementation; owner's message verbatim: "givr yjr blanket waiver", meaning "give the blanket waiver"). Scope: WP01, WP02, WP03, WP05, WP06. Reason: these WPs change nothing players receive (checks, tooling, an unused dependency, the unwired generated module, evidence and docs). WP04, the swap, keeps its owner playtest. The waiver lapses for this WP if its implementation ends up changing player-facing output; then ask the owner again.
