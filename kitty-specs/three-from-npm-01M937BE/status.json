@@ -27,6 +27,9 @@
       "last_event_id": "01M93AJ1XA46P3MES9XPFGSMY3",
       "last_transition_at": "2026-12-05T14:43:32.394786+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: baseline (6cc35fd, exit 0, 79.8s), stats.spec.js + stats project + pre-swap fixture (calls=494, tris=2902527) committed as 767236b; 10/10 stability; full check green 78.9s; no reference drift."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 102766,
