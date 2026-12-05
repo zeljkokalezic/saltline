@@ -91,6 +91,9 @@
       "last_event_id": "01M947Q25QM264C5Y0R120VMKP",
       "last_transition_at": "2026-12-05T23:13:05.207034+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: generator + generated module + unit test committed at b36fa82; npm run check green"
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 391741,
