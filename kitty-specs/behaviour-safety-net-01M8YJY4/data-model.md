@@ -21,7 +21,13 @@
 | `button` | integer | Mouse button, for mouse button events |
 | `dx`, `dy` | number | Mouse movement, for `mousemove` |
 
-Invariants: frames non-decreasing; every `keydown` has a later `keyup` for the same code before the end (no stuck keys); the movement replay contains no fire (`mousedown` button 0, `Enter`).
+Invariants: frames non-decreasing; every `keydown` has a later `keyup` for the same code before the end (no stuck keys); the movement replay contains no fire (`Enter`; `mousedown` has no effect, see note).
+
+> **Mouse events have no effect under the frame driver** (added by three-from-npm-01M937BE, FR-014; DRIFT-1).
+> The driver dispatches them, but the game reads the mouse only under pointer lock, and a click's lock
+> request falls back to drag mode after a 1200 ms real-time timeout, which frame stepping cannot reproduce.
+> Write replays with keyboard input only: `ArrowLeft`/`ArrowRight` or `J`/`L` turn, `ArrowUp`/`ArrowDown` or
+> `I`/`K` look, `Enter` fires. See README "Replays".
 
 ### Expectation
 

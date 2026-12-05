@@ -28,5 +28,11 @@ Guarantees:
 | `openGame(page, url, { autostart })` | Blocks fonts, installs the page side, navigates, waits for `__driver.ready` (≤ 60 s), steps 2 frames with drawing on so `__ready` is true; fails with the reason if `__fatal` is set |
 | `step(page, n, { render })` | Steps `n` frames |
 | `play(page, replayFile)` | Applies `inputs` at their frames (events sent between steps), steps to `frames`, returns the snapshot |
-| `input(page, event)` | Dispatches one InputEvent on `window` and `document` (keys) or the canvas (mouse) |
+| `input(page, event)` | Dispatches one InputEvent on `window` and `document` (keys) or the canvas (mouse). Mouse events are dispatched but have **no effect** in the game under frame stepping (see note below). |
 | `errors(page)` | Collected page errors, console errors and `window.__errors` |
+
+> **Mouse events have no effect under the frame driver** (added by three-from-npm-01M937BE, FR-014; DRIFT-1).
+> `input(page, event)` dispatches mouse events on the canvas, but the game reads the mouse only under pointer
+> lock, and a click's lock request falls back to drag mode after a 1200 ms real-time timeout, which frame
+> stepping cannot reproduce. Write replays with keyboard input only: `ArrowLeft`/`ArrowRight` or `J`/`L` turn,
+> `ArrowUp`/`ArrowDown` or `I`/`K` look, `Enter` fires. See README "Replays".
