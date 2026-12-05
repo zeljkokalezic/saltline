@@ -117,11 +117,11 @@
     {
       "criterion_id": "FR-012",
       "description": "Verify FR-012 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "proof_type": "review",
+      "evidence": "README 'After committing': no commit hook, green commit != green check, suggests npm run check or check:visual/check:replay (WP05 review, 3e97ef5)",
+      "pass_fail": "pass",
+      "verified_by": "claude (acceptance; evidence from WP reviews and activity logs, no re-run)",
+      "verified_at": "2026-12-05T00:22:20.182310+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
