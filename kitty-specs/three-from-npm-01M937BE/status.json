@@ -60,7 +60,8 @@
       "last_transition_at": "2026-12-05T22:53:23.528635+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Ready for review: 0 lint diagnostics (23 warnings + 1 info cleared, all 21 optional-chain sites classified safe per-site in Activity Log), lint script fails on warnings (probe exit 1 / clean exit 0, probe not committed), three@0.180.0 pinned exact with supply-chain record, dist byte-identical, full check green (37/37 vitest, 9/9 playwright, replays exact)"
+        "Ready for review: 0 lint diagnostics (23 warnings + 1 info cleared, all 21 optional-chain sites classified safe per-site in Activity Log), lint script fails on warnings (probe exit 1 / clean exit 0, probe not committed), three@0.180.0 pinned exact with supply-chain record, dist byte-identical, full check green (37/37 vitest, 9/9 playwright, replays exact)",
+        "Review passed: all 21 useOptionalChain hunks re-read and equivalent to their recorded classification (falsy-primitive and null/undefined cases checked; originalFrame null->undefined only when replaceFrame is false); bare catch and template literal behaviour-neutral. three pinned exactly 0.180.0, lockfile integrity matches research record, MIT, no hasInstallScript, nothing imports three. Reviewer re-ran npm run check: exit 0 (lint 0 diagnostics, vitest 37/37, playwright 9/9 incl. both replays). Reviewer re-ran lint probe: exit 1 naming useOptionalChain, exit 0 after deletion. Checklist: dead code N/A, synthetic fixture N/A (no new tests), silent return PASS, FR coverage PASS, frozen surface PASS (no src/public/stats.spec.js edits), locked decision PASS, shared-file ownership PASS (out-of-map tests/e2e/replay.spec.js:74 and scripts/bench-compare.mjs:163 owned by no other WP, rationale recorded), fragility PASS. SALT-002 covered by the owner's recorded blanket waiver."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
