@@ -1,7 +1,7 @@
 {
-  "event_count": 19,
-  "last_event_id": "01M946K068Q7719AMPB74B4KTE",
-  "materialized_at": "2026-12-05T22:53:23.528635+00:00",
+  "event_count": 20,
+  "last_event_id": "01M946KY500V6TNSNWX9127NRB",
+  "materialized_at": "2026-12-05T22:53:54.208348+00:00",
   "mission_number": "",
   "mission_slug": "three-from-npm-01M937BE",
   "mission_type": "software-dev",
@@ -11,9 +11,9 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 1,
+    "for_review": 0,
     "in_progress": 0,
-    "in_review": 0,
+    "in_review": 1,
     "planned": 3
   },
   "work_packages": {
@@ -108,17 +108,17 @@
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "for_review",
-      "last_event_id": "01M946HHVPJDXSJ62KR2XD886Q",
-      "last_transition_at": "2026-12-05T22:52:36.086731+00:00",
+      "lane": "in_review",
+      "last_event_id": "01M946KY500V6TNSNWX9127NRB",
+      "last_transition_at": "2026-12-05T22:53:54.208348+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review: DRIFT-1 (FR-014) closed — mouse-event note added to behaviour-safety-net data-model.md and contracts/frame-driver.md, invariant reworded; one commit 70aff19 on feat/three-from-npm with exactly the two files; SALT-002 blanket playtest waiver on file (activity log, docs-only WP)"
       ],
       "provider": "__resolved_provider_absent__",
-      "role": "implementer",
-      "shell_pid": 386623,
-      "shell_pid_created_at": "1796511099.41",
+      "role": "reviewer",
+      "shell_pid": 391377,
+      "shell_pid_created_at": "1796511232.8",
       "subtasks": {
         "T030": "done",
         "T031": "done",
