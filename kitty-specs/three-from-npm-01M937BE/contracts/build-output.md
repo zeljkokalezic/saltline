@@ -26,9 +26,9 @@
   read after the same number of frames.
 - **Read**: `await page.evaluate(() => window.__G.render.stats())` → `{ calls, tris }`.
 - **Compare**: exact equality with `tests/fixtures/render-stats.json`.
-- **Record**: a refresh mode (`STATS_REFRESH=1`, or included in `npm run test:refresh` only per
-  refresh-protocol.md) writes the fixture. It is first run on the **pre-swap** build in IC-01, and its commit
-  lands before the swap.
+- **Record**: only `STATS_REFRESH=1 STATS_BUILD=<pre-swap|post-swap> npx playwright test --project stats` writes
+  the fixture. `npm run test:refresh` never refreshes stats. It is first run on the **pre-swap** build in IC-01,
+  and its commit lands before the swap. Any later re-record is a refresh under refresh-protocol.md.
 - On failure, print expected vs actual for each field.
 
 ## Benchmark (owner-run, method unchanged, C-006)

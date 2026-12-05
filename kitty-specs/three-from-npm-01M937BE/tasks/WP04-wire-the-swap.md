@@ -157,7 +157,16 @@ refresh in a swap commit, and never refresh without inspection and the owner's v
    - `dist/index.html` has one `<script type="module" crossorigin src="./assets/index-<hash>.js">` (the name may
      differ; record it);
    - the build prints no warning about duplicated or missing `three` imports.
-4. Record the size of `dist/assets/*.js` against the budget (≤ 1,531,183 bytes) in the Activity Log.
+4. **Size gate before the swap commit (NFR-004)**: record the total size of `dist/assets/*.js` against the budget
+   (≤ 1,531,183 bytes) in the Activity Log **before** committing T017–T020. The game passes the namespace as a
+   value (`{THREE:THREE}`), so the bundler keeps all of three.js, and the size depends on Vite's minifier
+   (research A8).
+   - **If over budget**: don't commit the swap yet. Report the numbers to the owner: the total, the entry asset
+     size, gzip sizes, and the capture's 1,391,985 bytes. Offer these options:
+     (a) accept the size and amend NFR-004 in `spec.md` on the planning branch (an owner decision, recorded);
+     (b) a build-setting change such as a different minifier option in `vite.config.js`. That's outside this
+         WP's owned files and needs the owner's approval, and every check must then be re-run.
+   - Never trim game or library code to meet the budget.
 
 ### Subtask T018 – Update `tests/unit/fidelity.test.js`
 
@@ -274,7 +283,7 @@ The commit must not contain any file from `tests/visual/__screenshots__/`, `test
 | Failure-injection route silently matches nothing | Existing assertion that `pageErrors` contains the injected text |
 | A screenshot differs slightly | Refresh protocol: stop, inspect, owner sign-off, separate commit; never in the swap commit |
 | Movement replay differs | Defect, so stop and ask. Never refresh it (FR-008) |
-| Size over budget | Report it with numbers. Don't tweak minifier settings without an owner decision |
+| Size over budget | Size gate in T017 step 4 runs before the swap commit: report the numbers and the options (a)/(b), and wait for the owner's decision |
 
 ## Definition of Done
 

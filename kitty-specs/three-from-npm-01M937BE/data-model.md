@@ -56,7 +56,7 @@ This file models the **artifacts** the mission produces, and the invariants that
 ### Render-stats baseline
 
 - **Path**: `tests/fixtures/render-stats.json`.
-- **Fields**: `{ scene, url, recordedFrom: { commit, build: "pre-swap" }, calls, tris }`, for the fixed in-game
+- **Fields**: `{ scene, url, frame, recordedFrom: { commit, build: "pre-swap" }, calls, tris }`, for the fixed in-game
   test scene (seed 4207, `q=test`, the same settings as the visual in-game scene).
 - **Lifecycle**: recorded once from the pre-swap build (IC-01) and compared after the swap. Re-recording
   follows the refresh protocol, like any other reference.
