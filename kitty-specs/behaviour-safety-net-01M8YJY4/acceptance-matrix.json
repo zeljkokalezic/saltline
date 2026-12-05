@@ -88,10 +88,10 @@
       "criterion_id": "FR-009",
       "description": "Verify FR-009 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "npm run check = vite build && lint && vitest run && playwright test (boot+visual+replay); exit 0 in 78.5 s / 80.27 s (WP04 review, WP05 T028)",
+      "pass_fail": "pass",
+      "verified_by": "claude (acceptance; evidence from WP reviews and activity logs, no re-run)",
+      "verified_at": "2026-12-05T00:22:13.326105+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
