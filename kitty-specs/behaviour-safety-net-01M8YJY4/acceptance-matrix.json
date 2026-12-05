@@ -2,7 +2,7 @@
   "mission_slug": "behaviour-safety-net-01M8YJY4",
   "mission_number": "",
   "mission_type": "software-dev",
-  "overall_verdict": "pending",
+  "overall_verdict": "pass",
   "criteria": [
     {
       "criterion_id": "FR-001",
@@ -127,11 +127,11 @@
     {
       "criterion_id": "FR-013",
       "description": "Verify FR-013 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "proof_type": "review",
+      "evidence": "README explains tests, failure reading, refresh workflow, tolerances/no masks, post-commit run; commands match package.json (WP05 review, c82adc6 + 3e97ef5)",
+      "pass_fail": "pass",
+      "verified_by": "claude (acceptance; evidence from WP reviews and activity logs, no re-run)",
+      "verified_at": "2026-12-05T00:22:22.495341+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     }
   ],
