@@ -8,10 +8,10 @@
       "criterion_id": "FR-001",
       "description": "Verify FR-001 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "tests/e2e/visual.spec.js: title/in-game/pause/settings, seed 4207, q=test; check:visual 4/4 (WP02 review cycle 2; WP05 T026 10/10)",
+      "pass_fail": "pass",
+      "verified_by": "claude (acceptance; evidence from WP reviews and activity logs, no re-run)",
+      "verified_at": "2026-12-05T00:21:54.800238+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
