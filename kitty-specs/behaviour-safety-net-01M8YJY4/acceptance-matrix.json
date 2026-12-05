@@ -18,10 +18,10 @@
       "criterion_id": "FR-002",
       "description": "Verify FR-002 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "toHaveScreenshot threshold 0.02 + maxDiffPixelRatio 0.0005/0.00005 from measured noise; subtle --signal #ffb347->#f2a63a fails all 4 scenes (WP02 review cycle 2, WP05 T027)",
+      "pass_fail": "pass",
+      "verified_by": "claude (acceptance; evidence from WP reviews and activity logs, no re-run)",
+      "verified_at": "2026-12-05T00:21:57.171106+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
