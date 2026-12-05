@@ -6,17 +6,16 @@ requirement_refs:
 - FR-014
 planning_base_branch: feat/three-from-npm
 merge_target_branch: feat/three-from-npm
-branch_strategy: This WP edits kitty-specs/ files of a previous mission, so it is a planning-artifact WP. It is committed directly on feat/three-from-npm, never on a lane branch.
+branch_strategy: Planning artifacts for this mission were generated on feat/three-from-npm. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/three-from-npm unless the human explicitly redirects the landing branch.
 subtasks:
 - T030
 - T031
 - T032
 phase: Phase 3 - Evidence and docs
 history:
-- !!omap
-  - at: '2026-12-05T14:15:37Z'
-  - actor: system
-  - action: Prompt generated via /spec-kitty.tasks
+- at: '2026-12-05T14:15:37Z'
+  actor: system
+  action: Prompt generated via /spec-kitty.tasks
 agent_profile: scribe-sally
 authoritative_surface: kitty-specs/behaviour-safety-net-01M8YJY4/
 create_intent: []

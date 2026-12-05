@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "mission_slug": "three-from-npm-01M937BE",
+  "mission_id": "01M937BEXQNZ9DN5Q8VE05JFZJ",
+  "mission_branch": "kitty/mission-three-from-npm-01M937BE",
+  "target_branch": "feat/three-from-npm",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "playwright.config.js",
+        "tests/e2e/stats.spec.js",
+        "tests/fixtures/render-stats.json"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering",
+        "legacy-cleanup",
+        "tracker-integration",
+        "workspace"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "package-lock.json",
+        "package.json",
+        "tests/e2e/boot-check.js",
+        "tests/e2e/support/compare.js",
+        "tests/e2e/support/driver.js",
+        "tests/e2e/support/frame-driver.js"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering",
+        "legacy-cleanup",
+        "workspace"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "kitty-specs/behaviour-safety-net-01M8YJY4/contracts/frame-driver.md",
+        "kitty-specs/behaviour-safety-net-01M8YJY4/data-model.md"
+      ],
+      "predicted_surfaces": [
+        "planning"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "scripts/derive-game-module.mjs",
+        "src/game/saltline.js",
+        "tests/unit/derive-game-module.test.js"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell",
+        "artifact-rendering",
+        "legacy-cleanup",
+        "workspace"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "index.html",
+        "public/game/saltline.js",
+        "tests/e2e/boot.spec.js",
+        "tests/unit/build-output.test.js",
+        "tests/unit/fidelity.test.js"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering",
+        "legacy-cleanup",
+        "tracker-integration",
+        "workspace"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b",
+        "lane-c"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "README.md"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell",
+        "artifact-rendering",
+        "legacy-cleanup",
+        "workspace"
+      ],
+      "depends_on_lanes": [
+        "lane-d"
+      ],
+      "parallel_group": 3
+    }
+  ],
+  "computed_at": "2026-12-05T14:22:53.303881+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [
+    "WP06"
+  ],
+  "planning_commit_sha": "162c5cd29428e75d55db24db9b7c3b1fb38a86c8"
+}
