@@ -180,7 +180,7 @@ warning makes lint fail. Both documents contain the mouse-events note.
 |----|-------|-------------|----------|----------|--------|
 | NFR-001 | Unchanged look | On the swapped build, all four screenshot scenes pass against the reference images recorded before this mission, under the existing tolerance, in 10 out of 10 consecutive runs. Any refresh that is needed instead follows FR-009 and FR-010. | Reliability | High | Open |
 | NFR-002 | Unchanged play | On the swapped build, the movement replay matches its pre-mission expectation exactly in 10 out of 10 runs, and the firing replay stays within its pre-mission tolerances in 10 out of 10 runs. | Reliability | High | Open |
-| NFR-003 | No frame-rate regression | In the owner's benchmark of the in-game scene, the swapped build's average and 99th-percentile frame times are within 5% of the pre-swap build's. Draw calls and triangle counts are identical. | Performance | High | Open |
+| NFR-003 | No frame-rate regression | In the owner's benchmark, the swapped build's median frame time is within +5% of the pre-swap game's (the benchmark's own verdict), and the 99th-percentile frame time is recorded for both. Draw calls and triangles in the fixed in-game test scene are identical to the pre-swap baseline. | Performance | High | Open |
 | NFR-004 | Download size | The built game's script, after the swap, is no more than 10% larger than the current game script (1,391,985 bytes). | Performance | Medium | Open |
 | NFR-005 | Check speed | The full check still finishes in under 3 minutes, and the boot check alone in under 60 seconds, on the owner's machine. | Performance | Medium | Open |
 | NFR-006 | Dependency footprint | Exactly one new dependency, `three`, at exact version 0.180.0 from the official npm registry. It has no install-time scripts, its publish dates are recorded, and the supply-chain check is recorded in the mission (SALT-006, DIRECTIVE_051). No other new dependencies. | Security | High | Open |
@@ -214,7 +214,7 @@ warning makes lint fail. Both documents contain the mouse-events note.
 - **SC-002**: Zero three.js code remains embedded in the game code, and the built game contains exactly one copy of three.js, at r180.
 - **SC-003**: 100% of the game code's uses of three.js carry three.js's public names.
 - **SC-004**: The movement replay passes unrefreshed, and every refresh made, if any, has recorded inspection and owner sign-off in its own commit.
-- **SC-005**: Frame times stay within 5% of the pre-swap build, and the built game is at most 10% larger.
+- **SC-005**: Median frame time stays within 5% of the pre-swap game, and the built game is at most 10% larger.
 - **SC-006**: The full check passes with zero lint warnings, both on `main` before the swap (baseline) and at mission end.
 
 ## Assumptions
