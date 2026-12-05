@@ -105,6 +105,9 @@
       "last_event_id": "01M946HHVPJDXSJ62KR2XD886Q",
       "last_transition_at": "2026-12-05T22:52:36.086731+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: DRIFT-1 (FR-014) closed — mouse-event note added to behaviour-safety-net data-model.md and contracts/frame-driver.md, invariant reworded; one commit 70aff19 on feat/three-from-npm with exactly the two files; SALT-002 blanket playtest waiver on file (activity log, docs-only WP)"
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 386623,
