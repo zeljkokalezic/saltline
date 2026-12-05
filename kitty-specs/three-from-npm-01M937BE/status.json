@@ -1,7 +1,7 @@
 {
-  "event_count": 14,
-  "last_event_id": "01M946BJ86ERD4TXF71PPP3SKF",
-  "materialized_at": "2026-12-05T22:49:19.878562+00:00",
+  "event_count": 15,
+  "last_event_id": "01M946EX1KZW7D6GKPGGGM5DNQ",
+  "materialized_at": "2026-12-05T22:51:09.235056+00:00",
   "mission_number": "",
   "mission_slug": "three-from-npm-01M937BE",
   "mission_type": "software-dev",
@@ -11,9 +11,9 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 1,
+    "for_review": 0,
     "in_progress": 0,
-    "in_review": 0,
+    "in_review": 1,
     "planned": 4
   },
   "work_packages": {
@@ -55,17 +55,17 @@
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "for_review",
-      "last_event_id": "01M946BJ86ERD4TXF71PPP3SKF",
-      "last_transition_at": "2026-12-05T22:49:19.878562+00:00",
+      "lane": "in_review",
+      "last_event_id": "01M946EX1KZW7D6GKPGGGM5DNQ",
+      "last_transition_at": "2026-12-05T22:51:09.235056+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review: 0 lint diagnostics (23 warnings + 1 info cleared, all 21 optional-chain sites classified safe per-site in Activity Log), lint script fails on warnings (probe exit 1 / clean exit 0, probe not committed), three@0.180.0 pinned exact with supply-chain record, dist byte-identical, full check green (37/37 vitest, 9/9 playwright, replays exact)"
       ],
       "provider": "__resolved_provider_absent__",
-      "role": "implementer",
-      "shell_pid": 366394,
-      "shell_pid_created_at": "1796510646.14",
+      "role": "reviewer",
+      "shell_pid": 386166,
+      "shell_pid_created_at": "1796511067.87",
       "subtasks": {
         "T006": "done",
         "T007": "done",
