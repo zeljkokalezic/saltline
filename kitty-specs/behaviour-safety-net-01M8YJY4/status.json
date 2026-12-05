@@ -1,19 +1,19 @@
 {
-  "event_count": 34,
-  "last_event_id": "01M91S0ZM3FGFAWCPDJEF66B2V",
-  "materialized_at": "2026-12-05T00:17:52.771509+00:00",
+  "event_count": 35,
+  "last_event_id": "01M91S4GKWG70WJB6JVG5XKDQE",
+  "materialized_at": "2026-12-05T00:19:48.476811+00:00",
   "mission_number": "",
   "mission_slug": "behaviour-safety-net-01M8YJY4",
   "mission_type": "software-dev",
   "summary": {
-    "approved": 4,
+    "approved": 5,
     "blocked": 0,
     "canceled": 0,
     "claimed": 0,
     "done": 0,
     "for_review": 0,
     "in_progress": 0,
-    "in_review": 1,
+    "in_review": 0,
     "planned": 0
   },
   "work_packages": {
@@ -148,19 +148,25 @@
       }
     },
     "WP05": {
-      "actor": "claude",
+      "actor": "user",
       "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "in_review",
-      "last_event_id": "01M91S0ZM3FGFAWCPDJEF66B2V",
-      "last_transition_at": "2026-12-05T00:17:52.771509+00:00",
+      "lane": "approved",
+      "last_event_id": "01M91S4GKWG70WJB6JVG5XKDQE",
+      "last_transition_at": "2026-12-05T00:19:48.476811+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review: README documents the safety net (commands per contracts/npm-scripts.md, no stale 80-90 s boot claim, recorded tolerances with the measured noise behind them, no exclusions and no masks, refresh workflow, no-commit-hook section, Biome in the dependency table, extended layout); evidence measured on this machine - screenshots 10/10, replays 10/10 with runs 4-6 under parallel vite load, four deliberate dist/-only changes each caught 3/3 and each undone and passing (the CSS --signal probe reproduces WP02's pixel counts exactly; walk-speed and gull-hp reproduce WP03's failure values exactly), restore verified byte-identical to public/ with a full check passing after; timings from a clean build check 80.27 s (< 3 min) and check:boot 39.72 s (< 60 s); final gate npm test 37/37, npm run lint exit 0, npm run check exit 0; fidelity hashes unchanged; git status shows only README.md; owner playtest DONE (not waived) on 2026-12-05, reported 'all good'. Risk carried forward: interactive play is covered by screenshots + playtest, not by replays (D2)."
       ],
       "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/mnt/data/experiments/saltline/kitty-specs/behaviour-safety-net-01M8YJY4/tasks/WP05-evidence-readme-handoff/review-cycle-1.md",
+        "reference": "review-cycle://behaviour-safety-net-01M8YJY4/WP05-evidence-readme-handoff/review-cycle-1.md",
+        "reviewer": "user",
+        "verdict": "approved"
+      },
       "role": "reviewer",
       "shell_pid": 464404,
       "shell_pid_created_at": "1796429871.41",
