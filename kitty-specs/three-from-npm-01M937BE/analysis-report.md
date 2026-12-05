@@ -4,7 +4,7 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: three-from-npm-01M937BE
 mission_id: 01M937BEXQNZ9DN5Q8VE05JFZJ
-generated_at: '2026-12-05T14:24:42.780014+00:00'
+generated_at: '2026-12-05T14:26:02.324324+00:00'
 analyzer_agent: unknown
 input_artifacts:
   spec.md:
@@ -21,28 +21,16 @@ input_artifacts:
     sha256: fdadaf0f93108abe096c2463fd5a1e7c70ca7ab65654b584702f133c1b5acf92
 verdict: ready
 issue_counts:
-  high: 0
-  medium: 2
-  low: 3
+  low: 2
+  medium: 0
   critical: 0
+  high: 0
   info: 0
 findings:
-- id: I1
-  severity: medium
-  category: inconsistency
-  summary: contracts/build-output.md allows the stats fixture to be refreshed by npm run test:refresh; WP01 and refresh-protocol rule 3 say test:refresh never refreshes stats.
-- id: U1
-  severity: medium
-  category: underspecification
-  summary: NFR-004 size budget (+10%) has no pre-implementation estimate; the {THREE:lt} value uses disable tree-shaking, and no fallback beyond 'report to owner' is defined.
 - id: C1
   severity: low
   category: charter
   summary: SALT-002 closure for WP01, WP02, WP03, WP05 and WP06 relies on five owner playtest waivers; allowed by the charter, but the owner should expect five waiver requests.
-- id: I2
-  severity: low
-  category: inconsistency
-  summary: 'Render-stats fixture fields differ: data-model.md lists {scene, url, recordedFrom, calls, tris}; WP01 adds frame.'
 - id: R1
   severity: low
   category: risk
@@ -56,10 +44,10 @@ WP01–WP06, with data-model.md, research.md, quickstart.md, the contracts and `
 
 | ID | Category | Severity | Location(s) | Summary | Recommendation |
 |----|----------|----------|-------------|---------|----------------|
-| I1 | Inconsistency | MEDIUM | contracts/build-output.md "Render stats check → Record"; tasks/WP01 T003; contracts/refresh-protocol.md rule 3 | The contract says the stats fixture may be refreshed by `npm run test:refresh` "only per refresh-protocol.md". WP01 says `test:refresh` intentionally does **not** refresh stats. | Change the contract wording: the stats fixture is refreshed only with `STATS_REFRESH=1 STATS_BUILD=…`, never by `test:refresh`. |
-| U1 | Underspecification | MEDIUM | spec.md NFR-004; plan.md Performance Goals; research.md A8; tasks/WP04 T017/T019 | The size budget (≤ 1,531,183 bytes) is only checked after the swap. The namespace is passed as a value (`{THREE:lt}`), so the bundler keeps all of three.js, and Vite's minifier output size relative to esbuild's is unknown. If the build is over budget, WP04 only says "report to the owner". | Optional: have WP04 T017 record the size before committing the swap commit, and note the likely owner options (accept and amend NFR-004, or change minifier settings). This is a judgement call, so it isn't blocking. |
+| I1 (resolved) | Inconsistency | MEDIUM → resolved | contracts/build-output.md "Render stats check → Record"; tasks/WP01 T003; contracts/refresh-protocol.md rule 3 | The contract says the stats fixture may be refreshed by `npm run test:refresh` "only per refresh-protocol.md". WP01 says `test:refresh` intentionally does **not** refresh stats. | Change the contract wording: the stats fixture is refreshed only with `STATS_REFRESH=1 STATS_BUILD=…`, never by `test:refresh`. |
+| U1 (resolved) | Underspecification | MEDIUM → resolved | spec.md NFR-004; plan.md Performance Goals; research.md A8; tasks/WP04 T017/T019 | The size budget (≤ 1,531,183 bytes) is only checked after the swap. The namespace is passed as a value (`{THREE:lt}`), so the bundler keeps all of three.js, and Vite's minifier output size relative to esbuild's is unknown. If the build is over budget, WP04 only says "report to the owner". | Optional: have WP04 T017 record the size before committing the swap commit, and note the likely owner options (accept and amend NFR-004, or change minifier settings). This is a judgement call, so it isn't blocking. |
 | C1 | Charter | LOW | tasks/WP01, WP02, WP03, WP05, WP06 Definition of Done; charter SALT-002 | Five WPs have no player-facing change and close with an owner playtest **waiver**. The charter allows this (SALT-002: "or explicitly waived"), but it means five waiver requests. | None required. You may grant one blanket waiver up front for the no-player-change WPs, to be recorded in each WP. |
-| I2 | Inconsistency | LOW | data-model.md "Render-stats baseline"; tasks/WP01 T002 | WP01's fixture adds a `frame` field that data-model.md doesn't list. | Add `frame` to data-model.md, or drop it from WP01. Either is harmless. |
+| I2 (resolved) | Inconsistency | LOW → resolved | data-model.md "Render-stats baseline"; tasks/WP01 T002 | WP01's fixture adds a `frame` field that data-model.md doesn't list. | Add `frame` to data-model.md, or drop it from WP01. Either is harmless. |
 | R1 | Risk | LOW | package.json `test:refresh`; contracts/refresh-protocol.md rules 1, 3; tasks/WP05 T026 | `npm run test:refresh` runs `REPLAY_REFRESH=1` on the whole replay project, so it would also rewrite `tests/replays/movement.json`. Nothing technical stops that. The guard is the protocol text, the README (WP05) and the after-the-fact audit (WP05 T026). | Acceptable for this mission, because the audit catches it. A later mission could split `test:refresh` per project. |
 
 ### Coverage Summary
@@ -121,6 +109,15 @@ on WP04. The baseline (T001) runs on a detached worktree, so it doesn't depend o
 - Ambiguity count: 0 (no vague adjectives without thresholds; no placeholders)
 - Duplication count: 0
 - Critical issues: 0; high: 0
+
+### Resolution (re-analysis, same day)
+
+- **I1 resolved**: contracts/build-output.md now says the stats fixture is written only by
+  `STATS_REFRESH=1 STATS_BUILD=…`, and never by `npm run test:refresh`.
+- **I2 resolved**: data-model.md lists the `frame` field.
+- **U1 resolved**: WP04 T017 step 4 is a size gate before the swap commit, with the owner's options if the build
+  is over budget.
+- C1 and R1 stay open as LOW and don't block.
 
 ### Next Actions
 
