@@ -1,7 +1,7 @@
 {
-  "event_count": 10,
-  "last_event_id": "01M9461DA8H0X8KPHXB5PHDT8D",
-  "materialized_at": "2026-12-05T22:43:47.144388+00:00",
+  "event_count": 12,
+  "last_event_id": "01M94621Z43NM4KZ7QJC0X4PQ2",
+  "materialized_at": "2026-12-05T22:44:08.291869+00:00",
   "mission_number": "",
   "mission_slug": "three-from-npm-01M937BE",
   "mission_type": "software-dev",
@@ -12,9 +12,9 @@
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 0,
+    "in_progress": 1,
     "in_review": 1,
-    "planned": 5
+    "planned": 4
   },
   "work_packages": {
     "WP01": {
@@ -43,11 +43,14 @@
       }
     },
     "WP02": {
-      "actor": "finalize-tasks",
+      "actor": "claude",
+      "agent": "claude",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01M939C3THHV49QR9C0MTZXJ7Q",
-      "last_transition_at": "2026-12-05T14:22:49.169613+00:00"
+      "lane": "in_progress",
+      "last_event_id": "01M94621Z43NM4KZ7QJC0X4PQ2",
+      "last_transition_at": "2026-12-05T22:44:08.291869+00:00",
+      "shell_pid": 366394,
+      "shell_pid_created_at": "1796510646.14"
     },
     "WP03": {
       "actor": "finalize-tasks",
