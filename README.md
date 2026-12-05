@@ -454,3 +454,27 @@ fonts.
 
 Project rules (playtest gate, frame-rate budget, visual style, dependency
 policy) are in `.kittify/charter/charter.md`.
+
+### Mission workflow
+
+Changes to the game are planned and delivered as
+[Spec Kitty](https://github.com/Priivacy-ai/spec-kitty) missions, run from
+Claude Code. Each mission works on its own feature branch and lands on `main`
+when it is merged:
+
+| Step | Command | What it does |
+|---|---|---|
+| 1 | `git checkout -b feat/<mission-name> main` | Start from a feature branch, never from `main` itself. |
+| 2 | `/spec-kitty.specify` | Write the spec: goals, requirements, constraints, out of scope. |
+| 3 | `/spec-kitty.plan` | Technical plan, research and contracts. |
+| 4 | `/spec-kitty.tasks` | Split the plan into work packages (WPs). |
+| 5 | `/spec-kitty.analyze` | Optional: cross-check spec, plan and tasks for consistency. |
+| 6 | `/spec-kitty.implement`, then `/spec-kitty.review` | Once per WP, in dependency order, until every WP is approved. |
+| 7 | `/spec-kitty.accept` | Acceptance gate: every requirement recorded as passed. |
+| 8 | `/spec-kitty.merge` | Merge the WP lanes into the feature branch. |
+| 9 | `git fetch . feat/<mission-name>:main` | Fast-forward `main` to the feature branch. |
+| 10 | `/spec-kitty-mission-review` | Post-merge review of spec against code; the report is saved in the mission folder. |
+
+Run `npm run check` and get the owner's playtest (or a written waiver)
+before a mission closes (SALT-001, SALT-002). Mission records live in
+`kitty-specs/<mission>/`.
