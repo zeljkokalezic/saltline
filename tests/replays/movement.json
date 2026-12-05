@@ -1,0 +1,434 @@
+{
+  "name": "movement",
+  "description": "Exact-compare movement replay (FR-005, C-003): idle, walk, sprint, strafe, jump, crouch, keyboard turn, walk to the nearest relay and hold E until it is cut. Relay A (1.5, 7.5) is the nearest of the three objectives from playerStart (-32, 6): distances 33.5 (A) vs 39.4 (B) vs 55.3 (C), confirmed by probe at authoring time. Keyboard only - no mouse events and no Enter/fire anywhere (research R7). Frames: 0-239 idle (>= 30 required idle frames plus patrol-phase waiting); 240-299 KeyW walk; 300-359 sprint (ShiftLeft + KeyW); 360-379 KeyA strafe left; 380-399 KeyD strafe right; 400-401 Space jump (landing ~455); 457-476 KeyC crouch; 477-501 ArrowRight/ArrowLeft turn (net yaw change recorded in expectations); 502-917 closed-loop waypoint approach to Relay A (KeyW pressed in segments, interleaved with turn corrections); 919-1068 KeyE held 150 frames (2.5 s >= 2.4 s cutSeconds) until run.relays[0].cut; 1069-1088 settle. Invariants: player.health stays at its start value (no enemy contact), every enemy stays in its starting patrol mode, keydown/keyup balanced, no fire events.",
+  "url": {
+    "seed": 4207,
+    "shot": 1,
+    "noaudio": 1,
+    "autostart": 1,
+    "dt": 0.016666666666666666
+  },
+  "frames": 1089,
+  "inputs": [
+    {
+      "frame": 240,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 300,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 300,
+      "type": "keydown",
+      "code": "ShiftLeft",
+      "key": "ShiftLeft"
+    },
+    {
+      "frame": 300,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 360,
+      "type": "keyup",
+      "code": "ShiftLeft",
+      "key": "ShiftLeft"
+    },
+    {
+      "frame": 360,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 360,
+      "type": "keydown",
+      "code": "KeyA",
+      "key": "KeyA"
+    },
+    {
+      "frame": 380,
+      "type": "keyup",
+      "code": "KeyA",
+      "key": "KeyA"
+    },
+    {
+      "frame": 380,
+      "type": "keydown",
+      "code": "KeyD",
+      "key": "KeyD"
+    },
+    {
+      "frame": 400,
+      "type": "keyup",
+      "code": "KeyD",
+      "key": "KeyD"
+    },
+    {
+      "frame": 400,
+      "type": "keydown",
+      "code": "Space",
+      "key": "Space"
+    },
+    {
+      "frame": 402,
+      "type": "keyup",
+      "code": "Space",
+      "key": "Space"
+    },
+    {
+      "frame": 457,
+      "type": "keydown",
+      "code": "KeyC",
+      "key": "KeyC"
+    },
+    {
+      "frame": 477,
+      "type": "keyup",
+      "code": "KeyC",
+      "key": "KeyC"
+    },
+    {
+      "frame": 477,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 487,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 487,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 497,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 497,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 502,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 502,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 614,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 614,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 615,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 615,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 671,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 671,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 687,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 687,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 691,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 691,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 699,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 699,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 713,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 713,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 737,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 737,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 738,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 738,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 778,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 778,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 779,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 779,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 787,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 787,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 802,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 802,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 807,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 807,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 815,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 815,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 833,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 833,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 834,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 834,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 898,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 898,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 901,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 901,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 917,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 917,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 919,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 919,
+      "type": "keydown",
+      "code": "KeyE",
+      "key": "KeyE"
+    },
+    {
+      "frame": 1069,
+      "type": "keyup",
+      "code": "KeyE",
+      "key": "KeyE"
+    }
+  ],
+  "expect": {
+    "mode": "exact",
+    "values": {
+      "time.frame": 1091,
+      "time.t": 18.183333,
+      "game.state": "playing",
+      "run.cut": 1,
+      "run.allCut": false,
+      "run.retries": 0,
+      "run.relays[0].cut": true,
+      "run.relays[1].cut": false,
+      "run.relays[2].cut": false,
+      "player.pos.x": 0.106633,
+      "player.pos.y": 0,
+      "player.pos.z": 7.189032,
+      "player.vel.x": 0,
+      "player.vel.y": 0,
+      "player.vel.z": 0,
+      "player.yaw": -1.780796,
+      "player.pitch": 0,
+      "player.health": 100,
+      "player.alive": true,
+      "player.onGround": true,
+      "player.crouching": false,
+      "player.sprinting": false,
+      "enemies.alive": 3,
+      "enemies.list[0].mode": "patrol",
+      "enemies.list[1].mode": "patrol",
+      "enemies.list[2].mode": "patrol"
+    },
+    "recordedWith": {
+      "chromium": "159.0.8154.6",
+      "playwright": "1.65.1",
+      "date": "2026-12-04T22:54:50.730Z"
+    }
+  }
+}

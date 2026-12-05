@@ -12,11 +12,17 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "check:boot": "vite build && playwright test",
-    "check": "vite build && vitest run && playwright test",
+    "lint": "biome check",
+    "format": "biome check --write",
+    "check:boot": "vite build && playwright test --project boot",
+    "check:visual": "vite build && playwright test --project visual",
+    "check:replay": "vite build && playwright test --project replay",
+    "check": "vite build && npm run lint && vitest run && playwright test",
+    "test:refresh": "vite build && playwright test --project visual --update-snapshots && REPLAY_REFRESH=1 playwright test --project replay",
     "bench": "vite build && node scripts/bench-compare.mjs"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.9",
     "@playwright/test": "1.65.1",
     "vite": "8.3.8",
     "vitest": "5.1.2"

@@ -1,0 +1,852 @@
+{
+  "name": "firing",
+  "description": "Tolerance-mode combat replay (seed 4207, fixed dt 1/60, autostart, noaudio, shot=1; keyboard only - no mouse events (synthetic mouse has no effect, per the WP01 review finding), every keydown paired with a keyup).\nFrames 0-239: idle at spawn (-32,6) - boot settle plus the enemy patrol phase (gull1 sweeps its seeded orbit; the hound wanders on unseeded Math.random goals and is deliberately never targeted).\n240-1019: keyboard-only BFS navigation east toward (20,20) - KeyW plus ArrowLeft/ArrowRight turns, ~6-frame walk strides, polling gull1 (enemies.list[1]) each iteration for raycast hittability.\nf1019 NAV-TRIGGER: first frame gull1 is raycast-hittable (LOS + hitbox + wall clearance) at 41.9 m while still on patrol; the detection grace (seeT > 0.4 s, ~24 frames of LOS) starts here.\nf1023-1066: rough aim turn at the gull's live position (~1.5 rad yaw error from the nav heading).\nf~1043: detection (mode patrol->engage). Early engage is deterministic: flipT = 3+o()*4 s was consumed at spawn (boot, before the hound desyncs the shared parent rng) and o() is re-read only at expiry, >=180 frames later.\nf1086/f1114/f1137: three tracking bursts, Enter held 10 frames = 3 shots each, lead aim = gull position + freshly measured velocity x 6-frame shot delay (velocity re-measured every iteration because engage accelerates 0.04->0.13 m/frame). Burst 1: 0 hits; burst 2: 1 hit (45->19 hp); burst 3: 1 hit -> KILL (kills=1, enemies.alive 3->2, totalHp 230->185).\nf~1160: KeyR reload (2-frame hold) -> ammo back to 30, reserve 150->141 (9 shots used).\nThen 120-frame settle + 2x30-frame tail; all keys released before the end. At f1338: gull0 and hound are in investigate mode (they heard the shots at 38-45 m), player health 93-100 (the dying gull's 7-damage bolt hits in ~2 of 10 runs - its spread reads the shared parent rng; at most one bolt fits the engage window), game.state playing, run.cut 0.\nReproducible because: gull patrol/early-engage motion is seeded integration, weapon spread consumes the rng.fork seeded at boot, and the hound (unseeded) is never targeted nor included in expect values.",
+  "url": {
+    "seed": 4207,
+    "shot": 1,
+    "noaudio": 1,
+    "autostart": 1,
+    "dt": 0.016666666666666666
+  },
+  "frames": 1338,
+  "inputs": [
+    {
+      "frame": 240,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 576,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 576,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 590,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 590,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 595,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 595,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 601,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 601,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 613,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 613,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 619,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 619,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 621,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 621,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 633,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 633,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 648,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 648,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 650,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 650,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 680,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 680,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 701,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 701,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 749,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 749,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 751,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 751,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 763,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 763,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 782,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 782,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 784,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 784,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 814,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 814,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 830,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 830,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 833,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 833,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 845,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 845,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 861,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 861,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 933,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 933,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 935,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 935,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 941,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 941,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 963,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 963,
+      "type": "keydown",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 1017,
+      "type": "keyup",
+      "code": "KeyW",
+      "key": "KeyW"
+    },
+    {
+      "frame": 1023,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1033,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1033,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 1043,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 1043,
+      "type": "keydown",
+      "code": "ArrowUp",
+      "key": "ArrowUp"
+    },
+    {
+      "frame": 1053,
+      "type": "keyup",
+      "code": "ArrowUp",
+      "key": "ArrowUp"
+    },
+    {
+      "frame": 1053,
+      "type": "keydown",
+      "code": "ArrowDown",
+      "key": "ArrowDown"
+    },
+    {
+      "frame": 1063,
+      "type": "keyup",
+      "code": "ArrowDown",
+      "key": "ArrowDown"
+    },
+    {
+      "frame": 1063,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1065,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1065,
+      "type": "keydown",
+      "code": "ArrowUp",
+      "key": "ArrowUp"
+    },
+    {
+      "frame": 1073,
+      "type": "keyup",
+      "code": "ArrowUp",
+      "key": "ArrowUp"
+    },
+    {
+      "frame": 1073,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1074,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1074,
+      "type": "keydown",
+      "code": "ArrowDown",
+      "key": "ArrowDown"
+    },
+    {
+      "frame": 1075,
+      "type": "keyup",
+      "code": "ArrowDown",
+      "key": "ArrowDown"
+    },
+    {
+      "frame": 1075,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 1076,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 1076,
+      "type": "keydown",
+      "code": "ArrowUp",
+      "key": "ArrowUp"
+    },
+    {
+      "frame": 1077,
+      "type": "keyup",
+      "code": "ArrowUp",
+      "key": "ArrowUp"
+    },
+    {
+      "frame": 1077,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1078,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1078,
+      "type": "keydown",
+      "code": "ArrowDown",
+      "key": "ArrowDown"
+    },
+    {
+      "frame": 1079,
+      "type": "keyup",
+      "code": "ArrowDown",
+      "key": "ArrowDown"
+    },
+    {
+      "frame": 1079,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 1080,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 1080,
+      "type": "keydown",
+      "code": "ArrowUp",
+      "key": "ArrowUp"
+    },
+    {
+      "frame": 1081,
+      "type": "keyup",
+      "code": "ArrowUp",
+      "key": "ArrowUp"
+    },
+    {
+      "frame": 1084,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1085,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1085,
+      "type": "keydown",
+      "code": "ArrowDown",
+      "key": "ArrowDown"
+    },
+    {
+      "frame": 1086,
+      "type": "keyup",
+      "code": "ArrowDown",
+      "key": "ArrowDown"
+    },
+    {
+      "frame": 1086,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1087,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1087,
+      "type": "keydown",
+      "code": "ArrowUp",
+      "key": "ArrowUp"
+    },
+    {
+      "frame": 1088,
+      "type": "keyup",
+      "code": "ArrowUp",
+      "key": "ArrowUp"
+    },
+    {
+      "frame": 1088,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 1089,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 1089,
+      "type": "keydown",
+      "code": "ArrowDown",
+      "key": "ArrowDown"
+    },
+    {
+      "frame": 1090,
+      "type": "keyup",
+      "code": "ArrowDown",
+      "key": "ArrowDown"
+    },
+    {
+      "frame": 1090,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1091,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1091,
+      "type": "keydown",
+      "code": "ArrowUp",
+      "key": "ArrowUp"
+    },
+    {
+      "frame": 1092,
+      "type": "keyup",
+      "code": "ArrowUp",
+      "key": "ArrowUp"
+    },
+    {
+      "frame": 1092,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 1093,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 1093,
+      "type": "keydown",
+      "code": "ArrowDown",
+      "key": "ArrowDown"
+    },
+    {
+      "frame": 1094,
+      "type": "keyup",
+      "code": "ArrowDown",
+      "key": "ArrowDown"
+    },
+    {
+      "frame": 1094,
+      "type": "keydown",
+      "code": "Enter",
+      "key": "Enter"
+    },
+    {
+      "frame": 1104,
+      "type": "keyup",
+      "code": "Enter",
+      "key": "Enter"
+    },
+    {
+      "frame": 1112,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1113,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1113,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1114,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1114,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 1115,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 1115,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1116,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1116,
+      "type": "keydown",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 1117,
+      "type": "keyup",
+      "code": "ArrowRight",
+      "key": "ArrowRight"
+    },
+    {
+      "frame": 1117,
+      "type": "keydown",
+      "code": "Enter",
+      "key": "Enter"
+    },
+    {
+      "frame": 1127,
+      "type": "keyup",
+      "code": "Enter",
+      "key": "Enter"
+    },
+    {
+      "frame": 1135,
+      "type": "keydown",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1136,
+      "type": "keyup",
+      "code": "ArrowLeft",
+      "key": "ArrowLeft"
+    },
+    {
+      "frame": 1136,
+      "type": "keydown",
+      "code": "ArrowDown",
+      "key": "ArrowDown"
+    },
+    {
+      "frame": 1137,
+      "type": "keyup",
+      "code": "ArrowDown",
+      "key": "ArrowDown"
+    },
+    {
+      "frame": 1137,
+      "type": "keydown",
+      "code": "ArrowUp",
+      "key": "ArrowUp"
+    },
+    {
+      "frame": 1138,
+      "type": "keyup",
+      "code": "ArrowUp",
+      "key": "ArrowUp"
+    },
+    {
+      "frame": 1138,
+      "type": "keydown",
+      "code": "ArrowDown",
+      "key": "ArrowDown"
+    },
+    {
+      "frame": 1139,
+      "type": "keyup",
+      "code": "ArrowDown",
+      "key": "ArrowDown"
+    },
+    {
+      "frame": 1139,
+      "type": "keydown",
+      "code": "ArrowUp",
+      "key": "ArrowUp"
+    },
+    {
+      "frame": 1140,
+      "type": "keyup",
+      "code": "ArrowUp",
+      "key": "ArrowUp"
+    },
+    {
+      "frame": 1140,
+      "type": "keydown",
+      "code": "ArrowDown",
+      "key": "ArrowDown"
+    },
+    {
+      "frame": 1141,
+      "type": "keyup",
+      "code": "ArrowDown",
+      "key": "ArrowDown"
+    },
+    {
+      "frame": 1141,
+      "type": "keydown",
+      "code": "Enter",
+      "key": "Enter"
+    },
+    {
+      "frame": 1151,
+      "type": "keyup",
+      "code": "Enter",
+      "key": "Enter"
+    },
+    {
+      "frame": 1156,
+      "type": "keydown",
+      "code": "KeyR",
+      "key": "KeyR"
+    },
+    {
+      "frame": 1158,
+      "type": "keyup",
+      "code": "KeyR",
+      "key": "KeyR"
+    }
+  ],
+  "expect": {
+    "mode": "tolerance",
+    "values": {
+      "game.state": "playing",
+      "run.cut": 0,
+      "run.allCut": false,
+      "enemies.alive": 2,
+      "enemies.totalHp": 185,
+      "player.health": 100,
+      "weapon.ammo": 30,
+      "weapon.reserve": 141
+    },
+    "tolerances": {
+      "game.state": {
+        "abs": 0
+      },
+      "run.cut": {
+        "abs": 0
+      },
+      "run.allCut": {
+        "abs": 0
+      },
+      "enemies.alive": {
+        "min": 2,
+        "max": 2
+      },
+      "enemies.totalHp": {
+        "abs": 0
+      },
+      "player.health": {
+        "min": 89.5,
+        "max": 110.5
+      },
+      "weapon.ammo": {
+        "abs": 0
+      },
+      "weapon.reserve": {
+        "abs": 0
+      }
+    },
+    "recordedWith": {
+      "chromium": "159.0.8154.6",
+      "playwright": "1.65.1",
+      "date": "2026-12-04T22:55:06.401Z"
+    }
+  }
+}

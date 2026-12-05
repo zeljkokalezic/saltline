@@ -10,6 +10,10 @@ This repository is a small Vite project around the original game. The game
 script is the captured bundle, served unchanged; the page shell and stylesheet
 are separate files so changes to them show up as small diffs.
 
+Around that captured game sits a behaviour safety net: boot checks, screenshot
+scenes and recorded gameplay replays that fail when the game's observable
+behaviour changes. See [The safety net](#the-safety-net).
+
 ## Requirements
 
 - Node.js 26, installed with [nvm](https://github.com/nvm-sh/nvm). The version
@@ -34,6 +38,9 @@ For the checks and the benchmark, also install the browser once:
 npx playwright install chromium
 ```
 
+There is no commit hook to install: nothing runs when you commit (see
+[After committing](#after-committing)).
+
 In a new shell, run `nvm use` in the repo root before any `npm` command.
 
 ## Commands
@@ -43,10 +50,20 @@ In a new shell, run `nvm use` in the repo root before any `npm` command.
 | `npm run dev` | Starts the Vite dev server. Open the printed URL to play. |
 | `npm run build` | Builds the static site into `dist/`. |
 | `npm run preview` | Serves `dist/` locally. Run `npm run build` first. |
-| `npm test` | Runs the fidelity tests: the stylesheet and game script must match the capture byte for byte. |
-| `npm run check:boot` | Builds, then runs the headless boot check (site root, `/saltline/` sub-path, and a broken-script test that must fail). |
-| `npm run check` | Build + `npm test` + boot check. The gate before handing off any change. |
+| `npm test` | Vitest run: the fidelity tests (stylesheet and game script byte-identical to the capture) and the `compare.js` unit tests. |
+| `npm run lint` | `biome check` on owned code. Exit 0 when formatting and lint are clean; never touches excluded paths. |
+| `npm run format` | `biome check --write` on owned code. Rewrites only owned code. |
+| `npm run check:boot` | Build, then the Playwright `boot` project: site root, `/saltline/` sub-path, and a broken-script test that must fail. |
+| `npm run check:visual` | Build, then the Playwright `visual` project: all four screenshot scenes match their references within tolerance. |
+| `npm run check:replay` | Build, then the Playwright `replay` project: both gameplay replays match their recorded expectations. |
+| `npm run check` | `vite build && npm run lint && vitest run && playwright test` (all three projects). **The handoff gate**: the one command to run before handing off any change. |
+| `npm run test:refresh` | Build, then the visual and replay projects with reference/expectation update. The **only** way references and expectations are created or changed. |
 | `npm run bench` | Builds, then compares frame times of the capture and the build in a visible browser on your GPU. Owner-run. |
+
+The three Playwright projects (`boot`, `visual`, `replay`) share one
+configuration: headless Chromium with software WebGL (SwiftShader), 1280×720,
+device pixel ratio 1, Google Fonts blocked. A normal run never updates
+snapshots.
 
 During `npm run build`, Vite prints
 `<script src="game/saltline.js"> in "/index.html" can't be bundled without type="module" attribute`.
@@ -64,10 +81,18 @@ SALT-003).
 npm run check
 ```
 
-It must exit 0. The boot check uses software WebGL (SwiftShader) and takes
-about 80–90 seconds; it needs ports 4173 and 4174, so stop any running
-`npm run preview` first. It blocks Google Fonts on purpose, to prove the game
-boots without them.
+It must exit 0. It builds, lints with Biome, runs the Vitest unit tests, and
+runs all three Playwright projects (boot, visual, replay).
+
+The boot check uses software WebGL (SwiftShader) and takes about 40 seconds;
+it needs ports 4173 and 4174, so stop any running `npm run preview` first. It
+blocks Google Fonts on purpose, to prove the game boots without them. Playwright
+runs 3 workers by default; override with `PLAYWRIGHT_WORKERS` on machines that
+want a different count:
+
+```bash
+PLAYWRIGHT_WORKERS=6 npm run check:boot
+```
 
 ### 2. Playtest
 
@@ -119,6 +144,171 @@ benchmark three times on the capture and three times on the build
 Keep the default `--seconds` (35). With a lower value the script still prints
 a verdict, but it is based on less than one full 30-second camera loop and is
 not reliable. `--smoke` runs a headless harness check and gives no verdict.
+
+## The safety net
+
+Three kinds of check, each answering a different question. All three run under
+`npm run check`.
+
+### Boot (`tests/e2e/boot.spec.js`)
+
+Does the page still boot at all? Three tests: the site root, a `/saltline/`
+sub-path deployment, and a deliberately broken script that must fail. Catches a
+build that produces a page which never reaches the title screen.
+
+### Screenshots (`tests/e2e/visual.spec.js`)
+
+Does the game still *look* the same? Four scenes, captured at 1280×720, DPR 1,
+fonts blocked, `?seed=4207&shot=1&noaudio=1&dt=1/60`:
+
+| Scene | How it is reached | Captured at frame |
+|---|---|---|
+| `title` | no `autostart`; `q=test&dynres=0` (see below) | 120 |
+| `in-game` | `autostart` | 45 |
+| `pause` | from in-game, `Escape`, step 1 | — |
+| `settings` | from pause, open Settings, step 1 | — |
+
+The `title` scene sets `q=test&dynres=0` rather than `shot=1`, because `shot=1`
+suppresses the title menu — the game shows the menu only when neither `shot`
+nor `autostart` is set. The preset and dynamic-resolution settings are the same
+ones `shot=1` would apply.
+
+Every scene steps to its frame with drawing off, draws exactly one frame, then
+captures. That fixed-frame, drawing-off model is what makes the images
+repeatable: nothing depends on wall-clock time.
+
+Compared with `toHaveScreenshot` against
+`tests/visual/__screenshots__/<scene>.png`, with `animations: 'disabled'`.
+
+**Recorded tolerances.** Measured across 10 identical runs of an unchanged
+build, then given a small margin:
+
+| Scene | `threshold` | `maxDiffPixelRatio` | Measured noise |
+|---|---|---|---|
+| `title` | 0.02 | 0.0005 (461 of 921,600 px, 0.05%) | 7–35 differing px in 6/10 runs |
+| `in-game`, `pause`, `settings` | 0.02 | 0.00005 (46 px) | 0 differing px |
+
+The `title` noise is not a rendering difference: every differing pixel is an
+8-bit channel delta of exactly 1/255 in the fallback-font text area, which
+pixelmatch normalises to a colour delta of about 0.004–0.005. `threshold` 0.02
+discards that jitter and still catches a subtle 13/255 accent change
+(`--signal #ffb347 → #f2a63a`), which fails all four scenes. A looser threshold
+was tried at 0.1 and rejected: it lets that accent shift pass.
+
+**No scene is excluded and no region is masked.** All four scenes are compared
+in full. If identical runs of an unchanged build ever make a scene differ
+beyond the target, that scene is removed and documented here — it is never
+given a looser tolerance. A browser update that shifts the images is a
+different case: resolve it with a reviewed refresh (see
+[Refreshing references and expectations](#refreshing-references-and-expectations)).
+
+The four references total about 4.0 MB (budget: 5 MB).
+
+### Replays (`tests/e2e/replay.spec.js`)
+
+Does the game still *behave* the same? Two recorded play-throughs, replayed
+frame by frame through the WP01 driver (`tests/e2e/support/frame-driver.js`).
+Both run at a fixed `dt` of 1/60 with `autostart`, `noaudio`, `shot=1` and
+seed 4207, and every input is keyed to a frame number, so the run does not
+depend on wall-clock time.
+
+| Replay | Exercises | Mode | Compared |
+|---|---|---|---|
+| `movement` | idle, walk W/A/S/D, sprint, strafe, jump, crouch, keyboard turn, walk to the nearest relay and hold `E` until it is cut | `exact` | 26 values, all equal after rounding to 1e-6 |
+| `firing` | aim and fire at enemies until one is hit, then reload | `tolerance` | 8 values under per-value rules |
+
+Inputs are **keyboard only**. Synthetic mouse events have no effect under the
+driver: the game reads the mouse only under pointer lock, and a click's lock
+request falls back to drag mode after a 1200 ms real-time timeout, which is not
+repeatable under frame stepping. The game's own bindings cover the same
+actions — `ArrowLeft`/`ArrowRight` or `J`/`L` turn, `ArrowUp`/`ArrowDown` or
+`I`/`K` look, `Enter` fires.
+
+`movement` is exact because movement is fully deterministic on a fixed seed.
+`firing` uses tolerance because one value genuinely varies: the dying gull's
+bolt can land or miss inside a short window, so `player.health` is compared as
+a range. The recorded rules:
+
+| Value | Rule |
+|---|---|
+| `game.state`, `run.cut`, `run.allCut`, `enemies.totalHp`, `weapon.ammo`, `weapon.reserve` | `abs: 0` (exact) |
+| `enemies.alive` | range `[2, 2]` |
+| `player.health` | range `[89.5, 110.5]` |
+
+The health range is deliberately wider than the measured fluctuation of
+{93, 100}. A refresh re-centres a `{min, max}` width on the single newly
+sampled value, so a range as tight as the fluctuation would slide off it and
+start failing later runs. Keep any future range wider than twice the observed
+spread.
+
+In **every** mode the error count must be 0: page errors, console errors and
+game errors. A path missing from the snapshot is a mismatch, never a silent
+pass.
+
+### Reading a failure
+
+- **Screenshot failure**: Playwright writes `actual`, `expected` and `diff`
+  images under `test-results/`, and names the scene. Open the diff to see
+  which pixels moved.
+- **Replay failure**: the test prints one line per mismatch,
+  `path: expected X, got Y (rule)`, where `rule` is `exact`, `abs`, `range` or
+  `missing`. The path points straight at the value that moved, for example
+  `player.pos.x: expected 0.106633, got 3.606609 (exact)`.
+
+A failing check is a finding about the build, not something to retry away:
+`retries` is 0 in `playwright.config.js`.
+
+## Refreshing references and expectations
+
+References and expectations change **only** through one command:
+
+```bash
+npm run test:refresh
+git diff tests/replays tests/visual   # review before committing
+```
+
+State this plainly when you use it:
+
+- A **normal** run never writes references or expectations. It compares and
+  fails.
+- After a refresh, **read the diff before committing**. A changed reference is
+  a behaviour change you are accepting, and the commit message should say so.
+- A browser update that shifts images must be resolved by a **reviewed
+  refresh**, not by loosening a tolerance.
+
+## After committing
+
+**There is no commit hook.** Commits run no tests, no lint and no build, and
+are never blocked or slowed by them. There is no `.githooks/` directory, no
+`core.hooksPath` configuration and no CI — so there is also no hook bypass to
+document: `git commit` has nothing to bypass.
+
+A green commit is therefore **not** a green check. Run the comparisons after
+committing, before handing off:
+
+```bash
+npm run check              # the full gate: build, lint, unit tests, all three projects
+```
+
+or a shorter comparison run:
+
+```bash
+npm run check:visual       # screenshots only
+npm run check:replay       # replays only
+npm run check:boot         # boot rules only
+```
+
+Each of those rebuilds `dist/` first.
+
+Measured wall time on the owner's 64-core machine, from a clean build
+(`rm -rf dist test-results playwright-report`), 3 Playwright workers:
+
+| Command | Measured | Budget |
+|---|---|---|
+| `npm run check` | 80.3 s | < 3 min (NFR-005) |
+| `npm run check:boot` | 39.7 s | < 60 s (NFR-004) |
+| `npm run check:visual` | ~39 s | — |
+| `npm run check:replay` | ~21 s | — |
 
 ## Playing
 
@@ -187,15 +377,25 @@ Read the script before relying on them.
 index.html                   page shell: fonts, stylesheet, #app markup, game script tag
 src/styles/ui.css            game stylesheet, byte-identical to the capture
 public/game/saltline.js      the game: minified three.js r180 + game code, byte-identical to the capture
+biome.json                   Biome config: allowlist of owned code, formatter, one rule off
 tests/unit/fidelity.test.js  SHA-256 of ui.css and saltline.js (source and dist) against the capture
+tests/unit/compare.test.js   unit tests for the replay comparison rules
 tests/e2e/boot-check.js      checkBoot(): the boot-check rules
 tests/e2e/boot.spec.js       boot tests: site root, /saltline/ sub-path, broken script
+tests/e2e/visual.spec.js     screenshot scenes: title, in-game, pause, settings
+tests/e2e/replay.spec.js     gameplay replays: movement (exact), firing (tolerance)
+tests/e2e/support/driver.js      Node-side helpers the specs use: openGame, step, input, play, snapshot, errors
+tests/e2e/support/frame-driver.js  page-side deterministic frame stepper
+tests/e2e/support/compare.js      pure comparison rules for replay snapshots
+tests/replays/movement.json      recorded movement replay and expectation
+tests/replays/firing.json        recorded firing replay and expectation
+tests/visual/__screenshots__/    the four screenshot references (PNG)
 tests/fixtures/capture-hashes.json  recorded hashes and sizes from c27501f
 scripts/extract-capture.mjs  extracts the stylesheet, script or full page from c27501f
 scripts/bench-compare.mjs    the benchmark comparison behind npm run bench
 vite.config.js               relative base (works from any sub-path), CSS not minified
 vitest.config.js             unit tests only
-playwright.config.js         headless Chromium with SwiftShader, preview servers on 4173/4174
+playwright.config.js         three projects, headless Chromium with SwiftShader, preview servers on 4173/4174
 .kittify/, kitty-specs/      Spec Kitty governance and mission records
 ```
 
@@ -211,18 +411,24 @@ works from the site root or any sub-path. Its game files total 1,423,620 bytes
 
 ## Dependencies
 
-No runtime dependencies. Three development dependencies, pinned to exact
+No runtime dependencies. Four development dependencies, pinned to exact
 versions:
 
 | Package | Version | Why |
 |---|---|---|
 | `vite` | 8.3.8 | Dev server, production build and preview server. |
-| `vitest` | 5.1.2 | Runs the fidelity tests. |
-| `@playwright/test` | 1.65.1 | Drives Chromium for the boot check and the benchmark. |
+| `vitest` | 5.1.2 | Runs the fidelity tests and the comparison unit tests. |
+| `@playwright/test` | 1.65.1 | Drives Chromium for the boot check, screenshot scenes, replays and the benchmark. |
+| `@biomejs/biome` | 2.6.9 | Formats and lints the owned test and script code (`npm run lint` / `npm run format`). |
 
 Install with `npm ci --ignore-scripts` so no package install scripts run.
 Before adding or upgrading a dependency, state the reason and check its
 supply chain (charter SALT-006); prefer none.
+
+Biome only sees an allowlist of owned code (`tests/e2e/**`, `tests/unit/**`,
+`scripts/**`, `package.json`, `playwright.config.js`, `vite.config.js`,
+`vitest.config.js`), so the captured game files, the stylesheet, the page shell
+and the recorded references are out of its reach by construction.
 
 ## The original capture
 

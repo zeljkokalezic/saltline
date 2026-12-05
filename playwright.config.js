@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// SALT-001 boot check (contracts/boot-check.md). Runs against the production build in dist/,
-// so `vite build` must run first (npm run check:boot / npm run check do that).
+// SALT-001 boot check (contracts/boot-check.md) and WP02 screenshot scenes (contracts/visual.md).
+// Runs against the production build in dist/, so `vite build` must run first (npm run check:boot /
+// npm run check do that).
 
 // Software WebGL. WP01's probe: default headless (headless shell) with these two args gives
 // WebGL2 on ANGLE/SwiftShader; channel 'chromium' (new headless) is an equivalent fallback.
@@ -9,16 +10,36 @@ const swiftshader = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  testMatch: '**/*.spec.js',
-  fullyParallel: false,
-  workers: 1, // software WebGL is CPU-heavy; serial runs are more reliable
+  // Explicit projects so each safety-net concern can run and be refreshed on its own, e.g.
+  // `npx playwright test --project visual` before WP04 adds package.json scripts.
+  // Playwright's implicit project (`testMatch: '**/*.spec.js'`) would run everything at once.
+  // The replay project's spec is WP03's deliverable: "no tests found" until then is expected.
+  projects: [
+    { name: 'boot', testMatch: 'boot.spec.js' },
+    { name: 'visual', testMatch: 'visual.spec.js' },
+    { name: 'replay', testMatch: 'replay.spec.js' },
+  ],
+  // Boot tests are independent (D5): running them together brings the boot check from ~85 s
+  // serial to ~38 s (measured: 37.7 s reviewer-run, 38.2 s in the WP02 Activity Log). Each boot
+  // test kills its own browser, so parallelism does not share state.
+  fullyParallel: true,
+  // Software WebGL is CPU-heavy; measured on the owner's 64-core machine (Activity Log).
+  // PLAYWRIGHT_WORKERS is the escape hatch for other machines.
+  workers: process.env.PLAYWRIGHT_WORKERS ? Number(process.env.PLAYWRIGHT_WORKERS) : 3,
   retries: 0, // a flaky boot is a finding, not something to retry away
   timeout: 90_000, // worst case per test: 45 s ready + 15 s play + 15 s observation + navigation
   reporter: [['list']],
+  // References live outside testDir and are created or replaced only by an explicit
+  // `--update-snapshots` run (`npm run test:refresh` once WP04 owns scripts). A normal run
+  // compares against them and fails when one is missing or different; it never writes files.
+  snapshotPathTemplate: 'tests/visual/__screenshots__/{arg}{ext}',
+  updateSnapshots: 'none',
+  ignoreSnapshots: false,
   use: {
     ...devices['Desktop Chrome'],
     viewport: { width: 1280, height: 720 },
     launchOptions: { args: swiftshader },
+    deviceScaleFactor: 1,
   },
   // --strictPort: fail fast on a port collision instead of silently testing something else.
   webServer: [

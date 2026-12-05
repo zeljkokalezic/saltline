@@ -86,23 +86,26 @@ describe('index.html shell', () => {
 
 const hasBuild = existsSync(fromRoot('dist/index.html'));
 
-describe.skipIf(!hasBuild)('build output equals the capture bytes (needs dist/: skipped until `npm run build` has run)', () => {
-  const html = hasBuild ? readFileSync(fromRoot('dist/index.html'), 'utf8') : '';
+describe.skipIf(!hasBuild)(
+  'build output equals the capture bytes (needs dist/: skipped until `npm run build` has run)',
+  () => {
+    const html = hasBuild ? readFileSync(fromRoot('dist/index.html'), 'utf8') : '';
 
-  it('dist/game/saltline.js is the captured game script', () => {
-    expect(fingerprint(fromRoot('dist/game/saltline.js'))).toEqual(capture.script);
-  });
+    it('dist/game/saltline.js is the captured game script', () => {
+      expect(fingerprint(fromRoot('dist/game/saltline.js'))).toEqual(capture.script);
+    });
 
-  it('the stylesheet linked from dist/index.html is byte-identical to the captured CSS', () => {
-    const hrefs = [...html.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^"]+\.css)"/gi)]
-      .map((m) => m[1])
-      .filter((href) => !/^https?:/.test(href));
-    expect(hrefs, 'one local stylesheet').toHaveLength(1);
-    const file = fromRoot('dist', hrefs[0].replace(/^\.\//, ''));
-    expect(fingerprint(file)).toEqual(capture.css);
-  });
+    it('the stylesheet linked from dist/index.html is byte-identical to the captured CSS', () => {
+      const hrefs = [...html.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^"]+\.css)"/gi)]
+        .map((m) => m[1])
+        .filter((href) => !/^https?:/.test(href));
+      expect(hrefs, 'one local stylesheet').toHaveLength(1);
+      const file = fromRoot('dist', hrefs[0].replace(/^\.\//, ''));
+      expect(fingerprint(file)).toEqual(capture.css);
+    });
 
-  it('dist/index.html loads the game as a classic script after the #app markup', () => {
-    expectClassicGameScriptAfterMarkup(html);
-  });
-});
+    it('dist/index.html loads the game as a classic script after the #app markup', () => {
+      expectClassicGameScriptAfterMarkup(html);
+    });
+  },
+);

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 // Benchmark comparison: the captured page (c27501f:index.html) against the Vite build (dist/),
 // both driven through the game's own bench mode, `?bench=1` (contracts/bench-compare.md, FR-010, NFR-001/002).
 //
@@ -16,9 +17,9 @@
 //
 // Exit codes: 0 PASS (smoke: every run parsed), 1 FAIL, 2 invalid run or harness error.
 
-import { createServer } from 'node:http';
 import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -136,7 +137,9 @@ async function startStaticServer(dir, port) {
       ok();
     });
   }).catch((err) => {
-    throw new Error(`cannot serve ${dir} on 127.0.0.1:${port}: ${err.code ?? err.message}. Pick a free range with --port-base <p>.`);
+    throw new Error(
+      `cannot serve ${dir} on 127.0.0.1:${port}: ${err.code ?? err.message}. Pick a free range with --port-base <p>.`,
+    );
   });
   return server;
 }
@@ -170,7 +173,8 @@ export function parseOverlay(text) {
   if (!errors) missing.push('errors line');
   if (missing.length) return { ok: false, reason: `bench overlay unparsable (missing ${missing.join(', ')})` };
   const values = [num(frame[1]), num(frame[2]), num(frame[3])];
-  if (values.some((v) => !Number.isFinite(v) || v <= 0)) return { ok: false, reason: 'bench overlay has non-positive frame times' };
+  if (values.some((v) => !Number.isFinite(v) || v <= 0))
+    return { ok: false, reason: 'bench overlay has non-positive frame times' };
   return {
     ok: true,
     gpu: gpu[1].trim(),
@@ -215,13 +219,19 @@ async function benchRun(browser, { target, run, url, seconds, minBenchSeconds })
       readyMs = await handle.jsonValue();
     } catch {
       const fatal = await page.evaluate(() => window.__fatal).catch(() => null);
-      return { ...base, valid: false, reason: `window.__ready not true within ${READY_TIMEOUT_MS / 1000} s${fatal ? ` (fatal: ${fatal})` : ''}` };
+      return {
+        ...base,
+        valid: false,
+        reason: `window.__ready not true within ${READY_TIMEOUT_MS / 1000} s${fatal ? ` (fatal: ${fatal})` : ''}`,
+      };
     }
     await page.waitForTimeout(seconds * 1000);
     let overlay = await page.evaluate(() => document.getElementById('bench')?.textContent ?? null);
     if (!overlay) {
       overlay = await page
-        .waitForFunction(() => document.getElementById('bench')?.textContent || false, null, { timeout: OVERLAY_GRACE_MS })
+        .waitForFunction(() => document.getElementById('bench')?.textContent || false, null, {
+          timeout: OVERLAY_GRACE_MS,
+        })
         .then((h) => h.jsonValue())
         .catch(() => null);
     }
@@ -232,7 +242,12 @@ async function benchRun(browser, { target, run, url, seconds, minBenchSeconds })
     const { ok, ...fields } = parsed;
     if (fatal) return { ...result, ...fields, valid: false, reason: `window.__fatal: ${fatal}` };
     if (minBenchSeconds && fields.benchSeconds !== null && fields.benchSeconds < minBenchSeconds) {
-      return { ...result, ...fields, valid: false, reason: `overlay read at t=${fields.benchSeconds}s, before t=${minBenchSeconds}s` };
+      return {
+        ...result,
+        ...fields,
+        valid: false,
+        reason: `overlay read at t=${fields.benchSeconds}s, before t=${minBenchSeconds}s`,
+      };
     }
     return { ...result, ...fields, valid: true };
   } catch (err) {
@@ -329,7 +344,9 @@ export function formatReport(summary, { runs, smoke }) {
   const row = (a, b, c, d = '') => `${a.padEnd(w0)}${b.padEnd(w1)}${c.padEnd(w2)}${d}`.trimEnd();
   const lines = [];
   if (smoke) lines.push('SMOKE (no verdict) — headless software rendering, numbers are not meaningful');
-  lines.push(`SALTLINE BENCH COMPARE   GPU: ${summary.gpu}   buffer ${summary.buffer}  quality ${summary.quality}  dpr ${summary.dpr}`);
+  lines.push(
+    `SALTLINE BENCH COMPARE   GPU: ${summary.gpu}   buffer ${summary.buffer}  quality ${summary.quality}  dpr ${summary.dpr}`,
+  );
   lines.push(row('', 'ready ms (median)', frameHeader, 'p99'));
   for (const target of TARGETS) {
     const t = summary.perTarget[target];
@@ -338,7 +355,9 @@ export function formatReport(summary, { runs, smoke }) {
   lines.push(row('delta', fmtPct(summary.delta.readyPct), fmtPct(summary.delta.framePct)));
   if (!smoke) {
     const verdict = summary.verdict === 'INVALID' ? 'INVALID (exit 2, see problems below)' : summary.verdict;
-    lines.push(`${'verdict'.padEnd(w0)}${verdict}   (frame ≤ +${FRAME_THRESHOLD_PCT}%, ready ≤ +${READY_THRESHOLD_PCT}%, errors 0 on both)`);
+    lines.push(
+      `${'verdict'.padEnd(w0)}${verdict}   (frame ≤ +${FRAME_THRESHOLD_PCT}%, ready ≤ +${READY_THRESHOLD_PCT}%, errors 0 on both)`,
+    );
   }
   if (summary.problems.length) {
     lines.push('', smoke ? 'smoke problems:' : 'problems:');
@@ -363,7 +382,9 @@ async function main(argv) {
     return EXIT_PASS;
   }
   if (!existsSync(join(DIST, 'index.html'))) {
-    console.error(`bench-compare: ${join(DIST, 'index.html')} not found. Build first: \`npm run build\` (or run \`npm run bench\`, which builds).`);
+    console.error(
+      `bench-compare: ${join(DIST, 'index.html')} not found. Build first: \`npm run build\` (or run \`npm run bench\`, which builds).`,
+    );
     return EXIT_INVALID;
   }
 
@@ -375,10 +396,14 @@ async function main(argv) {
         // Software GL can keep Chromium busy for a long time after the last page closed; bound the
         // wait. On timeout, the process.exit() below lets Playwright's exit hook kill the browser.
         const closed = await Promise.race([
-          res.browser.close().then(() => true, () => true),
+          res.browser.close().then(
+            () => true,
+            () => true,
+          ),
           new Promise((done) => setTimeout(done, BROWSER_CLOSE_TIMEOUT_MS, false).unref()),
         ]);
-        if (!closed) console.error(`bench-compare: browser did not close within ${BROWSER_CLOSE_TIMEOUT_MS / 1000} s; killing it`);
+        if (!closed)
+          console.error(`bench-compare: browser did not close within ${BROWSER_CLOSE_TIMEOUT_MS / 1000} s; killing it`);
       }
       await Promise.all(res.servers.map(closeServer));
       if (res.tmp && !opts.keep) await rm(res.tmp, { recursive: true, force: true });
@@ -396,7 +421,10 @@ async function main(argv) {
     await writeFile(join(res.tmp, 'index.html'), readCapture(DEFAULT_COMMIT, ROOT));
 
     const urls = {};
-    for (const [i, [target, dir]] of [['capture', res.tmp], ['build', DIST]].entries()) {
+    for (const [i, [target, dir]] of [
+      ['capture', res.tmp],
+      ['build', DIST],
+    ].entries()) {
       const port = opts.portBase + i;
       res.servers.push(await startStaticServer(dir, port));
       urls[target] = `http://127.0.0.1:${port}/`;
@@ -411,13 +439,20 @@ async function main(argv) {
     });
 
     const mode = opts.smoke ? 'smoke (headless SwiftShader)' : 'headed';
-    console.log(`bench-compare: ${mode}, ${opts.runs} run(s) per target, ${opts.seconds} s each, capture ${DEFAULT_COMMIT} vs dist/`);
+    console.log(
+      `bench-compare: ${mode}, ${opts.runs} run(s) per target, ${opts.seconds} s each, capture ${DEFAULT_COMMIT} vs dist/`,
+    );
     const runs = [];
     for (const [i, step] of runOrder(opts.runs).entries()) {
       if (i > 0) await new Promise((done) => setTimeout(done, SETTLE_MS));
       // Real runs must have read the overlay after a full loop (overlay t is whole seconds, allow 1 s).
       const minBenchSeconds = opts.smoke ? 0 : Math.min(CINEMATIC_LOOP_S, opts.seconds) - 1;
-      const r = await benchRun(res.browser, { ...step, url: urls[step.target], seconds: opts.seconds, minBenchSeconds });
+      const r = await benchRun(res.browser, {
+        ...step,
+        url: urls[step.target],
+        seconds: opts.seconds,
+        minBenchSeconds,
+      });
       if (res.interrupted) return EXIT_INVALID; // the signal handler is cleaning up and exiting
       runs.push(r);
       const detail = r.valid

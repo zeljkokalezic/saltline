@@ -33,13 +33,7 @@ const FONT_HOSTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 export async function checkBoot(
   page,
   url,
-  {
-    readyTimeoutMs = 45_000,
-    playTimeoutMs = 15_000,
-    observeMs = 15_000,
-    minFrames = 10,
-    minLateFrames = 1,
-  } = {},
+  { readyTimeoutMs = 45_000, playTimeoutMs = 15_000, observeMs = 15_000, minFrames = 10, minLateFrames = 1 } = {},
 ) {
   const reasons = [];
   const rawConsoleErrors = [];
@@ -188,7 +182,17 @@ export async function checkBoot(
       reasons.push(`rule 6: ${consoleErrors.length} console error(s): ${consoleErrors.join(' | ')}`);
     }
 
-    return { pass: reasons.length === 0, reasons, consoleErrors, pageErrors, fatal, gameErrors, framesAdvanced, lateFramesAdvanced, screen };
+    return {
+      pass: reasons.length === 0,
+      reasons,
+      consoleErrors,
+      pageErrors,
+      fatal,
+      gameErrors,
+      framesAdvanced,
+      lateFramesAdvanced,
+      screen,
+    };
   }
 }
 

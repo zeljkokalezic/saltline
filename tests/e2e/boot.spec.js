@@ -11,7 +11,18 @@ const QUERY = '?autostart=1&noaudio=1&seed=4207';
 // Launch and context options still come from playwright.config.js.
 const test = base.extend({
   page: async (
-    { playwright, browserName, headless, channel, launchOptions, viewport, userAgent, deviceScaleFactor, isMobile, hasTouch },
+    {
+      playwright,
+      browserName,
+      headless,
+      channel,
+      launchOptions,
+      viewport,
+      userAgent,
+      deviceScaleFactor,
+      isMobile,
+      hasTouch,
+    },
     use,
   ) => {
     const browserType = playwright[browserName];
