@@ -59,6 +59,9 @@
       "last_event_id": "01M946BJ86ERD4TXF71PPP3SKF",
       "last_transition_at": "2026-12-05T22:49:19.878562+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: 0 lint diagnostics (23 warnings + 1 info cleared, all 21 optional-chain sites classified safe per-site in Activity Log), lint script fails on warnings (probe exit 1 / clean exit 0, probe not committed), three@0.180.0 pinned exact with supply-chain record, dist byte-identical, full check green (37/37 vitest, 9/9 playwright, replays exact)"
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 366394,
