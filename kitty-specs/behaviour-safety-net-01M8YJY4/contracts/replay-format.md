@@ -5,8 +5,13 @@ data-model.md).
 
 | Replay | Exercises | Mode | Must not contain |
 |---|---|---|---|
-| `movement` | idle, walk W/A/S/D, sprint, jump, crouch, turn with mouse, walk to the nearest relay and hold E until it is cut | `exact` (all listed values equal after rounding to 1e-6) | firing (mouse button 0, `Enter`), anything reaching unseeded randomness (research R7) |
-| `firing` | aim and fire at enemies until at least one is hit, reload | `tolerance` (counts and ranges, e.g. enemies alive within ±1, player health within a range, ammo used > 0) | — |
+| `movement` | idle, walk W/A/S/D, sprint, strafe, jump, crouch, keyboard turn (`ArrowLeft`/`ArrowRight`), walk to the nearest relay and hold E until it is cut | `exact` (all listed values equal after rounding to 1e-6) | firing (mouse button 0, `Enter`), anything reaching unseeded randomness (research R7) |
+| `firing` | aim (keyboard turn) and fire (`Enter`) at enemies until at least one is hit, reload | `tolerance` (per-value rules: `enemies.alive` range `[2, 2]`, `player.health` range `[89.5, 110.5]`; `game.state`, `run.cut`, `run.allCut`, `enemies.totalHp`, `weapon.ammo`, `weapon.reserve` `abs: 0`) | — |
+
+Inputs are keyboard only in both replays. Synthetic mouse events have no effect
+under the frame driver: the game reads the mouse only under pointer lock, and a
+click's lock request falls back to drag mode after a 1200 ms wall-clock timeout,
+which is not repeatable under frame stepping.
 
 Comparison (`tests/e2e/support/compare.js`):
 - Returns a list of Mismatch `{path, expected, actual, rule}`; empty list = pass.
