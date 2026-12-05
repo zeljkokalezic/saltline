@@ -1,7 +1,7 @@
 {
-  "event_count": 34,
-  "last_event_id": "01M91S0ZM3FGFAWCPDJEF66B2V",
-  "materialized_at": "2026-12-05T00:17:52.771509+00:00",
+  "event_count": 36,
+  "last_event_id": "01M91SDZCWDQTKJ9K6KVEK1YW5",
+  "materialized_at": "2026-12-05T00:24:58.524068+00:00",
   "mission_number": "",
   "mission_slug": "behaviour-safety-net-01M8YJY4",
   "mission_type": "software-dev",
@@ -10,22 +10,22 @@
     "blocked": 0,
     "canceled": 0,
     "claimed": 0,
-    "done": 0,
+    "done": 1,
     "for_review": 0,
     "in_progress": 0,
-    "in_review": 1,
+    "in_review": 0,
     "planned": 0
   },
   "work_packages": {
     "WP01": {
-      "actor": "user",
+      "actor": "merge",
       "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "approved",
-      "last_event_id": "01M8YXC5129EPR8RT65AM44PP5",
-      "last_transition_at": "2026-12-03T21:36:09.762745+00:00",
+      "lane": "done",
+      "last_event_id": "01M91SDZCWDQTKJ9K6KVEK1YW5",
+      "last_transition_at": "2026-12-05T00:24:58.524068+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Review passed. Contract met: two-step trap (__G + renderer accessors); callback stored, never started; step() restores render.frame (same object), render:true draws once; snapshot rounded at source, read-only, all data-model paths; driver.js exports openGame/step/play/input/snapshot/errors/urlFor; no boot spec imports it; no frozen file touched; vitest 10/10. Reviewer re-probe: 450-frame replay 3/3 identical (frame 452, t 7.533333, pos -16.954599,0,10.873068), errors 0; Escape pauses despite double key delivery; KeyC crouch works. Checklist: dead code N/A (consumers are WP02/WP03), synthetic fixture N/A, silent returns documented, frozen surface PASS, locked decision PASS, shared files PASS (lane kitty-specs synced to planning branch with owner approval, no --force), fragility PASS. HEADS-UP for WP03: synthetic mouse input has NO effect (mousemove did not change yaw, mousedown fired nothing): the game needs pointer lock, and mousedown's lock request falls back to drag mode after a 1200 ms wall-clock timeout, which is non-deterministic under stepping. Use keyboard bindings: ArrowLeft/Right or J/L turn, ArrowUp/Down or I/K look, Enter fires. Nits: play() doc says 'one step between events' but same-frame events are sent together; openGame adds listeners per call; snapshot.errors is an object {page,console,game}."
@@ -148,19 +148,26 @@
       }
     },
     "WP05": {
-      "actor": "claude",
+      "actor": "user",
       "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "in_review",
-      "last_event_id": "01M91S0ZM3FGFAWCPDJEF66B2V",
-      "last_transition_at": "2026-12-05T00:17:52.771509+00:00",
+      "lane": "approved",
+      "last_event_id": "01M91S4GKWG70WJB6JVG5XKDQE",
+      "last_transition_at": "2026-12-05T00:19:48.476811+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Ready for review: README documents the safety net (commands per contracts/npm-scripts.md, no stale 80-90 s boot claim, recorded tolerances with the measured noise behind them, no exclusions and no masks, refresh workflow, no-commit-hook section, Biome in the dependency table, extended layout); evidence measured on this machine - screenshots 10/10, replays 10/10 with runs 4-6 under parallel vite load, four deliberate dist/-only changes each caught 3/3 and each undone and passing (the CSS --signal probe reproduces WP02's pixel counts exactly; walk-speed and gull-hp reproduce WP03's failure values exactly), restore verified byte-identical to public/ with a full check passing after; timings from a clean build check 80.27 s (< 3 min) and check:boot 39.72 s (< 60 s); final gate npm test 37/37, npm run lint exit 0, npm run check exit 0; fidelity hashes unchanged; git status shows only README.md; owner playtest DONE (not waived) on 2026-12-05, reported 'all good'. Risk carried forward: interactive play is covered by screenshots + playtest, not by replays (D2)."
+        "Ready for review: README documents the safety net (commands per contracts/npm-scripts.md, no stale 80-90 s boot claim, recorded tolerances with the measured noise behind them, no exclusions and no masks, refresh workflow, no-commit-hook section, Biome in the dependency table, extended layout); evidence measured on this machine - screenshots 10/10, replays 10/10 with runs 4-6 under parallel vite load, four deliberate dist/-only changes each caught 3/3 and each undone and passing (the CSS --signal probe reproduces WP02's pixel counts exactly; walk-speed and gull-hp reproduce WP03's failure values exactly), restore verified byte-identical to public/ with a full check passing after; timings from a clean build check 80.27 s (< 3 min) and check:boot 39.72 s (< 60 s); final gate npm test 37/37, npm run lint exit 0, npm run check exit 0; fidelity hashes unchanged; git status shows only README.md; owner playtest DONE (not waived) on 2026-12-05, reported 'all good'. Risk carried forward: interactive play is covered by screenshots + playtest, not by replays (D2).",
+        "Review passed (read-only; tests not re-run at owner request; implementer's T026-T029 evidence accepted as recorded). Checklist: dead code N/A (README only); synthetic fixture N/A; silent empty return N/A; FR coverage PASS (FR-008/FR-013/NFR-001..006/C-001/C-006 evidenced in Activity Log); frozen surface PASS (only README.md touched outside kitty-specs sync chores); locked decision PASS (no hook, no CI, no new dependency); shared-file ownership PASS (README.md modified by WP05 only); production fragility N/A. README verified against package.json scripts, contracts/npm-scripts.md, playwright.config.js, biome.json, visual/replay specs, replay JSON rules and value counts (26/8), reference total 4.0 MB. Reviewer fixes committed as 3e97ef5 at owner request: exclusion rule now matches contracts/visual.md (noise only; browser update -> reviewed refresh), measured failure example 3.606609, trailing newline. Playtest: owner confirms 'all good' covers the full checklist including the Offline fonts row. Carried to mission review: contracts/visual.md title-scene URL row and contracts/replay-format.md 'turn with mouse' are stale against shipped code (reported by implementer)."
       ],
       "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/mnt/data/experiments/saltline/kitty-specs/behaviour-safety-net-01M8YJY4/tasks/WP05-evidence-readme-handoff/review-cycle-1.md",
+        "reference": "review-cycle://behaviour-safety-net-01M8YJY4/WP05-evidence-readme-handoff/review-cycle-1.md",
+        "reviewer": "user",
+        "verdict": "approved"
+      },
       "role": "reviewer",
       "shell_pid": 464404,
       "shell_pid_created_at": "1796429871.41",
