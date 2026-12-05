@@ -98,10 +98,10 @@
       "criterion_id": "FR-010",
       "description": "Verify FR-010 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "playwright.config.js fullyParallel, 3 workers (PLAYWRIGHT_WORKERS override); check:boot 33.2-39.7 s vs ~85 s serial (WP02 c2, WP05 T028)",
+      "pass_fail": "pass",
+      "verified_by": "claude (acceptance; evidence from WP reviews and activity logs, no re-run)",
+      "verified_at": "2026-12-05T00:22:15.585181+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
