@@ -38,7 +38,8 @@ For the checks and the benchmark, also install the browser once:
 npx playwright install chromium
 ```
 
-There is no commit hook to install: nothing runs when you commit (see
+There is no commit hook to install. The only hook is Spec Kitty's, which it
+installs itself; it warns but never blocks, and runs no checks (see
 [After committing](#after-committing)).
 
 In a new shell, run `nvm use` in the repo root before any `npm` command.
@@ -278,10 +279,15 @@ State this plainly when you use it:
 
 ## After committing
 
-**There is no commit hook.** Commits run no tests, no lint and no build, and
-are never blocked or slowed by them. There is no `.githooks/` directory, no
-`core.hooksPath` configuration and no CI — so there is also no hook bypass to
-document: `git commit` has nothing to bypass.
+**Commits run no checks.** Commits run no tests, no lint and no build, and
+are never blocked by them. There is no CI, no `.githooks/` directory and no
+`core.hooksPath` configuration.
+
+The one hook present is `.git/hooks/pre-commit`, which Spec Kitty generates
+and installs itself. It runs Spec Kitty's ownership guard on the staged files
+in warn mode (`.kittify/config.yaml` sets no `policy` override), so it may
+print `[spec-kitty guard] WARNING` lines, but it never blocks a commit and
+there is nothing to bypass.
 
 A green commit is therefore **not** a green check. Run the comparisons after
 committing, before handing off:
@@ -464,17 +470,19 @@ when it is merged:
 
 | Step | Command | What it does |
 |---|---|---|
-| 1 | `git checkout -b feat/<mission-name> main` | Start from a feature branch, never from `main` itself. |
+| 1 | `git checkout -b feat/<mission-name> main` | Branch from `main` and create the mission on the feature branch, never while `main` is checked out (that gives the mission the wrong topology, SALT-009). |
 | 2 | `/spec-kitty.specify` | Write the spec: goals, requirements, constraints, out of scope. |
 | 3 | `/spec-kitty.plan` | Technical plan, research and contracts. |
 | 4 | `/spec-kitty.tasks` | Split the plan into work packages (WPs). |
 | 5 | `/spec-kitty.analyze` | Optional: cross-check spec, plan and tasks for consistency. |
-| 6 | `/spec-kitty.implement`, then `/spec-kitty.review` | Once per WP, in dependency order, until every WP is approved. |
-| 7 | `/spec-kitty.accept` | Acceptance gate: every requirement recorded as passed. |
+| 6 | `/spec-kitty.implement`, then `/spec-kitty.review` | Once per WP, in dependency order, until every WP is approved. Before the first one, check `kitty-specs/<mission>/meta.json` does not say `"topology": "coord"`; if it does, recreate the mission. |
+| 7 | `/spec-kitty.accept` | Acceptance gate: every requirement recorded as passed. If it reports the acceptance matrix as `pending`, record a verdict for each requirement. |
 | 8 | `/spec-kitty.merge` | Merge the WP lanes into the feature branch. |
-| 9 | `git fetch . feat/<mission-name>:main` | Fast-forward `main` to the feature branch. |
-| 10 | `/spec-kitty-mission-review` | Post-merge review of spec against code; the report is saved in the mission folder. |
+| 9 | `/spec-kitty-mission-review` | Post-merge review of spec against code; the report is committed to the mission folder on the feature branch. |
+| 10 | `git fetch . feat/<mission-name>:main` | Fast-forward `main` to the feature branch, so the review lands too. Run it while still on the feature branch (it refuses if `main` is checked out); otherwise `git checkout main && git merge --ff-only feat/<mission-name>`. |
 
-Run `npm run check` and get the owner's playtest (or a written waiver)
-before a mission closes (SALT-001, SALT-002). Mission records live in
-`kitty-specs/<mission>/`.
+Run `npm run check` and get the owner's playtest, or a written waiver with
+its reason, before a WP is done (SALT-001, SALT-002). Mission records live in
+`kitty-specs/<mission>/`. The authoritative rules are in
+`.kittify/charter/charter.yaml`; the agent copy of this workflow is in
+`.claude/CLAUDE.md`.

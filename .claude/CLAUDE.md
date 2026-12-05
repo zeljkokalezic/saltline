@@ -18,19 +18,39 @@ Two usage patterns:
 
 ## Saltline mission workflow (project notes, outside the generated block)
 
-Full mission, in order (human-facing copy: README "Mission workflow"):
+Spec Kitty rewrites only the orientation block above; this section survives regeneration.
+Authoritative policy is `.kittify/charter/charter.yaml`. The rule IDs below point there.
+Human-facing copy: README "Mission workflow". Keep the two in step.
 
-1. `git checkout -b feat/<mission-name> main`: create missions from a feature branch, never on `main`.
+Full mission, in order:
+
+1. `git checkout -b feat/<mission-name> main`: branch from `main`, then create the mission while on
+   the feature branch, never while `main` is checked out (that defaults to coord topology, SALT-009).
 2. `/spec-kitty.specify` → `/spec-kitty.plan` → `/spec-kitty.tasks` (→ optional `/spec-kitty.analyze`)
-3. `/spec-kitty.implement` and `/spec-kitty.review`, once per WP, until all WPs are approved
-4. `/spec-kitty.accept`: if it reports the acceptance matrix `pending`, record each FR with
+3. Before the first implement claim, check `kitty-specs/<slug>/meta.json` does not say
+   `"topology": "coord"`. If it does, recreate the mission (SALT-009).
+4. `/spec-kitty.implement` and `/spec-kitty.review`, once per WP, in dependency order, until every WP is approved
+5. `/spec-kitty.accept`: every FR must be recorded as passed. If it reports the acceptance matrix
+   `pending`, record each FR with
    `spec-kitty agent mission acceptance-verdict --mission <slug> --criterion FR-NNN --result pass --verification-method <m> --evidence "<cite WP review/log>"`
-5. `/spec-kitty.merge`: merges into the mission's target (the feature branch), not `main`
-6. `git fetch . feat/<mission-name>:main`: fast-forward `main` (no merge commit), so planning, acceptance and code all land
+6. `/spec-kitty.merge`: merges into the mission's target (the feature branch), not `main`
 7. `/spec-kitty-mission-review`: write the report to `kitty-specs/<slug>/mission-review.md` and commit it
+   on the feature branch. (The skill looks for the retrospective under `.kittify/missions/`; in this
+   repo it is `kitty-specs/<slug>/retrospective.yaml`.)
+8. `git fetch . feat/<mission-name>:main`, run while the primary checkout is still on the feature
+   branch: fast-forwards `main` (no merge commit), so planning, acceptance, code and review all land.
+   It fails with "refusing to fetch into branch ... checked out" if `main` is checked out anywhere;
+   then use `git checkout main && git merge --ff-only feat/<mission-name>` instead. If you commit to the
+   feature branch again after this, fast-forward again. Finish with `git checkout main`.
 
 Rules that bite:
 - Never commit `kitty-specs/` changes on a lane branch. If move-task refuses because the lane's
-  kitty-specs differ from the planning branch: `git restore --source feat/<mission-name> --staged --worktree -- kitty-specs/` in the lane worktree, commit, retry.
-- Owner playtest (SALT-002) is a human gate: record only what the owner actually reported.
-- `npm run check` is the handoff gate; commits run no checks (no hook, no CI).
+  kitty-specs differ from the planning branch, run this in the lane worktree, then retry move-task:
+  `git restore --source feat/<mission-name> --staged --worktree -- kitty-specs/ && git commit -m "chore: remove planning artifacts from lane branch"`
+- Owner playtest (SALT-002) is a human gate: a WP is done only after the owner playtests it or
+  explicitly waives the playtest. Record only what the owner actually reported, and record any
+  waiver with its reason.
+- `npm run check` is the handoff gate (SALT-001). There is no CI. The only commit hook is
+  Spec Kitty's generated `.git/hooks/pre-commit` ownership guard. It runs in warn mode (no
+  `policy` override in `.kittify/config.yaml`): it prints `[spec-kitty guard] WARNING` lines and
+  never blocks, and it runs no tests, lint or build.
