@@ -1,0 +1,81 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-05T13:48:28.950660Z",
+      "decision_id": "01M937D7WP3C00DK6Y8X8XRE45",
+      "final_answer": "As above, plus readable names for the three.js references in the game code (first step of de-minifying)",
+      "input_key": "game_script_shape",
+      "mission_id": "01M937BEXQNZ9DN5Q8VE05JFZJ",
+      "mission_slug": "three-from-npm-01M937BE",
+      "opened_by": "cli",
+      "options": [
+        "Game code stays minified; only its three.js references now come from npm three r180 (plus the one bundled add-on), bundled by Vite",
+        "As above, plus readable names for the three.js references in the game code (first step of de-minifying)",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "When this mission is done, what shape should the game script have?",
+      "rationale": null,
+      "resolved_at": "2026-12-05T13:48:52.739765Z",
+      "resolved_by": null,
+      "slot_key": "specify.scope.game-script-shape",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-05T13:48:54.282868Z",
+      "decision_id": "01M937E0MA27ZEPQ299G4AQ0MF",
+      "final_answer": "Stop and ask the owner before choosing",
+      "input_key": "non_vanilla_three_policy",
+      "mission_id": "01M937BEXQNZ9DN5Q8VE05JFZJ",
+      "mission_slug": "three-from-npm-01M937BE",
+      "opened_by": "cli",
+      "options": [
+        "Stop and ask the owner before choosing",
+        "Reproduce each difference on top of npm three r180 so players see no change",
+        "Accept official r180 behaviour if the safety net and playtest pass",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "If the three.js embedded in the game script turns out to differ from the official three r180 release (local patches or a different build), what should the mission do?",
+      "rationale": null,
+      "resolved_at": "2026-12-05T13:50:29.646525Z",
+      "resolved_by": null,
+      "slot_key": "specify.scope.non-vanilla-three",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-05T13:50:31.139060Z",
+      "decision_id": "01M937GZ73MH59F4R7VG7AK42H",
+      "final_answer": "Post-merge npm run check run on main (RISK-5); Clean up the 23 Biome warnings and fail on warnings (RISK-4); Mouse-events note in data-model.md and contracts/frame-driver.md (DRIFT-1)",
+      "input_key": "folded_open_items",
+      "mission_id": "01M937BEXQNZ9DN5Q8VE05JFZJ",
+      "mission_slug": "three-from-npm-01M937BE",
+      "opened_by": "cli",
+      "options": [
+        "Post-merge npm run check run on main (RISK-5)",
+        "Clean up the 23 Biome warnings and fail on warnings (RISK-4)",
+        "Mouse-events note in data-model.md and contracts/frame-driver.md (DRIFT-1)",
+        "None of them",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Which open items from the behaviour-safety-net mission review should this mission also handle?",
+      "rationale": null,
+      "resolved_at": "2026-12-05T13:52:06.376861Z",
+      "resolved_by": null,
+      "slot_key": "specify.scope.review-open-items",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01M937BEXQNZ9DN5Q8VE05JFZJ",
+  "version": 1
+}
