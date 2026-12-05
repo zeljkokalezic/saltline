@@ -23,6 +23,7 @@
   "purpose_context": "Saltline is a single minified script with three.js and game code merged. The existing boot check only proves the game starts and keeps rendering. Before later missions move three.js to npm and split the game into readable modules, the project needs tests that fail when visuals or gameplay change, a faster boot check, and automatic checks on every change.",
   "purpose_tldr": "Add automated checks that catch any change in how Saltline looks or plays, so the game code can be restructured safely.",
   "slug": "behaviour-safety-net-01M8YJY4",
+  "status_phase": "1",
   "target_branch": "feat/behaviour-safety-net",
   "topology": "lanes",
   "vcs": "git",
