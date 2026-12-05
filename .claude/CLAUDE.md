@@ -25,10 +25,14 @@ Human-facing copy: README "Mission workflow". Keep the two in step.
 Full mission, in order:
 
 1. `git checkout -b feat/<mission-name> main`: branch from `main`, then create the mission while on
-   the feature branch, never while `main` is checked out (that defaults to coord topology, SALT-009).
-2. `/spec-kitty.specify` → `/spec-kitty.plan` → `/spec-kitty.tasks` (→ optional `/spec-kitty.analyze`)
-3. Before the first implement claim, check `kitty-specs/<slug>/meta.json` does not say
-   `"topology": "coord"`. If it does, recreate the mission (SALT-009).
+   the feature branch, never while `main` is checked out (SALT-009).
+2. `/spec-kitty.specify` → `/spec-kitty.plan` → `/spec-kitty.tasks` (→ optional `/spec-kitty.analyze`).
+   When specify runs `spec-kitty agent mission create`, always add `--topology lanes`: the feature
+   branch alone is not enough (three-from-npm, 2026-12-05, came back `coord` without the flag).
+3. Right after `mission create`, and again before the first implement claim, check
+   `kitty-specs/<slug>/meta.json` says `"topology": "lanes"`. If it says `"coord"`, recreate the mission
+   at once: delete the scaffold commit, the `kitty/mission-<slug>` coordination branch and the
+   scaffold folder, then create again with `--topology lanes` (SALT-009).
 4. `/spec-kitty.implement` and `/spec-kitty.review`, once per WP, in dependency order, until every WP is approved
 5. `/spec-kitty.accept`: every FR must be recorded as passed. If it reports the acceptance matrix
    `pending`, record each FR with

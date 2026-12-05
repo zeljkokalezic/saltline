@@ -18,7 +18,7 @@ governance:
     main_branch: main
     rules:
     - main must always build and pass the boot smoke check
-    - Create Spec Kitty missions from a non-primary feature branch (switch to feat/<slug> first) or pass --topology lanes; never create one from main, which defaults to coord topology
+    - Create Spec Kitty missions from a non-primary feature branch (switch to feat/<slug> first) and always pass --topology lanes; never create one from main. Without the flag, create can still return coord topology on a feature branch
     - Commit all Spec Kitty setup files before running mission create
   charter:
     selected_paradigms:
@@ -129,14 +129,17 @@ directives:
     title: Missions use a lane topology, never coord
     description: >-
       Create every Spec Kitty mission while checked out on a non-primary
-      feature branch (switch to feat/<slug> before mission create), or pass
-      --topology lanes explicitly. Creating from main defaults to coord
-      topology, whose coordination branch puts status files on lane
-      branches and trips the move-task kitty-specs lane guard, forcing
+      feature branch (switch to feat/<slug> before mission create), and
+      always pass --topology lanes explicitly: three-from-npm (2026-12-05)
+      came back coord from a feature branch without the flag. Creating from
+      main defaults to coord topology, whose coordination branch puts
+      status files on lane branches and trips the move-task kitty-specs
+      lane guard, forcing
       --force on every transition (vite-project-split, 2026-12-03). Commit
       all Spec Kitty setup files (.kittify/, .gitattributes) first, and
-      check that meta.json does not say "topology": "coord" before the
-      first implement claim; if it does, recreate the mission at once.
+      check that meta.json says "topology": "lanes" right after create and
+      again before the first implement claim; if it says "coord", recreate
+      the mission at once.
     severity: warn
     applies_to: [specify, implement]
 catalog:

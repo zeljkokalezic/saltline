@@ -470,12 +470,12 @@ when it is merged:
 
 | Step | Command | What it does |
 |---|---|---|
-| 1 | `git checkout -b feat/<mission-name> main` | Branch from `main` and create the mission on the feature branch, never while `main` is checked out (that gives the mission the wrong topology, SALT-009). |
-| 2 | `/spec-kitty.specify` | Write the spec: goals, requirements, constraints, out of scope. |
+| 1 | `git checkout -b feat/<mission-name> main` | Branch from `main` and create the mission on the feature branch, never while `main` is checked out (SALT-009). |
+| 2 | `/spec-kitty.specify` | Write the spec: goals, requirements, constraints, out of scope. When it runs `spec-kitty agent mission create`, always add `--topology lanes`: the feature branch alone can still give the mission the wrong (`coord`) topology. Right after create, check `kitty-specs/<mission>/meta.json` says `"topology": "lanes"`; if not, delete the scaffold commit, the `kitty/mission-<mission>` branch and the scaffold folder, and create again. |
 | 3 | `/spec-kitty.plan` | Technical plan, research and contracts. |
 | 4 | `/spec-kitty.tasks` | Split the plan into work packages (WPs). |
 | 5 | `/spec-kitty.analyze` | Optional: cross-check spec, plan and tasks for consistency. |
-| 6 | `/spec-kitty.implement`, then `/spec-kitty.review` | Once per WP, in dependency order, until every WP is approved. Before the first one, check `kitty-specs/<mission>/meta.json` does not say `"topology": "coord"`; if it does, recreate the mission. |
+| 6 | `/spec-kitty.implement`, then `/spec-kitty.review` | Once per WP, in dependency order, until every WP is approved. Before the first one, check again that `kitty-specs/<mission>/meta.json` says `"topology": "lanes"`. |
 | 7 | `/spec-kitty.accept` | Acceptance gate: every requirement recorded as passed. If it reports the acceptance matrix as `pending`, record a verdict for each requirement. |
 | 8 | `/spec-kitty.merge` | Merge the WP lanes into the feature branch. |
 | 9 | `/spec-kitty-mission-review` | Post-merge review of spec against code; the report is committed to the mission folder on the feature branch. |
