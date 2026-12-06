@@ -127,6 +127,9 @@
       "last_event_id": "01M95H8KK22YB0KT6Y7RTENY45",
       "last_transition_at": "2026-12-06T11:19:11.714556+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: swap commit b56e022 (index.html module script, public copy removed, fidelity/build-output/boot tests updated); size 1,378,335/1,531,183 bytes; full check green unrefreshed in 1m29s; owner playtest still open (T022 logged as handoff only)"
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 33725,
