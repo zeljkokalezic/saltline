@@ -23,6 +23,7 @@
   "purpose_context": "Saltline's game script is a minified bundle with three.js r180 and the game code merged together. Taking three.js from npm is the first step towards readable, maintainable game code. The behaviour safety net from the previous mission must show that nothing changed for players, and its mission review asked that screenshot and replay references are refreshed only with recorded inspection and owner sign-off.",
   "purpose_tldr": "Replace the copy of three.js built into Saltline's game script with the official npm package, without players noticing any difference.",
   "slug": "three-from-npm-01M937BE",
+  "status_phase": "1",
   "target_branch": "feat/three-from-npm",
   "topology": "lanes",
   "vcs": "git",
