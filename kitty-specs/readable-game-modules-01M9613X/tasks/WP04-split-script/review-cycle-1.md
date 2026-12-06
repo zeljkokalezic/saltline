@@ -1,0 +1,11 @@
+---
+affected_files: []
+cycle_number: 1
+mission_slug: readable-game-modules-01M9613X
+reproduction_command: spec-kitty agent tasks move-task WP04 --to approved --mission readable-game-modules-01M9613X
+reviewed_at: '2026-12-06T19:55:17Z'
+reviewer_agent: user
+wp_id: WP04
+---
+
+Approved by user: Review passed: split-modules.mjs meets T019-T022. Tests 21/21; lint 0/0; no src/game or package-lock change from WP04. Reviewer probes: safe cycle, 4-module chain, class/let/const and the evaluation-order biome-ignore import all pass checkGameFidelity; cross-module writes (inside a function and as a for-of target), an entry-declared read and an unreproducible order are refused, and each message names the binding, the module and what to move. The real game (544 statements) split in memory with a 2-module cyclic layout passes fidelity. The simulator re-derives the order by parsing the emitted files, independent of the solver. Only contract module forms are emitted. Checklist: dead code PASS (CLI is the caller WP08 runs), synthetic fixture PASS, silent return PASS, FR coverage PASS, frozen surface PASS, locked decision PASS, shared-file ownership NOTE, fragility PASS (internal throws exit 1). Coordination note: WP04 also edited scripts/game-fidelity.mjs (WP02: import targets resolved after linking, so cycles resolve) and scripts/restructure/shared.mjs (WP03: rollback removes files the run created). Both are small, documented in 0f9e480 and needed for cycles and rollback. split-modules.mjs first landed in WP05's sweep commit f9f6e96. npm run check is red: 4 game-fidelity.test.js cases fail because of WP05's 987e295 (listedFormsBlocking flipped to true, game reformatted), not because of WP04; the linker change is a no-op for a single file. Follow-ups (non-blocking): (1) line limit is counted before formatting; on the real game, formatted output is <= emitted, so it may over-refuse slightly but never under-refuse; (2) a same-line trailing comment travels with the next statement, possibly into another module (none in the real game outside shader templates); (3) add a test that a multi-line template keeps its indentation. SALT-002: blanket owner waiver recorded 2026-12-06T17:21:21Z in the Activity Log (WP01-WP18).
