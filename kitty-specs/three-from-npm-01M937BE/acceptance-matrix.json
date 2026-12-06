@@ -2,7 +2,7 @@
   "mission_slug": "three-from-npm-01M937BE",
   "mission_number": "",
   "mission_type": "software-dev",
-  "overall_verdict": "pending",
+  "overall_verdict": "pass",
   "criteria": [
     {
       "criterion_id": "FR-001",
@@ -167,11 +167,11 @@
     {
       "criterion_id": "FR-017",
       "description": "Verify FR-017 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "proof_type": "manual_review",
+      "evidence": "WP05 review-cycle-1: README commit abba1a2 covers npm three@0.180.0 pin, module script, generated game module and --check, replaced fidelity check, build-output/stats checks, lint --error-on-warnings, refresh rules, and a Decisions note on the move to npm three.js",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-06T15:23:23.633206+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     }
   ],
