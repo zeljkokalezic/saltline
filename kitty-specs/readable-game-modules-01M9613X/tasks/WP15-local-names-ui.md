@@ -1,0 +1,172 @@
+---
+work_package_id: WP15
+title: 'Local names: ui'
+dependencies:
+- WP08
+requirement_refs:
+- C-003
+- C-005
+- FR-003
+- FR-004
+- FR-005
+- FR-009
+- FR-013
+planning_base_branch: feat/readable-game-modules
+merge_target_branch: feat/readable-game-modules
+branch_strategy: Planning artifacts for this mission were generated on feat/readable-game-modules. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/readable-game-modules unless the human explicitly redirects the landing branch.
+subtasks:
+- T068
+- T069
+- T070
+- T071
+phase: Phase 5 - Local names, area by area
+history:
+- !!omap
+  - at: '2026-12-06T16:38:17Z'
+  - actor: system
+  - action: Prompt generated via /spec-kitty.tasks
+agent_profile: frontend-freddy
+authoritative_surface: src/game/ui/
+create_intent: []
+execution_mode: code_change
+model: ''
+owned_files:
+- src/game/ui/**
+role: implementer
+tags: []
+task_type: implement
+tracker_refs: []
+---
+
+# Work Package Prompt: WP15 – Local names: ui
+
+## ⚡ Do This First: Load Agent Profile
+
+Use the `/ad-hoc-profile-load` skill to load the agent profile named in the frontmatter, and follow its
+guidance before you read the rest of this prompt.
+
+- **Profile**: `frontend-freddy`
+- **Role**: `implementer`
+- **Agent/tool**: `claude`
+
+If no profile is specified, run `spec-kitty agent profile list` and pick the best match for this work
+package's `task_type` and `authoritative_surface`.
+
+---
+
+## Branch Strategy
+
+- **Planning/base branch at prompt creation**: `feat/readable-game-modules`
+- **Final merge target for completed work**: `feat/readable-game-modules`
+- **Execution worktree**: the mission's game lane. Trust the path printed by
+  `spec-kitty agent action implement WP15 --agent <name>`. This WP depends on WP08.
+- **Never commit `kitty-specs/` files on the lane branch.** Stage `src/game/ui/` files by name.
+- **If `move-task` refuses because the lane's `kitty-specs/` differs from the planning branch**, run this in the
+  lane worktree, then retry:
+  `git restore --source feat/readable-game-modules --staged --worktree -- kitty-specs/ && git commit -m "chore: remove planning artifacts from lane branch"`.
+
+---
+
+## ⚠️ IMPORTANT: Review Feedback
+
+Check `review_ref` in the event log (`spec-kitty agent status`) and the Activity Log below. If this WP came back
+from review, address every item and log what you changed.
+
+---
+
+## Objectives & Success Criteria
+
+Give a meaningful name to every **local** binding (parameters, `catch` parameters, inner functions and classes,
+`var`/`let`/`const` inside functions and blocks) declared in `src/game/ui/**`: the HUD, the title screen, the
+pause menu (Resume, Settings, Controls, Restart mission), the Settings and Controls panels, the debrief, the touch
+controls' on-screen elements if WP08 placed them here, and on-screen messages. Mark unused values (FR-009).
+
+Element ids, class names, `innerHTML`/`textContent` strings and every other string are **never changed**; the
+screenshots compare them pixel for pixel.
+
+Success: `node scripts/game-fidelity.mjs --unrenamed src/game/ui/` prints nothing; the gates are green,
+including all four screenshot scenes.
+
+Exported names were chosen in WP06–WP07: leave them unless one is clearly wrong; an export rename needs `--also`
+with every importer and is recorded.
+
+## Naming rules and procedure
+
+**You choose the names** (C-005): no naming tool, no code sent elsewhere. Renames only through
+`scripts/restructure/rename-bindings.mjs`.
+
+Rules (contracts/game-source.md "Names"):
+
+- lowerCamelCase; UpperCamelCase for classes and constructor functions; no new SCREAMING_CASE.
+- Descriptive: `pauseMenu`, `resumeButton`, `sensitivitySlider`, `healthBarFill`, `objectiveLabel` — name an
+  element binding after what it shows, matching its id where that helps.
+- At least 3 characters unless conventional (`tests/fixtures/conventional-names.json`).
+- Reuse the vocabulary of WP06–WP14 and the README (Settings: quality, sensitivity, invert Y, volume, FOV).
+- Do not shadow well-known browser globals (`window`, `document`, `event`, `screen`, `location`, `history`,
+  `name`, `status`, `top`, `parent`, `origin`) — UI code is where this is most tempting.
+- **Never change** property names, strings (ids, classes, labels, HTML), template text, URL setting names,
+  saved-settings keys, `window.__*` hooks (FR-005).
+
+Procedure:
+
+1. Worklist: `node scripts/game-fidelity.mjs --unrenamed src/game/ui/ > <scratch>/ui.txt`.
+2. Function by function: parameters first, then locals and inner functions.
+3. One map per file version, outside the repository (never committed):
+   `{ "file": "src/game/ui/<file>.js", "sha256": "<sha256sum now>", "renames": [ { "at": "L:C", "from": "b", "to": "resumeButton" } ] }`.
+4. `node scripts/restructure/rename-bindings.mjs --map <map>`; it formats, checks fidelity and rolls back on
+   failure. On refusal, choose another name or re-list; retry.
+5. Re-list; repeat; commit per file: `refactor(game): name ui/<file> locals (<n>)`.
+
+## Subtasks & Detailed Guidance
+
+### Subtask T068 – Inventory
+
+1. List the files in `src/game/ui/` with line counts.
+2. `--unrenamed src/game/ui/`: record the count per file. `--unused src/game/ui/` for T071.
+3. Note where each screen and panel is built and which saved settings it reads and writes (the key
+   `saltline.settings.v1` is a string and stays).
+
+### Subtask T069 – Functions, classes and parameters
+
+Name inner functions, classes and every parameter first: element factories, show/hide functions, event handlers
+(`event`, never `e`), formatters for numbers and times.
+
+### Subtask T070 – Remaining locals
+
+Name the remaining locals: element references, listener callbacks, layout numbers, text fragments built for the
+HUD. Strings themselves never change.
+
+### Subtask T071 – Markers, gates and owner handoff
+
+1. Mark each value or function `--unused` lists in `ui/`:
+   `// No effect today: <what> (kept by DM-01M961YTJ7TJ050C6307VR302Z; removal is a later decision).`
+   (or WP05's `biome-ignore` marker form, if chosen). The Controls panel lists `F` as Melee; if the panel code
+   builds that row, add a comment that the action has no effect today. Mark any developer-only URL setting read
+   here (for example the `bench` frame-time overlay is a documented setting, not developer-only; check README
+   "URL settings" before marking). Record each marker.
+2. `--unrenamed src/game/ui/` → nothing.
+3. `npm run check:fidelity` → exit 0. `npm run lint` → 0/0. `npm run check` → green: title, in-game, pause and
+   settings screenshots unchanged.
+4. `git diff main -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
+5. Any failure is a defect: revert the batch and rename again; never refresh.
+6. **Owner handoff (SALT-002, FR-013)**: ask the owner to playtest (quickstart.md "Owner playtest"; menus,
+   settings persistence and the touch controls matter most here) or to waive it in favour of the final playtest in
+   WP19. Record exactly what the owner says. Unattended: park with "owner: playtest WP15 or waive it with a
+   reason".
+
+## Definition of Done
+
+- [ ] T068–T071 done and marked done.
+- [ ] No unrenamed or non-conventional short binding in `src/game/ui/`.
+- [ ] No string, id or class changed; markers recorded.
+- [ ] Gates green (four screenshots unchanged); no-refresh diff empty; no name map committed.
+- [ ] Owner playtest result or waiver (with reason) recorded verbatim.
+
+## Reviewer Guidance
+
+- Read the pause menu code: can you find where Restart mission is handled?
+- `git diff --word-diff` shows only identifier changes, comments, shorthand expansions and formatter reflow.
+
+## Activity Log
+
+- 2026-12-06T16:38:17Z – system – Prompt generated via /spec-kitty.tasks

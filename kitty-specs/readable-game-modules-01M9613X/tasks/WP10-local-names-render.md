@@ -1,0 +1,175 @@
+---
+work_package_id: WP10
+title: 'Local names: render'
+dependencies:
+- WP08
+requirement_refs:
+- C-003
+- C-005
+- FR-003
+- FR-004
+- FR-005
+- FR-009
+- FR-013
+planning_base_branch: feat/readable-game-modules
+merge_target_branch: feat/readable-game-modules
+branch_strategy: Planning artifacts for this mission were generated on feat/readable-game-modules. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/readable-game-modules unless the human explicitly redirects the landing branch.
+subtasks:
+- T048
+- T049
+- T050
+- T051
+phase: Phase 5 - Local names, area by area
+history:
+- !!omap
+  - at: '2026-12-06T16:38:17Z'
+  - actor: system
+  - action: Prompt generated via /spec-kitty.tasks
+agent_profile: frontend-freddy
+authoritative_surface: src/game/render/
+create_intent: []
+execution_mode: code_change
+model: ''
+owned_files:
+- src/game/render/**
+role: implementer
+tags: []
+task_type: implement
+tracker_refs: []
+---
+
+# Work Package Prompt: WP10 – Local names: render
+
+## ⚡ Do This First: Load Agent Profile
+
+Use the `/ad-hoc-profile-load` skill to load the agent profile named in the frontmatter, and follow its
+guidance before you read the rest of this prompt.
+
+- **Profile**: `frontend-freddy`
+- **Role**: `implementer`
+- **Agent/tool**: `claude`
+
+If no profile is specified, run `spec-kitty agent profile list` and pick the best match for this work
+package's `task_type` and `authoritative_surface`.
+
+---
+
+## Branch Strategy
+
+- **Planning/base branch at prompt creation**: `feat/readable-game-modules`
+- **Final merge target for completed work**: `feat/readable-game-modules`
+- **Execution worktree**: the mission's game lane. Trust the path printed by
+  `spec-kitty agent action implement WP10 --agent <name>`. This WP depends on WP08.
+- **Never commit `kitty-specs/` files on the lane branch.** Stage `src/game/render/` files by name.
+- **If `move-task` refuses because the lane's `kitty-specs/` differs from the planning branch**, run this in the
+  lane worktree, then retry:
+  `git restore --source feat/readable-game-modules --staged --worktree -- kitty-specs/ && git commit -m "chore: remove planning artifacts from lane branch"`.
+
+---
+
+## ⚠️ IMPORTANT: Review Feedback
+
+Check `review_ref` in the event log (`spec-kitty agent status`) and the Activity Log below. If this WP came back
+from review, address every item and log what you changed.
+
+---
+
+## Objectives & Success Criteria
+
+Give a meaningful name to every **local** binding (parameters, `catch` parameters, inner functions and classes,
+`var`/`let`/`const` inside functions and blocks) declared in `src/game/render/**`: the renderer set-up, quality
+presets and dynamic resolution, post-processing, materials, and the surface-shader data files. Mark unused values
+(FR-009).
+
+**Shader text never changes** (spec Out of Scope): the GLSL inside template literals stays byte for byte. Only
+identifiers inside `${…}` interpolations are JavaScript bindings and may be renamed; the template text around
+them is untouched (the fidelity check compares template text exactly).
+
+Success: `node scripts/game-fidelity.mjs --unrenamed src/game/render/` prints nothing; the gates are green.
+
+Exported names were chosen in WP06–WP07: leave them unless one is clearly wrong; an export rename needs `--also`
+with every importer and is recorded.
+
+## Naming rules and procedure
+
+**You choose the names** (C-005): no naming tool, no code sent elsewhere. Renames only through
+`scripts/restructure/rename-bindings.mjs`.
+
+Rules (contracts/game-source.md "Names"):
+
+- lowerCamelCase; UpperCamelCase for classes and constructor functions; no new SCREAMING_CASE.
+- Descriptive: the name says what the binding holds (`renderTarget`, `bloomPass`, `pixelRatio`, `qualityPreset`).
+- At least 3 characters unless conventional (`tests/fixtures/conventional-names.json`), and conventional names
+  only where idiomatic (`x`/`y`/`z` coordinates, `uv`, `gl` for a WebGL context, loop counters).
+- Reuse the vocabulary of WP06–WP09 (README "URL settings" names the quality presets `low`, `medium`, `high`,
+  `ultra`, `test`).
+- Do not shadow well-known browser globals (`window`, `document`, `event`, `screen`, `location`, `history`,
+  `name`, `status`, `top`, `parent`, `origin`).
+- **Never change** property names (three.js API properties included), strings, shader and template text, URL
+  setting names, saved-settings keys, element ids and classes, `window.__*` hooks (FR-005).
+
+Procedure:
+
+1. Worklist: `node scripts/game-fidelity.mjs --unrenamed src/game/render/ > <scratch>/render.txt`.
+2. Function by function: parameters first, then locals and inner functions.
+3. One map per file version, outside the repository (never committed):
+   `{ "file": "src/game/render/<file>.js", "sha256": "<sha256sum now>", "renames": [ { "at": "L:C", "from": "r", "to": "renderer" } ] }`.
+4. `node scripts/restructure/rename-bindings.mjs --map <map>`; it formats, checks fidelity and rolls back on
+   failure. On refusal, choose another name or re-list; retry.
+5. Re-list; repeat; commit per file: `refactor(game): name render/<file> locals (<n>)`.
+
+## Subtasks & Detailed Guidance
+
+### Subtask T048 – Inventory
+
+1. List the files in `src/game/render/` with line counts; note which are data/shader files (WP08's list).
+2. `--unrenamed src/game/render/`: record the count per file. `--unused src/game/render/` for T051.
+3. Note the quality-preset logic (automatic choice: mobile/tablet → `low`, software renderers and some GPUs →
+   `medium`, else `high`; the `q` URL setting; the saved quality setting) and dynamic resolution; these names
+   matter to future readers.
+
+### Subtask T049 – Functions, classes and parameters
+
+Name inner functions, classes and every parameter first. Typical shapes: material factories
+(`createWetConcreteMaterial(color, roughness)`), render-loop helpers (`renderFrame(deltaSeconds)`), resize
+handlers (`handleResize()`), post-processing passes. Read how each function is called (the call sites may be in
+other areas) to name its parameters well.
+
+### Subtask T050 – Remaining locals; shader text untouched
+
+Name the remaining locals: scratch vectors and colours, uniforms objects, render targets, counters. In shader
+data files only `${…}` interpolation identifiers and the declarations around the template literals can change.
+After each batch, confirm with `git diff --word-diff` that no character inside shader text changed apart from
+interpolated identifiers.
+
+### Subtask T051 – Markers, gates and owner handoff
+
+1. Mark each value or function `--unused` lists in `render/`:
+   `// No effect today: <what> (kept by DM-01M961YTJ7TJ050C6307VR302Z; removal is a later decision).`
+   (or WP05's `biome-ignore` marker form, if chosen). Mark any developer-only URL setting read here (for example
+   `exposure`, `dynres`): `// Developer-only URL setting: <what it does>.` Record each marker.
+2. `--unrenamed src/game/render/` → nothing.
+3. `npm run check:fidelity` → exit 0. `npm run lint` → 0/0. `npm run check` → green, including the render stats
+   (494 draw calls, 2,902,527 triangles, exactly).
+4. `git diff main -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
+5. Any failure is a defect: revert the batch and rename again; never refresh.
+6. **Owner handoff (SALT-002, FR-013)**: ask the owner to playtest (quickstart.md "Owner playtest"; look and the
+   quality settings matter most here) or to waive it in favour of the final playtest in WP19. Record exactly what
+   the owner says. Unattended: park with "owner: playtest WP10 or waive it with a reason".
+
+## Definition of Done
+
+- [ ] T048–T051 done and marked done.
+- [ ] No unrenamed or non-conventional short binding in `src/game/render/`.
+- [ ] Shader text byte-identical; markers recorded.
+- [ ] Gates green; no-refresh diff empty; no name map committed.
+- [ ] Owner playtest result or waiver (with reason) recorded verbatim.
+
+## Reviewer Guidance
+
+- Diff one shader data file with `--word-diff`: only interpolated identifiers may differ.
+- Sample 30 names; reject vague ones. Check three.js property names (`.material`, `.uniforms`) are untouched.
+
+## Activity Log
+
+- 2026-12-06T16:38:17Z – system – Prompt generated via /spec-kitty.tasks

@@ -1,0 +1,179 @@
+---
+work_package_id: WP18
+title: Benchmark --baseline option
+dependencies: []
+requirement_refs:
+- FR-012
+- NFR-003
+planning_base_branch: feat/readable-game-modules
+merge_target_branch: feat/readable-game-modules
+branch_strategy: Planning artifacts for this mission were generated on feat/readable-game-modules. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/readable-game-modules unless the human explicitly redirects the landing branch.
+subtasks:
+- T081
+- T082
+- T083
+- T084
+phase: Phase 2 - Restructure tooling
+history:
+- !!omap
+  - at: '2026-12-06T16:38:17Z'
+  - actor: system
+  - action: Prompt generated via /spec-kitty.tasks
+agent_profile: node-norris
+authoritative_surface: scripts/bench-compare.mjs
+create_intent:
+- tests/unit/bench-compare.test.js
+execution_mode: code_change
+model: ''
+owned_files:
+- scripts/bench-compare.mjs
+- tests/unit/bench-compare.test.js
+role: implementer
+tags: []
+task_type: implement
+tracker_refs: []
+---
+
+# Work Package Prompt: WP18 – Benchmark `--baseline` option
+
+## ⚡ Do This First: Load Agent Profile
+
+Use the `/ad-hoc-profile-load` skill to load the agent profile named in the frontmatter, and follow its
+guidance before you read the rest of this prompt.
+
+- **Profile**: `node-norris`
+- **Role**: `implementer`
+- **Agent/tool**: `claude`
+
+If no profile is specified, run `spec-kitty agent profile list` and pick the best match for this work
+package's `task_type` and `authoritative_surface`.
+
+---
+
+## Branch Strategy
+
+- **Planning/base branch at prompt creation**: `feat/readable-game-modules`
+- **Final merge target for completed work**: `feat/readable-game-modules`
+- **Execution worktree**: its own lane from `lanes.json` (no dependencies, no shared files). Trust the path
+  printed by `spec-kitty agent action implement WP18 --agent <name>`.
+- **Never commit `kitty-specs/` files on the lane branch.** Stage owned files by name.
+- **If `move-task` refuses because the lane's `kitty-specs/` differs from the planning branch**, run this in the
+  lane worktree, then retry:
+  `git restore --source feat/readable-game-modules --staged --worktree -- kitty-specs/ && git commit -m "chore: remove planning artifacts from lane branch"`.
+
+---
+
+## ⚠️ IMPORTANT: Review Feedback
+
+Check `review_ref` in the event log (`spec-kitty agent status`) and the Activity Log below. If this WP came back
+from review, address every item and log what you changed.
+
+---
+
+## Objectives & Success Criteria
+
+FR-012 asks the owner to compare **the current build and the restructured build** on their machine. Today
+`scripts/bench-compare.mjs` only compares the original capture (`c27501f:index.html`) against `dist/`. Add
+`--baseline <dir>` so it compares a built directory (the pre-mission `dist/`, built from `main`) against `dist/`,
+with everything else unchanged (contracts/bench-baseline.md, research R9).
+
+Success:
+
+- `node scripts/bench-compare.mjs --smoke --runs 1 --baseline <dir>` runs `baseline` and `build` alternately and
+  prints a report whose header names the baseline directory (and its commit when inside a git work tree);
+- without `--baseline`, behaviour and output are byte-for-byte as before;
+- `npx vitest run tests/unit/bench-compare.test.js` passes; `npm run check` is green.
+
+## Context & Constraints
+
+Read first:
+
+- `kitty-specs/readable-game-modules-01M9613X/contracts/bench-baseline.md` (**authoritative**);
+- `kitty-specs/readable-game-modules-01M9613X/quickstart.md` "Owner benchmark" (the owner's procedure);
+- `scripts/bench-compare.mjs` (~490 lines). Relevant pieces: `parseArgs` (exported), `UsageError`,
+  `TARGETS = ['capture', 'build']`, `runOrder(runs)` (alternating order), `startStaticServer(dir, port)`,
+  `benchRun` (fonts blocked identically for both targets), `summarize` (`perTarget.capture`/`.build`,
+  `deltaPct(build, capture)`), `formatReport`, and `main` (writes the captured page to a temp dir and serves it on
+  `--port-base`, `dist/` on `--port-base + 1`).
+- `npm run bench` is `vite build && node scripts/bench-compare.mjs`, so `npm run bench -- --baseline <dir>` passes
+  the option through. No `package.json` change is needed.
+- Exit codes stay: 0 PASS, 1 FAIL, 2 INVALID (and usage errors).
+- `scripts/**` and `tests/unit/**` are linted with warnings fatal. No new dependency.
+
+## Subtasks & Detailed Guidance
+
+### Subtask T081 – Parse and validate `--baseline <dir>`
+
+1. In `parseArgs`, accept `--baseline <dir>` (a missing value is a `UsageError`). Store the resolved absolute path.
+2. Validation in `main` (or a small exported helper): the directory exists and contains `index.html`; otherwise a
+   usage error, exit 2, with a clear message ("--baseline <dir> must be a built site containing index.html, for
+   example the pre-mission dist/").
+3. Refuse `--baseline` pointing at this repo's own `dist/` (comparing a build with itself proves nothing).
+4. Update the header comment's usage block and `USAGE` with the new option, one line, matching the contract
+   wording.
+
+### Subtask T082 – Serve the baseline as a target
+
+1. Make the target pair depend on the option: `['capture', 'build']` without it, `['baseline', 'build']` with it.
+   Thread the pair through `runOrder`, `summarize` and `formatReport` instead of the module constant (keep the
+   constant as the default so the no-option path is untouched).
+2. With `--baseline`, skip writing the captured page; serve `<dir>` on `--port-base` with the same static server
+   and `dist/` on `--port-base + 1`. Font blocking, viewport, settle time, `--runs`, `--seconds`, `--smoke`,
+   `--keep` behave exactly as for the capture.
+3. Validity checks (GPU, buffer size, quality, DPR, page errors) apply to both targets unchanged.
+
+### Subtask T083 – Report
+
+1. Rows for `baseline` and `build`: median frame time, p99 frame time, time to ready; deltas computed as build vs
+   baseline with the same thresholds and verdict logic as build vs capture.
+2. Header: the baseline directory, and when `git -C <dir> rev-parse HEAD` succeeds (the directory is inside a
+   work tree, such as the quickstart's `../saltline-base`), the commit it was built from. If git is unavailable,
+   print "commit unknown" — never fail on it.
+3. The JSON report (`--keep`) gains `baselineDir` and `baselineCommit` fields only when `--baseline` is used.
+
+### Subtask T084 – Default unchanged; tests; smoke run
+
+1. `tests/unit/bench-compare.test.js` (pure functions only; no browser):
+   - `parseArgs` accepts `--baseline <dir>`, rejects a missing value, and leaves defaults unchanged without it;
+   - `runOrder` alternates `baseline, build, baseline, …` with the baseline pair and `capture, build, …` without;
+   - `summarize`/`formatReport` label the rows `baseline` and `build` and compute the deltas against the
+     baseline; without the option the output for a fixed synthetic input is identical to the current code's
+     output (pin the text in the test before changing the code, so "byte-for-byte as before" is proven).
+2. Agent-side smoke (the contract allows only this on non-owner machines): build a baseline from `main` in a
+   scratch worktree as in quickstart.md "Owner benchmark" (or copy the current `dist/` to a scratch directory for
+   a harness-only check), then `node scripts/bench-compare.mjs --smoke --runs 1 --baseline <dir>`. Record the
+   output. A SwiftShader smoke run prints no PASS/FAIL verdict by design.
+3. Run `node scripts/bench-compare.mjs --smoke --runs 1` without the option and confirm the output shape is
+   unchanged. Record it.
+4. `npm run check` → green.
+
+## Test Strategy
+
+The unit tests above are required; the smoke runs are recorded evidence. The real benchmark is the owner's, in
+WP19.
+
+## Risks & Mitigations
+
+| Risk | Mitigation |
+|---|---|
+| The default path changes subtly | Pin the current report text in a test before editing; keep the constant as the default |
+| Baseline served differently from `dist/` | Same static server, same font blocking, same validity checks |
+| Port clash in the smoke run | `--port-base` as today |
+
+## Definition of Done
+
+- [ ] T081–T084 done and marked done.
+- [ ] `--baseline` works as the contract says; default output unchanged (proven by test).
+- [ ] Smoke outputs recorded; `npm run check` green; lint 0/0; `package-lock.json` unchanged.
+- [ ] **SALT-002**: no player-facing change. Record a pointer to a blanket tooling waiver if the owner granted one;
+  otherwise ask for an explicit waiver and record it verbatim with its reason. Unattended: park with the exact
+  unblock action.
+
+## Reviewer Guidance
+
+- Diff the no-option path carefully: names, order, thresholds and messages must be unchanged.
+- Run the smoke command with and without `--baseline` yourself.
+
+## Activity Log
+
+- 2026-12-06T16:38:17Z – system – Prompt generated via /spec-kitty.tasks
