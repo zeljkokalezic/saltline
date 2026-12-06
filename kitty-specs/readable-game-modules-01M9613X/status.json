@@ -288,6 +288,9 @@
       "last_event_id": "01M96WH5R8SD376NS4ERAT57DQ",
       "last_transition_at": "2026-12-06T23:55:21.224838+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: all local bindings named in entry, core, input and audio scopes (1725 renames via rename-bindings.mjs across 8 files; fidelity check green after every map). T046: 12 comment-only markers (Melee F/V/middle/RB/R3, Q, dev-only URL settings show/cam/exposure/noweapon/dt, dead locals unused/lockFailureCount/mouseButtonMask). T047 gates: --unrenamed empty for the four prefixes, check:fidelity exit 0, lint 0/0/0, npm run check green (vitest 246 passed, playwright 10/10), protected test/fixture paths unchanged since e033610. Activity log recorded; SALT-002 covered by the owner's blanket playtest waiver (WP01-WP18, final playtest WP19)."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 722927,
