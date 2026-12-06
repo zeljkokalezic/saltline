@@ -38,10 +38,10 @@
       "criterion_id": "FR-004",
       "description": "Verify FR-004 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "WP03 review-cycle-2/4: add-on stmts 338-339 removed, mergeGeometries (5 calls) imported from three/examples BufferGeometryUtils; no-library unit test passes; WP04 dev run shows BufferGeometryUtils chunk importing three by package name",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-06T15:22:19.488160+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
