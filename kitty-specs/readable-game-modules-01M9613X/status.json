@@ -1,7 +1,7 @@
 {
-  "event_count": 81,
-  "last_event_id": "01M96TMFRJ6M1XEMF9GTH3QQJE",
-  "materialized_at": "2026-12-06T23:22:12.626208+00:00",
+  "event_count": 82,
+  "last_event_id": "01M96WH5R8SD376NS4ERAT57DQ",
+  "materialized_at": "2026-12-06T23:55:21.224838+00:00",
   "mission_number": "",
   "mission_slug": "readable-game-modules-01M9613X",
   "mission_type": "software-dev",
@@ -11,8 +11,8 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 0,
-    "in_progress": 1,
+    "for_review": 1,
+    "in_progress": 0,
     "in_review": 0,
     "planned": 9
   },
@@ -284,14 +284,21 @@
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "in_progress",
-      "last_event_id": "01M96TMFRJ6M1XEMF9GTH3QQJE",
-      "last_transition_at": "2026-12-06T23:22:12.626208+00:00",
+      "lane": "for_review",
+      "last_event_id": "01M96WH5R8SD376NS4ERAT57DQ",
+      "last_transition_at": "2026-12-06T23:55:21.224838+00:00",
       "model": "__resolved_model_absent__",
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 722927,
-      "shell_pid_created_at": "1796596451.81"
+      "shell_pid_created_at": "1796596451.81",
+      "subtasks": {
+        "T043": "done",
+        "T044": "done",
+        "T045": "done",
+        "T046": "done",
+        "T047": "done"
+      }
     },
     "WP10": {
       "actor": "finalize-tasks",
