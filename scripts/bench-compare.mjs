@@ -160,7 +160,7 @@ const num = (s) => Number.parseFloat(s);
  * Returns { ok: true, ...fields } or { ok: false, reason }.
  */
 export function parseOverlay(text) {
-  if (!text || !text.trim()) return { ok: false, reason: 'bench overlay pre#bench missing or empty' };
+  if (!text?.trim()) return { ok: false, reason: 'bench overlay pre#bench missing or empty' };
   const gpu = /^GPU: (.+)$/m.exec(text);
   const buffer = /buffer (\d+)x(\d+)\s+quality (\S+)\s+dpr ([\d.]+)/.exec(text);
   const frame = /frame ms avg ([\d.]+)\s+median ([\d.]+)\s+p99 ([\d.]+)/.exec(text);

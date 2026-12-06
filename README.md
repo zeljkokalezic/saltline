@@ -6,13 +6,14 @@ Cut its three uplinks. Reach the boat." Every surface, machine and sound is
 generated in the browser; the game downloads no assets. It runs in any browser
 with WebGL2.
 
-This repository is a small Vite project around the original game. The game
-script is the captured bundle, served unchanged; the page shell and stylesheet
-are separate files so changes to them show up as small diffs.
+This repository is a small Vite project around the original game. The game is
+a generated ES module (`src/game/saltline.js`) that imports three.js from npm
+and is bundled at build time; the page shell and stylesheet are separate files
+so changes to them show up as small diffs.
 
 Around that captured game sits a behaviour safety net: boot checks, screenshot
-scenes and recorded gameplay replays that fail when the game's observable
-behaviour changes. See [The safety net](#the-safety-net).
+scenes, recorded gameplay replays and a render-stats check that fail when the
+game's observable behaviour changes. See [The safety net](#the-safety-net).
 
 ## Requirements
 
@@ -28,7 +29,7 @@ From a fresh clone:
 
 ```bash
 nvm install                # installs and selects the Node version in .nvmrc
-npm ci --ignore-scripts    # installs the locked dev dependencies
+npm ci --ignore-scripts    # installs the locked tools and three@0.180.0
 npm run dev                # open the printed localhost URL to play
 ```
 
@@ -51,25 +52,26 @@ In a new shell, run `nvm use` in the repo root before any `npm` command.
 | `npm run dev` | Starts the Vite dev server. Open the printed URL to play. |
 | `npm run build` | Builds the static site into `dist/`. |
 | `npm run preview` | Serves `dist/` locally. Run `npm run build` first. |
-| `npm test` | Vitest run: the fidelity tests (stylesheet and game script byte-identical to the capture) and the `compare.js` unit tests. |
-| `npm run lint` | `biome check` on owned code. Exit 0 when formatting and lint are clean; never touches excluded paths. |
+| `npm test` | Vitest run: the fidelity tests (stylesheet byte-identical to the capture, page shell), the game-module regeneration test, the build-output tests (one three.js copy, size budget, exact pin) and the `compare.js` unit tests. |
+| `npm run lint` | `biome check --error-on-warnings` on owned code. Exit 0 when formatting and lint are clean; warnings fail the run. Never touches excluded paths. |
 | `npm run format` | `biome check --write` on owned code. Rewrites only owned code. |
 | `npm run check:boot` | Build, then the Playwright `boot` project: site root, `/saltline/` sub-path, and a broken-script test that must fail. |
 | `npm run check:visual` | Build, then the Playwright `visual` project: all four screenshot scenes match their references within tolerance. |
 | `npm run check:replay` | Build, then the Playwright `replay` project: both gameplay replays match their recorded expectations. |
-| `npm run check` | `vite build && npm run lint && vitest run && playwright test` (all three projects). **The handoff gate**: the one command to run before handing off any change. |
-| `npm run test:refresh` | Build, then the visual and replay projects with reference/expectation update. The **only** way references and expectations are created or changed. |
+| `npm run check` | `vite build && npm run lint && vitest run && playwright test` (all four projects). **The handoff gate**: the one command to run before handing off any change. |
+| `npm run test:refresh` | Build, then the visual and replay projects with reference/expectation update. The **only** way screenshot references and replay expectations are created or changed. Stats are never refreshed by it. |
 | `npm run bench` | Builds, then compares frame times of the capture and the build in a visible browser on your GPU. Owner-run. |
 
-The three Playwright projects (`boot`, `visual`, `replay`) share one
+The four Playwright projects (`boot`, `visual`, `replay`, `stats`) share one
 configuration: headless Chromium with software WebGL (SwiftShader), 1280×720,
 device pixel ratio 1, Google Fonts blocked. A normal run never updates
 snapshots.
 
-During `npm run build`, Vite prints
-`<script src="game/saltline.js"> in "/index.html" can't be bundled without type="module" attribute`.
-This is expected: the game script is a classic script that Vite copies, not
-bundles.
+The game is an ES module: `index.html` loads `./src/game/saltline.js` with
+`<script type="module">`, and `vite build` bundles it together with three.js
+from `node_modules` into one `dist/assets/` script. There is no copied game
+file and no build warning; only Vite's generic large-chunk notice remains.
+`npm run dev` serves the same module with three.js from `node_modules`.
 
 ## Verifying a change
 
@@ -82,8 +84,9 @@ SALT-003).
 npm run check
 ```
 
-It must exit 0. It builds, lints with Biome, runs the Vitest unit tests, and
-runs all three Playwright projects (boot, visual, replay).
+It must exit 0. It builds, lints with Biome (warnings fail), runs the Vitest
+unit tests, and runs all four Playwright projects (boot, visual, replay,
+stats).
 
 The boot check uses software WebGL (SwiftShader) and takes about 40 seconds;
 it needs ports 4173 and 4174, so stop any running `npm run preview` first. It
@@ -148,7 +151,7 @@ not reliable. `--smoke` runs a headless harness check and gives no verdict.
 
 ## The safety net
 
-Three kinds of check, each answering a different question. All three run under
+Four kinds of check, each answering a different question. All four run under
 `npm run check`.
 
 ### Boot (`tests/e2e/boot.spec.js`)
@@ -246,6 +249,20 @@ In **every** mode the error count must be 0: page errors, console errors and
 game errors. A path missing from the snapshot is a mismatch, never a silent
 pass.
 
+### Stats (`tests/e2e/stats.spec.js`)
+
+Does the build still render the same amount of work? One test: it opens the
+in-game scene with the same fixed settings as the visual in-game scene (seed
+4207, `q=test`, `dynres=0`, frame 45), reads `window.__G.render.stats()` and
+requires **exact** equality of draw calls and triangles with
+`tests/fixtures/render-stats.json`, recorded from the pre-swap build. Where
+the benchmark measures frame time, this pins the workload itself: identical
+draw calls (494) and triangles (2,902,527) are the SALT-003 evidence that the
+three.js swap did not change what the renderer does. The fixture is written
+only by an explicit `STATS_REFRESH=1` run (see
+[Refreshing references and expectations](#refreshing-references-and-expectations));
+`npm run test:refresh` never refreshes it.
+
 ### Reading a failure
 
 - **Screenshot failure**: Playwright writes `actual`, `expected` and `diff`
@@ -259,21 +276,64 @@ pass.
 A failing check is a finding about the build, not something to retry away:
 `retries` is 0 in `playwright.config.js`.
 
+## The game module is generated
+
+`src/game/saltline.js` is not hand-written. It is generated from the original
+capture (`c27501f`) by `scripts/derive-game-module.mjs`: the captured game
+script with the embedded three.js cut out, every reference to it renamed to
+`THREE.*`, and `three` plus `mergeGeometries` imported from the npm package.
+Every other byte is the captured byte.
+
+- **Do not edit it by hand.** Change the generator and regenerate.
+- Regenerate with `node scripts/derive-game-module.mjs`; check with
+  `node scripts/derive-game-module.mjs --check` (exit 0 means the committed
+  file matches the derivation).
+- The generator fails closed: anything its contract does not describe is an
+  error, and nothing is written.
+- `tests/unit/derive-game-module.test.js` regenerates the module inside
+  `npm test` and fails on any drift. This test replaced the old
+  "game script byte-identical to the capture" check; the stylesheet byte
+  checks remain.
+- Later missions that de-minify the game code will retire this generated
+  module for hand-written source.
+
 ## Refreshing references and expectations
 
-References and expectations change **only** through one command:
+References and expectations change **only** through an explicit refresh run:
 
 ```bash
-npm run test:refresh
+npm run test:refresh                   # screenshots and replays (never stats)
 git diff tests/replays tests/visual   # review before committing
 ```
+
+`test:refresh` refreshes screenshots and replays together. When only one of
+them should change, use the per-project commands listed below.
 
 State this plainly when you use it:
 
 - A **normal** run never writes references or expectations. It compares and
   fails.
-- After a refresh, **read the diff before committing**. A changed reference is
-  a behaviour change you are accepting, and the commit message should say so.
+- **Inspect before you commit.** For each failing scene or value, record what
+  differs, where and how much (pixel count or value delta), and your
+  assessment of the cause. After a refresh, **read the diff**: a changed
+  reference is a behaviour change you are accepting, and the commit message
+  should say so.
+- **Owner sign-off.** The owner looks at the images or values and approves in
+  their own words; the approval is recorded verbatim. Without it there is no
+  refresh.
+- **A refresh is its own commit**, separate from any code change, with a
+  message starting `test(refresh): ` naming the owner's sign-off. A commit
+  that changes how the game is built or supplied never contains a refresh.
+- **Screenshots and replays are never refreshed together.**
+  `npm run test:refresh` refreshes both at once, so when only one should
+  change, run it per project instead:
+  `npx playwright test --project visual --update-snapshots` for screenshots,
+  `REPLAY_REFRESH=1 npx playwright test --project replay` for replays, and
+  `STATS_REFRESH=1 STATS_BUILD=pre-swap|post-swap npx playwright test --project stats`
+  for the render-stats fixture.
+- **Never refresh to make a library or tooling change pass without
+  inspection.** The movement replay in particular is never refreshed in the
+  three-from-npm mission: if it fails, that is a defect — stop and report it.
 - A browser update that shifts images must be resolved by a **reviewed
   refresh**, not by loosening a tolerance.
 
@@ -293,7 +353,7 @@ A green commit is therefore **not** a green check. Run the comparisons after
 committing, before handing off:
 
 ```bash
-npm run check              # the full gate: build, lint, unit tests, all three projects
+npm run check              # the full gate: build, lint, unit tests, all four projects
 ```
 
 or a shorter comparison run:
@@ -311,10 +371,9 @@ Measured wall time on the owner's 64-core machine, from a clean build
 
 | Command | Measured | Budget |
 |---|---|---|
-| `npm run check` | 80.3 s | < 3 min (NFR-005) |
-| `npm run check:boot` | 39.7 s | < 60 s (NFR-004) |
-| `npm run check:visual` | ~39 s | — |
-| `npm run check:replay` | ~21 s | — |
+| `npm run check` | 83.6 s | < 3 min (NFR-005) |
+| `npm run check:boot` | 36.5 s (Playwright part 35.2 s) | < 60 s (NFR-004) |
+| visual + replay + stats (`npx playwright test`, 3 projects, 7 tests) | 1.1–1.2 min per run | — |
 
 ## Playing
 
@@ -380,16 +439,19 @@ Read the script before relying on them.
 ## Project layout
 
 ```
-index.html                   page shell: fonts, stylesheet, #app markup, game script tag
+index.html                   page shell: fonts, stylesheet, #app markup, game module script tag
 src/styles/ui.css            game stylesheet, byte-identical to the capture
-public/game/saltline.js      the game: minified three.js r180 + game code, byte-identical to the capture
+src/game/saltline.js         the game: GENERATED ES module, never edit by hand (see above)
 biome.json                   Biome config: allowlist of owned code, formatter, one rule off
-tests/unit/fidelity.test.js  SHA-256 of ui.css and saltline.js (source and dist) against the capture
+tests/unit/fidelity.test.js  SHA-256 of ui.css (source and dist) against the capture, page-shell checks
+tests/unit/derive-game-module.test.js  regeneration proof: the module equals the capture modulo three.js
+tests/unit/build-output.test.js        dist checks: one three.js copy, size budget, exact pin
 tests/unit/compare.test.js   unit tests for the replay comparison rules
 tests/e2e/boot-check.js      checkBoot(): the boot-check rules
 tests/e2e/boot.spec.js       boot tests: site root, /saltline/ sub-path, broken script
 tests/e2e/visual.spec.js     screenshot scenes: title, in-game, pause, settings
 tests/e2e/replay.spec.js     gameplay replays: movement (exact), firing (tolerance)
+tests/e2e/stats.spec.js      render stats: exact draw calls and triangles vs the pre-swap fixture
 tests/e2e/support/driver.js      Node-side helpers the specs use: openGame, step, input, play, snapshot, errors
 tests/e2e/support/frame-driver.js  page-side deterministic frame stepper
 tests/e2e/support/compare.js      pure comparison rules for replay snapshots
@@ -397,31 +459,35 @@ tests/replays/movement.json      recorded movement replay and expectation
 tests/replays/firing.json        recorded firing replay and expectation
 tests/visual/__screenshots__/    the four screenshot references (PNG)
 tests/fixtures/capture-hashes.json  recorded hashes and sizes from c27501f
+tests/fixtures/render-stats.json    pre-swap draw calls and triangles
 scripts/extract-capture.mjs  extracts the stylesheet, script or full page from c27501f
+scripts/derive-game-module.mjs regenerates src/game/saltline.js from the capture
 scripts/bench-compare.mjs    the benchmark comparison behind npm run bench
 vite.config.js               relative base (works from any sub-path), CSS not minified
 vitest.config.js             unit tests only
-playwright.config.js         three projects, headless Chromium with SwiftShader, preview servers on 4173/4174
+playwright.config.js         four projects, headless Chromium with SwiftShader, preview servers on 4173/4174
 .kittify/, kitty-specs/      Spec Kitty governance and mission records
 ```
 
-`public/game/saltline.js` is the original minified bundle. Vite copies it to
-`dist/game/saltline.js` without changing it, and `npm test` fails if a single
-byte differs. Do not edit it by hand. Splitting it into readable modules is
-future work.
+`src/game/saltline.js` is generated; see [The game module is
+generated](#the-game-module-is-generated). Splitting the game into readable
+hand-written modules is future work.
 
 The built site is static and has no backend. Built with `base: './'`, `dist/`
-works from the site root or any sub-path. Its game files total 1,423,620 bytes
-(page 858, stylesheet 30,777, script 1,391,985), slightly smaller than the
-1,424,625-byte captured page.
+works from the site root or any sub-path. Its game files total 1,410,008 bytes
+(page 896, stylesheet 30,777, bundled script 1,378,335): the bundle is 13,650
+bytes smaller than the 1,391,985-byte captured game script.
+`tests/unit/build-output.test.js` enforces the 1,531,183-byte budget (the
+captured script plus 10%, NFR-004).
 
 ## Dependencies
 
-No runtime dependencies. Four development dependencies, pinned to exact
+One runtime dependency and four development dependencies, all pinned to exact
 versions:
 
 | Package | Version | Why |
 |---|---|---|
+| `three` | 0.180.0 | The game's 3D library, bundled into the build; the only runtime dependency. The exact pin is a decision (SALT-005): upgrading is a separate mission. |
 | `vite` | 8.3.8 | Dev server, production build and preview server. |
 | `vitest` | 5.1.2 | Runs the fidelity tests and the comparison unit tests. |
 | `@playwright/test` | 1.65.1 | Drives Chromium for the boot check, screenshot scenes, replays and the benchmark. |
@@ -433,8 +499,8 @@ supply chain (charter SALT-006); prefer none.
 
 Biome only sees an allowlist of owned code (`tests/e2e/**`, `tests/unit/**`,
 `scripts/**`, `package.json`, `playwright.config.js`, `vite.config.js`,
-`vitest.config.js`), so the captured game files, the stylesheet, the page shell
-and the recorded references are out of its reach by construction.
+`vitest.config.js`), so the generated game module, the stylesheet, the page
+shell and the recorded references are out of its reach by construction.
 
 ## The original capture
 
@@ -455,6 +521,21 @@ Open the file directly in a WebGL-capable browser to play the original.
 The only network dependency is Google Fonts (Big Shoulders Display, IBM Plex
 Mono, Barlow Condensed). Without a connection the game runs with fallback
 fonts.
+
+## Decisions
+
+### three.js from npm (2026-12)
+
+The game no longer carries an embedded copy of three.js. `three@0.180.0`
+comes from npm, and the game script is a module generated from the capture
+(`src/game/saltline.js`) with the embedded library removed and every
+reference renamed to `THREE.*`. This is the first step towards readable,
+maintainable game code; de-minifying the game itself is future work. It was
+verified by comparison of the embedded library against npm three r180 (export
+set and literals), by the behaviour safety net — unchanged screenshots, the
+exact movement replay, the firing replay within tolerance and identical draw
+calls and triangles — and gated on the owner's benchmark and playtest. The
+full record is in `kitty-specs/three-from-npm-01M937BE/`.
 
 ## Project governance
 

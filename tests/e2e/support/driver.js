@@ -77,7 +77,7 @@ export async function openGame(page, url, { autostart = true } = {}) {
   page.on('console', (msg) => {
     if (msg.type() === 'error') collector.rawConsole.push({ text: msg.text(), url: msg.location()?.url ?? '' });
   });
-  page.on('pageerror', (err) => collector.pageErrors.push(String((err && err.stack) || err)));
+  page.on('pageerror', (err) => collector.pageErrors.push(String(err?.stack || err)));
 
   await page.addInitScript(frameDriver);
 
@@ -98,7 +98,7 @@ export async function openGame(page, url, { autostart = true } = {}) {
         frames: window.__frames === undefined ? null : window.__frames,
       }));
     } catch (err) {
-      reason = `page evaluation failed: ${String((err && err.message) || err)}`;
+      reason = `page evaluation failed: ${String(err?.message || err)}`;
       break;
     }
     if (bootState.driverReady) break;
@@ -112,7 +112,7 @@ export async function openGame(page, url, { autostart = true } = {}) {
     }
     await page.waitForTimeout(100);
   }
-  if (!bootState || !bootState.driverReady) {
+  if (!bootState?.driverReady) {
     throw new Error(
       `driver never became ready${reason ? ` — ${reason}` : ''} ` +
         `(__ready=${JSON.stringify(bootState ? bootState.ready : null)}, ` +

@@ -71,7 +71,7 @@ function refreshExpectation(replay, snapshot) {
       throw new Error(`refresh: the snapshot has no value at ${path} — expectation and snapshot disagree on shape`);
     }
     if (expectation.mode === 'tolerance') {
-      const record = (expectation.tolerances || {})[path];
+      const record = expectation.tolerances?.[path];
       if (!record) {
         throw new Error(
           `refresh: tolerance mode requires a tolerance rule for ${path} — refusing to record without one`,

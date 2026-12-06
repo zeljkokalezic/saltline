@@ -53,13 +53,13 @@ export async function checkBoot(
   page.on('console', (msg) => {
     if (msg.type() === 'error') rawConsoleErrors.push({ text: msg.text(), url: msg.location()?.url ?? '' });
   });
-  page.on('pageerror', (err) => pageErrors.push(String((err && err.stack) || err)));
+  page.on('pageerror', (err) => pageErrors.push(String(err?.stack || err)));
 
   const evaluate = async (fn, fallback) => {
     try {
       return await page.evaluate(fn);
     } catch (err) {
-      reasons.push(`page evaluation failed: ${String((err && err.message) || err)}`);
+      reasons.push(`page evaluation failed: ${String(err?.message || err)}`);
       return fallback;
     }
   };
@@ -70,7 +70,7 @@ export async function checkBoot(
     await page.goto(url, { waitUntil: 'load', timeout: readyTimeoutMs });
   } catch (err) {
     navigated = false;
-    reasons.push(`navigation to ${url} failed: ${String((err && err.message) || err)}`);
+    reasons.push(`navigation to ${url} failed: ${String(err?.message || err)}`);
   }
 
   // Rule 1: a WebGL context must exist, otherwise nothing below means anything.

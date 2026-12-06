@@ -12,7 +12,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "lint": "biome check",
+    "lint": "biome check --error-on-warnings",
     "format": "biome check --write",
     "check:boot": "vite build && playwright test --project boot",
     "check:visual": "vite build && playwright test --project visual",
@@ -26,5 +26,8 @@
     "@playwright/test": "1.65.1",
     "vite": "8.3.8",
     "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "three": "0.180.0"
   }
 }

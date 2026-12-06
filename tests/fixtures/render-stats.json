@@ -1,0 +1,11 @@
+{
+  "scene": "in-game",
+  "url": "?autostart=true&seed=4207&shot=1&noaudio=1&dt=0.016666666666666666",
+  "frame": 45,
+  "recordedFrom": {
+    "commit": "9130066",
+    "build": "pre-swap"
+  },
+  "calls": 494,
+  "tris": 2902527
+}

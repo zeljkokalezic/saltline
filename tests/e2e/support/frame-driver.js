@@ -62,7 +62,7 @@ export function frameDriver() {
   function wrapRenderer(next) {
     state.rendererAssignments += 1;
     state.renderer = next;
-    if (game && game.render) state.render = game.render;
+    if (game?.render) state.render = game.render;
     if (!next || typeof next !== 'object' || wrappedRenderers.has(next)) return;
     wrappedRenderers.add(next);
     state.wrappedRenderers += 1;
@@ -114,12 +114,12 @@ export function frameDriver() {
     const draw = opts.render === true;
     if (!state.cb) throw new Error('driver not ready: the game has not installed its animation-loop callback');
     if (!Number.isInteger(n) || n < 0)
-      throw new Error('step(n) expects a non-negative integer frame count, got ' + String(n));
+      throw new Error(`step(n) expects a non-negative integer frame count, got ${String(n)}`);
     if (n === 0) return 0;
 
     const gameObj = game;
-    const renderModule = gameObj && gameObj.render;
-    const originalFrame = renderModule && renderModule.frame;
+    const renderModule = gameObj?.render;
+    const originalFrame = renderModule?.frame;
     const replaceFrame = !draw && renderModule && typeof originalFrame === 'function';
     let stepped = 0;
     try {
@@ -138,9 +138,9 @@ export function frameDriver() {
   // Missing paths become null (comparable later), never throw. Read-only.
   function snapshot() {
     const g = game;
-    const time = g && g.time ? { frame: g.time.frame, t: g.time.t } : null;
+    const time = g?.time ? { frame: g.time.frame, t: g.time.t } : null;
 
-    const runObj = g && g.game ? g.game.run : null;
+    const runObj = g?.game ? g.game.run : null;
     const run = runObj
       ? {
           cut: runObj.cut == null ? null : runObj.cut,
@@ -156,7 +156,7 @@ export function frameDriver() {
         }
       : null;
 
-    const playerObj = g && g.player ? g.player : null;
+    const playerObj = g?.player ? g.player : null;
     const player = playerObj
       ? {
           pos: vector(playerObj.pos),
@@ -171,7 +171,7 @@ export function frameDriver() {
         }
       : null;
 
-    const enemiesObj = g && g.enemies ? g.enemies : null;
+    const enemiesObj = g?.enemies ? g.enemies : null;
     let enemies = null;
     if (enemiesObj) {
       const list = Array.isArray(enemiesObj.list)
@@ -187,22 +187,22 @@ export function frameDriver() {
           typeof enemiesObj.aliveCount === 'function'
             ? enemiesObj.aliveCount()
             : Array.isArray(enemiesObj.list)
-              ? enemiesObj.list.filter((e) => e && e.alive).length
+              ? enemiesObj.list.filter((e) => e?.alive).length
               : null;
-      } catch (err) {
+      } catch {
         alive = null;
       }
       let totalHp = null;
       if (Array.isArray(enemiesObj.list)) {
         totalHp = 0;
         for (const e of enemiesObj.list) {
-          if (e && e.alive && typeof e.hp === 'number') totalHp += e.hp;
+          if (e?.alive && typeof e.hp === 'number') totalHp += e.hp;
         }
       }
       enemies = { alive: alive, totalHp: totalHp, list: list };
     }
 
-    const weaponObj = g && g.weapon ? g.weapon : null;
+    const weaponObj = g?.weapon ? g.weapon : null;
     const weapon = weaponObj
       ? {
           ammo: weaponObj.ammo == null ? null : weaponObj.ammo,
@@ -218,7 +218,7 @@ export function frameDriver() {
 
     return roundNumbers({
       time: time,
-      game: { state: g && g.game ? (g.game.state == null ? null : g.game.state) : null },
+      game: { state: g?.game ? (g.game.state == null ? null : g.game.state) : null },
       run: run,
       player: player,
       enemies: enemies,

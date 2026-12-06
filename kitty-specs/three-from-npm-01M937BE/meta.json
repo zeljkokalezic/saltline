@@ -17,7 +17,7 @@
   "flattened": false,
   "friendly_name": "three.js from npm",
   "mission_id": "01M937BEXQNZ9DN5Q8VE05JFZJ",
-  "mission_number": null,
+  "mission_number": 1,
   "mission_slug": "three-from-npm-01M937BE",
   "mission_type": "software-dev",
   "purpose_context": "Saltline's game script is a minified bundle with three.js r180 and the game code merged together. Taking three.js from npm is the first step towards readable, maintainable game code. The behaviour safety net from the previous mission must show that nothing changed for players, and its mission review asked that screenshot and replay references are refreshed only with recorded inspection and owner sign-off.",

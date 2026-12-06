@@ -14,10 +14,13 @@ export default defineConfig({
   // `npx playwright test --project visual` before WP04 adds package.json scripts.
   // Playwright's implicit project (`testMatch: '**/*.spec.js'`) would run everything at once.
   // The replay project's spec is WP03's deliverable: "no tests found" until then is expected.
+  // The stats project (WP01) compares render stats with tests/fixtures/render-stats.json; it is
+  // refreshed only by `STATS_REFRESH=1` (contracts/refresh-protocol.md), never by a normal run.
   projects: [
     { name: 'boot', testMatch: 'boot.spec.js' },
     { name: 'visual', testMatch: 'visual.spec.js' },
     { name: 'replay', testMatch: 'replay.spec.js' },
+    { name: 'stats', testMatch: 'stats.spec.js' },
   ],
   // Boot tests are independent (D5): running them together brings the boot check from ~85 s
   // serial to ~38 s (measured: 37.7 s reviewer-run, 38.2 s in the WP02 Activity Log). Each boot

@@ -183,7 +183,7 @@ function compareValue(mismatches, path, expected, actual, mode, tolerances) {
 }
 
 function errorTotal(snapshot) {
-  const errors = snapshot && snapshot.errors;
+  const errors = snapshot?.errors;
   if (!errors || typeof errors !== 'object') return 0;
   return (Number(errors.page) || 0) + (Number(errors.console) || 0) + (Number(errors.game) || 0);
 }
@@ -197,8 +197,8 @@ function errorTotal(snapshot) {
 export function compare(expectation, snapshot) {
   const mismatches = [];
   const mode = expectation && expectation.mode === 'tolerance' ? 'tolerance' : 'exact';
-  const values = (expectation && expectation.values) || {};
-  const tolerances = (expectation && expectation.tolerances) || {};
+  const values = expectation?.values || {};
+  const tolerances = expectation?.tolerances || {};
 
   for (const [path, expected] of Object.entries(values)) {
     const actual = resolvePath(snapshot, path);
