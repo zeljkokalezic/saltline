@@ -1,7 +1,7 @@
 {
-  "event_count": 9,
-  "last_event_id": "01M965698QH9QHJRTN4Z9YKZT0",
-  "materialized_at": "2026-12-06T17:07:27.127278+00:00",
+  "event_count": 10,
+  "last_event_id": "01M9656A4R78X06HMW0FXVZE7Q",
+  "materialized_at": "2026-12-06T17:07:28.024354+00:00",
   "mission_number": "",
   "mission_slug": "readable-game-modules-01M9613X",
   "mission_type": "software-dev",
@@ -14,7 +14,7 @@
     "for_review": 0,
     "in_progress": 0,
     "in_review": 0,
-    "planned": 9
+    "planned": 10
   },
   "work_packages": {
     "WP01": {
@@ -79,6 +79,13 @@
       "lane": "planned",
       "last_event_id": "01M965698QH9QHJRTN4Z9YKZT0",
       "last_transition_at": "2026-12-06T17:07:27.127278+00:00"
+    },
+    "WP10": {
+      "actor": "finalize-tasks",
+      "force_count": 0,
+      "lane": "planned",
+      "last_event_id": "01M9656A4R78X06HMW0FXVZE7Q",
+      "last_transition_at": "2026-12-06T17:07:28.024354+00:00"
     }
   }
 }
