@@ -137,11 +137,11 @@
     {
       "criterion_id": "FR-014",
       "description": "Verify FR-014 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "proof_type": "manual_review",
+      "evidence": "WP06 review-cycle-1: commit 70aff19 adds the mouse-has-no-effect note and its reason to behaviour-safety-net data-model.md and contracts/frame-driver.md, consistent with README Replays",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-06T15:23:08.897712+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
