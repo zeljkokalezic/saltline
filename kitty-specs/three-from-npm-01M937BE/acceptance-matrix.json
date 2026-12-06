@@ -147,11 +147,11 @@
     {
       "criterion_id": "FR-015",
       "description": "Verify FR-015 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "proof_type": "owner_report",
+      "evidence": "WP05 Activity Log T025 (2026-12-06, owner run 2 on swapped build, Quadro K2200): bench verdict PASS, frame median +0.5%, ready -0.1%, p99 recorded both targets, 0 errors; WP05 review-cycle-1 recomputed medians, consistent",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-06T15:23:13.640865+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
