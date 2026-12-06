@@ -83,7 +83,7 @@
     },
     "WP03": {
       "actor": "claude",
-      "agent": null,
+      "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 3,
@@ -92,7 +92,8 @@
       "last_transition_at": "2026-12-06T10:47:27.522025+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Ready for review: generator + generated module + unit test committed at b36fa82; npm run check green"
+        "Ready for review: generator + generated module + unit test committed at b36fa82; npm run check green",
+        "Review cycle 6 by claude (Kitty Conductor run #11): changes requested. Blocking: the Annex B block-function check never fires."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
@@ -102,16 +103,16 @@
         "reviewer": "claude",
         "verdict": "changes_requested"
       },
-      "role": "reviewer",
+      "role": "implementer",
       "shell_pid": null,
       "shell_pid_created_at": null,
       "subtasks": {
-        "T011": "done",
-        "T012": "done",
-        "T013": "done",
-        "T014": "done",
-        "T015": "done",
-        "T016": "done"
+        "T011": "planned",
+        "T012": "planned",
+        "T013": "planned",
+        "T014": "planned",
+        "T015": "planned",
+        "T016": "planned"
       }
     },
     "WP04": {
