@@ -118,10 +118,10 @@
       "criterion_id": "FR-012",
       "description": "Verify FR-012 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "WP04 review-cycle-1: single three.js instance (marker x1, add-on imports three by package name) so ShaderChunk patches reach the renderer; visual 4/4 against existing reference PNGs and stats calls 494 / tris 2902527 equal pre-swap fixture; owner playtest 'playtest done all good'",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-06T15:22:58.959061+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
