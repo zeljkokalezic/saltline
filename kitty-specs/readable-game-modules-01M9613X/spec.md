@@ -15,7 +15,11 @@ lines). Only its three.js references have readable names.
 This mission does a **full de-minify in one go**: the whole game is formatted,
 split into hand-written modules by subsystem (for example world, player,
 enemies, weapons, HUD and menus, audio, input, and whatever else the code
-shows), and every binding gets a meaningful name. The mission's agents read
+shows), every binding gets a meaningful name, and a fixed list of minifier
+syntax forms is rewritten into plain JavaScript by script (`!0`/`!1` to
+`true`/`false`, `void 0` to `undefined`, comma-chained statements to separate
+statements, and `&&` and `?:` used as statements to `if` and if/else;
+DM-01M962X7TA3MW8QXNJJQJY18Z6). The mission's agents read
 the code and propose the names. The names are applied by a rename that
 understands the code's scopes. No naming tool is added and the code is not
 sent to any other service. From then on the game is edited by hand. The
@@ -25,7 +29,8 @@ its regeneration test is replaced by a new fidelity check.
 **Invariant**: nothing a player can see, hear, do or have saved changes
 (SALT-005). The screenshots, the exact movement replay, the firing replay and
 the render stats all pass **without any refresh**. A failure is a defect to
-fix, never something to re-record. Only binding names change. Property names,
+fix, never something to re-record. Only binding names change, plus the listed
+syntax rewrites, each of which is proven to behave identically. Property names,
 URL settings, saved-settings keys, element ids and classes, the test hooks and
 shader text stay exactly as they are.
 
@@ -36,12 +41,15 @@ with no effect DM-01M961YTJ7TJ050C6307VR302Z (keep it, unchanged in behaviour,
 marked with a short comment; removal is a later decision); logic unit tests
 DM-01M962042V7HZAPGG8ZDDPMCHS (a few, for pure helpers that come out cleanly;
 no restructuring to make code testable); Intent Summary confirmed
-DM-01M9621PG9NJ10F08MJY9XB3ME.
+DM-01M9621PG9NJ10F08MJY9XB3ME; minifier syntax DM-01M962X7TA3MW8QXNJJQJY18Z6
+(planning, 2026-12-06: a fixed list of proven-equivalent rewrites, applied by
+script and accepted by the fidelity check; `var` stays `var`).
 
 ```mermaid
 flowchart LR
   G["Generated minified module"] --> F["Formatted"]
-  F --> S["Split into subsystem modules"]
+  F --> W["Listed minifier syntax rewritten"]
+  W --> S["Split into subsystem modules"]
   S --> R["Meaningful names, scope-safe"]
   R --> K{"Fidelity check + full check<br/>(no refresh)"}
   K -->|"all pass"| P["Owner benchmark + playtest"]
@@ -74,6 +82,7 @@ list of conventional short names.
 2. **Given** the game source after the mission, **When** every binding name (variables, functions, classes, parameters) is scanned, **Then** each is a descriptive name or is on the documented list of conventional short names (for example `i`, `j`, `x`, `y`, `z`, `dt`).
 3. **Given** the game source after the mission, **When** the formatter checks it, **Then** it reports no formatting changes to make.
 4. **Given** a reader looking for a specific behaviour (for example cutting a relay), **When** they follow the README's module list, **Then** they reach the module that implements it.
+5. **Given** the game source after the mission, **When** it is scanned for the listed minifier forms (`!0`, `!1`, `void 0`, comma-chained expression statements, `&&` or `?:` used as a statement), **Then** none remains.
 
 ---
 
@@ -102,9 +111,10 @@ since before the mission.
 
 ### User Story 3 - Each step is shown to change only form, not behaviour (Priority: P1)
 
-Formatting, splitting and renaming are each checked by a repeatable comparison
-that shows the result differs from the code before that step only in
-formatting, module layout or names. The comparison replaces the current
+Formatting, the syntax rewrites, splitting and renaming are each checked by a
+repeatable comparison that shows the result differs from the code before that
+step only in formatting, the listed syntax rewrites, module layout or names. The
+comparison replaces the current
 regeneration test and keeps running in the full check, so a later edit that
 accidentally changes behaviour during the restructure is caught even where the
 screenshots and replays do not reach.
@@ -119,9 +129,10 @@ example, change a constant) and confirm the check fails and names the place.
 
 **Acceptance Scenarios**:
 
-1. **Given** the final game source, **When** the fidelity check runs, **Then** it passes and reports that the source matches the generated module apart from formatting, module layout and names.
+1. **Given** the final game source, **When** the fidelity check runs, **Then** it passes and reports that the source matches the generated module apart from formatting, the listed syntax rewrites, module layout and names.
 2. **Given** a scratch change that alters behaviour (a constant, an operator, a string, a property name), **When** the fidelity check runs, **Then** it fails and identifies where.
 3. **Given** the regeneration test from the previous mission, **When** the mission ends, **Then** it has been replaced by the fidelity check, and the generator script remains in the repository as the record of how the module was first derived.
+4. **Given** a scratch change that is a syntax rewrite not on the list, or a listed rewrite done wrongly (for example `var` to `let`, or `a&&b()` turned into `if (!a) b()`), **When** the fidelity check runs, **Then** it fails and identifies where.
 
 ---
 
@@ -189,7 +200,7 @@ exercise the helpers' real behaviour, not mocks.
 | FR-003 | Meaningful names for every binding | As a reader of the game code, I want every variable, function, class and parameter to have a meaningful name, apart from a short documented list of conventional short names, so that the code can be understood without decoding (DM-01M9614ENT7NJSPK6GQTC96D29). | High | Open |
 | FR-004 | Names proposed by agents, applied scope-safely | As the owner, I want the names proposed by the mission's agents and applied by a rename that resolves each binding's scope, with no new naming tool and no code sent to another service, so that renaming cannot change which binding a name refers to (DM-01M961XNJYZNW627KVGSAQZ0KC). | High | Open |
 | FR-005 | Only bindings renamed | As the owner, I want property names, strings, shader text, URL settings, saved-settings keys, element ids and classes, and the test hooks left exactly as they are, so that the game's observable behaviour and the checks do not change. | High | Open |
-| FR-006 | Fidelity check replaces the regeneration test | As the owner, I want a repeatable automated check, run inside the full check, showing that the game source matches the generated module apart from formatting, module layout and names, and failing with a location on any other difference. It replaces the regeneration test. | High | Open |
+| FR-006 | Fidelity check replaces the regeneration test | As the owner, I want a repeatable automated check, run inside the full check, showing that the game source matches the generated module apart from formatting, the syntax rewrites listed in FR-015, module layout and names, and failing with a location on any other difference. It replaces the regeneration test. | High | Open |
 | FR-007 | Generator kept as a record | As the owner, I want the generator script kept in the repository as the record of how the module was first derived, no longer used to produce the game source, so that the derivation stays auditable. | Low | Open |
 | FR-008 | Safety net passes unrefreshed | As the owner, I want all four screenshot scenes, both replays and the render stats to pass against the references, expectations and fixture recorded before this mission, with none of them changed, so that the restructure is shown not to change the game. | High | Open |
 | FR-009 | Code with no effect kept and marked | As a reader, I want code that has no effect today (the Melee and `Q` bindings, unused functions and values) and the developer-only URL settings kept, unchanged in behaviour, and marked with a short comment, so that removal can be decided later (DM-01M961YTJ7TJ050C6307VR302Z). | Medium | Open |
@@ -198,6 +209,7 @@ exercise the helpers' real behaviour, not mocks.
 | FR-012 | Owner benchmark | As the owner, I want to run the benchmark comparing the current build and the restructured build on my machine, with median and 99th-percentile frame times recorded for both, so that frame rate is shown not to regress (SALT-003). | High | Open |
 | FR-013 | Owner playtest | As the owner, I want handoff notes telling me exactly how to playtest each work package, covering keyboard, mouse, touch and gamepad, and my reported result or waiver recorded, so that the work closes on a human check (SALT-001, SALT-002). | High | Open |
 | FR-014 | README and decision note current | As the owner, I want the README to describe the new game source layout and each module, how to edit the game now that it is hand-maintained, the fidelity check, the generator's new role and the lint exceptions, plus a short decision note recording the de-minify (SALT-007). | Medium | Open |
+| FR-015 | Minifier syntax rewritten | As a reader of the game code, I want a fixed list of minifier syntax forms rewritten into plain JavaScript by script, and nothing else: `!0`/`!1` to `true`/`false`, `void 0` to `undefined`, comma-chained expression statements to one statement each, and `a&&b()` and `a?b():c()` used as statements to `if` and if/else, so that the code reads as normal source; `var` stays `var`, and any other form (for example `a\|\|b()` as a statement) stays as it is (DM-01M962X7TA3MW8QXNJJQJY18Z6). | Medium | Open |
 
 ### Non-Functional Requirements
 
@@ -236,6 +248,7 @@ exercise the helpers' real behaviour, not mocks.
 - **Binding**: a name the code declares (a variable, function, class or parameter). Bindings are what this mission renames. Properties, strings and shader text are not bindings.
 - **Conventional short name**: a short name kept on purpose because it is idiomatic (for example a loop counter or a coordinate). Listed in the README.
 - **No-effect code**: code that nothing acts on today, kept and marked with a comment.
+- **Listed syntax rewrite**: one of the FR-015 rewrites of a minifier form into plain JavaScript, each proven to behave identically and accepted by the fidelity check. Nothing outside the list is accepted.
 
 ## Success Criteria *(mandatory)*
 
@@ -265,4 +278,5 @@ exercise the helpers' real behaviour, not mocks.
 - Upgrading three.js beyond r180, adopting TypeScript, or adding any dependency.
 - Refreshing screenshot references, replay expectations or the render-stats fixture.
 - Making shader text readable (it stays exactly as it is).
+- Syntax rewrites beyond the FR-015 list, including `var` to `let`/`const`.
 - Automated tests for mouse, pointer lock, touch or gamepad input (still covered by the owner's playtest).

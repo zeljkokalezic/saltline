@@ -125,6 +125,30 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-06T16:27:33.578729Z",
+      "decision_id": "01M962X7TA3MW8QXNJJQJY18Z6",
+      "final_answer": "Also a fixed list of proven-equivalent rewrites (!0/!1 to true/false, void 0 to undefined, comma-chained, && and ?: statements to separate statements and if/else), applied by script; the fidelity check accepts exactly these and the spec wording is amended",
+      "input_key": "minifier_idioms",
+      "mission_id": "01M9613XQ03CCMKRTCZYC2FCBZ",
+      "mission_slug": "readable-game-modules-01M9613X",
+      "opened_by": "cli",
+      "options": [
+        "Names and formatting only, as the spec says: the minifier syntax stays; expanding it is a later decision",
+        "Also a fixed list of proven-equivalent rewrites (!0/!1 to true/false, void 0 to undefined, comma-chained, && and ?: statements to separate statements and if/else), applied by script; the fidelity check accepts exactly these and the spec wording is amended",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Formatting and renaming leave the minifier's syntax in place: !0 and !1 for true and false (1,086 places), comma-chained statements (1,472), a&&b() used as an if (278) and a?b():c() used as an if/else (60), void 0 for undefined (26). The spec says only formatting, module layout and names change. Should the mission also rewrite these into plain JavaScript?",
+      "rationale": null,
+      "resolved_at": "2026-12-06T16:28:25.281491Z",
+      "resolved_by": null,
+      "slot_key": "plan.architecture.minifier-idioms",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01M9613XQ03CCMKRTCZYC2FCBZ",
