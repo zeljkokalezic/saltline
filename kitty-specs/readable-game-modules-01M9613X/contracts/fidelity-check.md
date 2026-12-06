@@ -105,8 +105,33 @@ For every source binding, the map gives its reference binding. A binding is `unr
 equals the reference name and is not on `tests/fixtures/conventional-names.json`. Until the binding-name
 test is enabled, which happens at the end of IC-08, `unrenamed` is non-blocking and printed as a count.
 
+A binding is `kept-conventional` when its name equals the reference name **and** that name is on the
+conventional list, unless it is accepted. The minifier's own short names overlap the list: on the
+generated module, 2,428 of 11,423 declared bindings (21%) already carry a listed name (`i`, `t`, `n`, `a`,
+`x`, `y`, `b`, `z`, `j`, `k`, …; analysis C1). Without this kind they would pass the name gate unreviewed.
+A `kept-conventional` binding is accepted in one of two ways:
+
+- **automatically**, when it is `i`, `j` or `k`, declared in the `init` of a `for` statement and updated in
+  that statement's `update` clause (an idiomatic loop counter);
+- **by record**, in the kept-names directory `tests/fixtures/kept-names/`. It holds one file per naming
+  scope, so naming WPs that do not depend on each other never write the same file: `top-level.json` (WP06,
+  WP07), `entry.json`, `core.json`, `input.json`, `audio.json` (WP09), `render.json` (WP10), `world.json`
+  (WP11), `props.json` (WP12), `actors.json`, `player.json` (WP13), `weapons.json` (WP14), `ui.json` (WP15).
+  Each file is `{ "accepted": [ { "ref": <reference offset of the declaring identifier>, "name": "t", "role":
+  "<why the short name is idiomatic here>" } ] }`. The check reads every `*.json` in the directory (a missing
+  directory means no records). The reference is pinned by SHA-256, so `ref` never moves. `role` is a short,
+  non-empty phrase (for example `loop counter`, `coordinate`, `interpolation factor`, `frame delta`,
+  `comparator operands`).
+
+Everything else is renamed. An accepted entry is **stale** when no reference binding declares at `ref`, the
+reference name there differs from `name`, or the source binding mapped to it no longer has that name.
+`kept-conventional` and stale entries follow the same switch as `unrenamed`: progress until the binding-name
+test is enabled, blocking afterwards. `--unrenamed` lists `kept-conventional` bindings next to the
+`unrenamed` ones, labelled with their kind and their `ref` value, so they are on every naming WP's worklist.
+
 `binding-names.test.js` also fails any binding name of at most 2 characters that is not on the list. The
-list holds at most 20 entries, and the test asserts that.
+list holds at most 20 entries, and the test asserts that. It always validates the kept-names files (each `ref`
+an integer, each `name` on the list, each `role` non-empty, no `ref` twice across all files).
 
 `listed-form-left` lists any R1–R5 input form remaining in the source. It is blocking from IC-05 on.
 

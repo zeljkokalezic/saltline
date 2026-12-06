@@ -37,7 +37,10 @@ specifiers other than the two above, and import attributes.
 
 - Every binding has a descriptive name in lowerCamelCase. Classes and constructor functions use
   UpperCamelCase. Constants keep the same case style; the mission does not introduce SCREAMING_CASE.
-- The only exceptions are the names in `tests/fixtures/conventional-names.json` (at most 20).
+- The only exceptions are the names in `tests/fixtures/conventional-names.json` (at most 20), used only
+  where idiomatic. A minified name that happens to be on that list is kept only when it is an `i`/`j`/`k`
+  `for` loop counter or is recorded with its role in `tests/fixtures/kept-names/<scope>.json`; otherwise it is
+  renamed (contracts/fidelity-check.md "The name report").
 - Property names, string contents, shader text, URL setting names, the `localStorage` keys, element ids
   and classes, and the `window.__*` hooks never change (FR-005).
 

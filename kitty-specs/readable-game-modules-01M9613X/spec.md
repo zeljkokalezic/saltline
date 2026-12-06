@@ -49,8 +49,9 @@ script and accepted by the fidelity check; `var` stays `var`).
 flowchart LR
   G["Generated minified module"] --> F["Formatted"]
   F --> W["Listed minifier syntax rewritten"]
-  W --> S["Split into subsystem modules"]
-  S --> R["Meaningful names, scope-safe"]
+  W --> T["Top-level names, scope-safe"]
+  T --> S["Split into subsystem modules"]
+  S --> R["Local names, scope-safe"]
   R --> K{"Fidelity check + full check<br/>(no refresh)"}
   K -->|"all pass"| P["Owner benchmark + playtest"]
   K -->|"a difference appears"| X["Defect: fix the code"]
@@ -246,7 +247,7 @@ exercise the helpers' real behaviour, not mocks.
 - **Game source**: the hand-maintained modules after the mission, with the entry file importing them.
 - **Subsystem module**: one file (or a small group) covering one part of the game, such as the player, enemies or menus.
 - **Binding**: a name the code declares (a variable, function, class or parameter). Bindings are what this mission renames. Properties, strings and shader text are not bindings.
-- **Conventional short name**: a short name kept on purpose because it is idiomatic (for example a loop counter or a coordinate). Listed in the README.
+- **Conventional short name**: a short name kept on purpose because it is idiomatic (for example a loop counter or a coordinate). Listed in the README. A minified name that happens to be on the list counts as conventional only once it has been reviewed and accepted as idiomatic for what it holds; otherwise it is renamed (analyze 2026-12-06, DM-01M966963WCFHJX3JM026HD4TY).
 - **No-effect code**: code that nothing acts on today, kept and marked with a comment.
 - **Listed syntax rewrite**: one of the FR-015 rewrites of a minifier form into plain JavaScript, each proven to behave identically and accepted by the fidelity check. Nothing outside the list is accepted.
 

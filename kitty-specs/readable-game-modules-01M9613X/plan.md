@@ -33,7 +33,8 @@ Approach. The owner confirmed the alignment (DM-01M962X7TA3MW8QXNJJQJY18Z6, DM-0
    2. apply the listed syntax rewrites (FR-015);
    3. name the top-level bindings while the game is still one file;
    4. split it into modules along the original source boundaries;
-   5. name the local bindings, module group by module group, in parallel lanes.
+   5. name the local bindings, module group by module group (one WP per group; `/spec-kitty.tasks` runs them in
+      sequence in one lane, see IC-08).
 
    Renames use a committed, scope-safe rename script built on the generator's existing scope analyser.
    Agents propose the names. No naming tool is involved, and nothing is sent to any other service.
@@ -50,7 +51,7 @@ flowchart LR
   C["c27501f capture"] -->|"derive-game-module.mjs<br/>(in memory)"| R["Reference module<br/>(SHA-256 pinned)"]
   subgraph Pipeline["Game source, one verified step at a time"]
     direction LR
-    G0["generated<br/>saltline.js"] --> G1["formatted"] --> G2["listed rewrites"] --> G3["top-level names"] --> G4["split into modules"] --> G5["local names<br/>(parallel lanes)"]
+    G0["generated<br/>saltline.js"] --> G1["formatted"] --> G2["listed rewrites"] --> G3["top-level names"] --> G4["split into modules"] --> G5["local names<br/>(per module group)"]
   end
   R -.->|"fidelity check:<br/>alpha-equivalence after linking<br/>+ rewrite normalisation"| Pipeline
   G5 --> B["vite build → dist/"]
@@ -68,12 +69,15 @@ version, so no skew is introduced).
 - Existing: `three` 0.180.0 (runtime, unchanged, C-006), Vite 8.3.8, Vitest 5.1.2, Playwright 1.65.1,
   Biome 2.6.9.
 - Vite's `parseAst` remains the only parser, as in the generator.
-- The scope analyser `analyze()` already in `scripts/derive-game-module.mjs` is exported, unchanged, for reuse.
+- The scope analyser `analyze()` already in `scripts/derive-game-module.mjs` is exported for reuse. Its only
+  change is strictly additive: bindings gain a link to their declaring identifier, which the fidelity walk and the
+  rename script need. The generator's output stays byte-identical, proven by `--check` and the reference-chain
+  test (WP01; analysis I2).
 **Storage**: N/A. The game's `localStorage` key `saltline.settings.v1` and every other key are unchanged.
 **Testing**:
 - Vitest:
   - the new fidelity check (`tests/unit/game-fidelity.test.js`), including mutation cases;
-  - the binding-name check;
+  - the binding-name check, including the `kept-conventional` rule (analysis C1);
   - the reference-chain test (generator output equals the pinned reference SHA-256);
   - unit tests for the restructure scripts;
   - unit tests for pure game helpers;
@@ -109,7 +113,8 @@ version, so no skew is introduced).
   - 1,472 comma-chained statements;
   - 278 logical statements (`&&` ones only);
   - 60 conditional statements.
-- New scripts: the fidelity checker, plus three restructure scripts (rewrite, rename, split).
+- New scripts: the fidelity checker, plus three restructure scripts (rewrite, rename, split) and the module
+  they share (`scripts/restructure/shared.mjs`).
 
 ## Charter Check
 
@@ -128,7 +133,7 @@ version, so no skew is introduced).
 | SALT-009 (warn) Lanes topology | `meta.json` topology `lanes` | Verified `"topology": "lanes"` at plan time; re-check before the first implement claim. |
 | DIRECTIVE_001 Architectural integrity | Clear module boundaries | Modules follow the original source-module boundaries recovered from the bundle; the README documents what each module covers. |
 | DIRECTIVE_003 Decision documentation | Material decisions recorded | Four specify DMs, two plan DMs, research.md and a README decision note. |
-| DIRECTIVE_024 Locality | Small blast radius | One transformation per step; local-naming lanes own disjoint files; `biome.json`, the README and the fixtures each change in one place only. |
+| DIRECTIVE_024 Locality | Small blast radius | One transformation per step; local-naming WPs own disjoint game files; `biome.json` and the README each change in one place only, and the fixtures only in their named WPs (each naming WP writes only its own `tests/fixtures/kept-names/<scope>.json`). |
 | DIRECTIVE_030 / 041 Tests | Gates pass; tests fail only on a contract violation | The fidelity check fails exactly on non-equivalence (mutation set, SC-006) and is indifferent to names, formatting and the listed rewrites. Helper tests check real results. The regeneration-equality test is retired because the contract changed, and the reference chain stays tested. |
 | DIRECTIVE_033 Targeted staging | Stage only deliverables | WPs list exact files; name maps and scratch output are never committed. |
 | DIRECTIVE_051 Supply chain | Five threat-class controls | No dependency is added, upgraded or removed; research.md R10 records this. No security-impacting dependency decision is made, so no adversarial pass is required. |
@@ -164,9 +169,10 @@ src/game/
 ├── saltline.js                  # CHANGED → hand-maintained entry: imports, then the boot sequence (C-010)
 └── <subsystem>/*.js             # NEW: modules split along the original source boundaries (provisional names below)
 scripts/
-├── derive-game-module.mjs       # CHANGED only by `export` on analyze(); kept as the record (FR-007), still produces the reference
+├── derive-game-module.mjs       # CHANGED only by `export` on analyze() and its additive declaring-identifier links; kept as the record (FR-007), still produces the reference
 ├── game-fidelity.mjs            # NEW: fidelity check library + CLI (exit 0 pass, 1 difference, 2 usage/setup error)
 └── restructure/
+    ├── shared.mjs               # NEW: CLI conventions, atomic write, format and fidelity steps shared by the three scripts
     ├── rewrite-syntax.mjs       # NEW: applies the FR-015 rewrites
     ├── rename-bindings.mjs      # NEW: scope-safe rename from a name map
     ├── split-modules.mjs        # NEW: splits the single file by a layout map, writes imports/exports
@@ -175,7 +181,9 @@ scripts/bench-compare.mjs        # CHANGED: --baseline <dir> option (default beh
 tests/
 ├── fixtures/
 │   ├── game-reference.json      # NEW: reference SHA-256 b9d0e929…92e9, bytes 698,388, source commit c27501f
-│   └── conventional-names.json  # NEW: ≤20 conventional short names (NFR-006)
+│   ├── conventional-names.json  # NEW: ≤20 conventional short names (NFR-006)
+│   ├── fidelity-gates.json      # NEW: the two switches listedFormsBlocking (WP05) and namesEnforced (WP16)
+│   └── kept-names/<scope>.json  # NEW: minified names kept because idiomatic, each with its role; one file per naming scope (analysis C1)
 └── unit/
     ├── game-fidelity.test.js    # NEW: check passes on src/game; mutation set fails with locations; reference chain
     ├── binding-names.test.js    # NEW: no minified or non-descriptive binding outside the conventional list
@@ -231,7 +239,8 @@ check are the record.
 - **Affected surfaces**:
   - `scripts/game-fidelity.mjs`, and `export` on `analyze()` in `scripts/derive-game-module.mjs`;
   - `tests/unit/game-fidelity.test.js` and `tests/unit/binding-names.test.js`;
-  - `tests/fixtures/conventional-names.json`;
+  - `tests/fixtures/conventional-names.json` and `tests/fixtures/fidelity-gates.json`; the check reads
+    `tests/fixtures/kept-names/*.json`, which the naming WPs write;
   - `package.json` (`check:fidelity`).
 - **Sequencing/depends-on**: IC-01.
 - **Risks**:
@@ -239,8 +248,12 @@ check are the record.
     fingerprint first, then by order within equal fingerprints (contracts/fidelity-check.md).
   - The rewrite normalisation must accept exactly the five forms. Each rejection case has a test.
   - The binding-name test must not run before naming is complete. It is `todo`/skipped until IC-08's last
-    lane, then enforced, and the WP that enables it is explicit. Until then the CLI prints the count of
+    WP, then enforced, and the WP that enables it is explicit. Until then the CLI prints the count of
     unrenamed bindings as progress.
+  - A minified name that is also on the conventional list (21% of declared bindings) must not pass unreviewed.
+    It is reported as `kept-conventional` until it is renamed or accepted (an `i`/`j`/`k` `for` loop counter,
+    or a record with its role in `tests/fixtures/kept-names/<scope>.json`). See contracts/fidelity-check.md "The name report"
+    (analysis C1).
 
 ### IC-03 — Restructure scripts
 
@@ -317,12 +330,15 @@ check are the record.
 - **Purpose**: Meaningful names for about 11,000 local bindings, and comments marking unused locals,
   developer-only URL settings and no-effect code.
 - **Relevant requirements**: FR-003, FR-004, FR-005, FR-009, NFR-006, SC-002.
-- **Affected surfaces**: disjoint sets of files under `src/game/**`, one set per lane.
-- **Sequencing/depends-on**: IC-07.
+- **Affected surfaces**: disjoint sets of files under `src/game/**`, one set per WP, plus that WP's own
+  `tests/fixtures/kept-names/<scope>.json` files.
+- **Sequencing/depends-on**: IC-07. The WPs depend only on IC-07, but `/spec-kitty.tasks` runs them in sequence in
+  the one game lane, because the tooling and the game steps overlap in owned files (tasks.md "Lanes"; analysis
+  I1). Naming the top level first still means no rename crosses files.
 - **Risks**:
-  - Lanes must not touch files outside their set, nor `biome.json`, the README or the fixtures.
+  - A WP must not touch files outside its set, nor `biome.json`, the README or the other fixtures.
   - `conventional-names.json` is fixed in IC-02. A change to it is a separate, explicit step.
-  - The binding-name test is enabled only after the last lane.
+  - The binding-name test is enabled only after the last naming WP.
 
 ### IC-09 — Pure-helper unit tests
 
@@ -330,7 +346,7 @@ check are the record.
 - **Relevant requirements**: FR-010, C-004, US5.
 - **Affected surfaces**: `tests/unit/game-helpers.test.js`.
 - **Sequencing/depends-on**: IC-07. It can run alongside IC-08 if it names the helpers by their final names
-  after those lanes land; otherwise it follows IC-08.
+  after those WPs land; otherwise it follows IC-08 (tasks.md: WP17 follows WP16).
 - **Risks**:
   - Only helpers whose module loads in Node without touching the DOM qualify. Others are skipped, not
     refactored.
@@ -388,7 +404,7 @@ flowchart LR
   IC04 --> IC05
   IC05 --> IC06[IC-06 top-level names]
   IC06 --> IC07[IC-07 split]
-  IC07 --> IC08[IC-08 local names, parallel lanes]
+  IC07 --> IC08[IC-08 local names, per module group]
   IC07 --> IC09[IC-09 helper tests]
   IC10[IC-10 bench --baseline] --> IC11
   IC08 --> IC11[IC-11 README]

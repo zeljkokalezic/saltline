@@ -200,8 +200,13 @@ split, then name the locals per module group in parallel lanes.
 - Local renames touch only their own file, so lanes do not conflict.
 - Naming the top level also surfaces the subsystem of each statement, which seeds the split layout.
 
-**Alternative considered**: split first, then name everything per module, as the spec diagram does. This
-needs cross-module renames (exports and importers) and produces merge conflicts between parallel lanes.
+**Alternative considered**: split first, then name everything per module, as the spec diagram did before the
+analyze amendment. This needs cross-module renames (exports and importers) and produces merge conflicts between
+parallel lanes.
+
+**Note (analyze, 2026-12-06; analysis I1)**: `/spec-kitty.tasks` later put every game step, including the local
+naming WPs, in one sequential lane, because the tooling and game WPs overlap in owned files (tasks.md "Lanes").
+The first rationale still holds: no rename crosses files. The parallelism is given up.
 
 ## R7 — Name quality and coverage (NFR-006)
 
@@ -217,6 +222,14 @@ IC-02 finalises the list and must not exceed 20 entries.
 **Rationale**: the first rule is exact, because the fidelity map knows each binding's reference name. The
 second stops renames to other cryptic short names. Descriptiveness beyond that is a review judgement, made
 in each naming WP's review.
+
+**Amendment (analyze, 2026-12-06; analysis C1, decision DM-01M966963WCFHJX3JM026HD4TY)**: the two rules
+above miss a binding that keeps a minified name which is also on the list. On the generated module that is
+2,428 of 11,423 declared bindings (21%): `i` 447, `t` 446, `n` 401, `a` 277, `y` 194, `x` 187, `b` 179,
+`z` 126, `j` 87, `k` 76, others 8. A third rule closes the gap: such a binding is reported as
+`kept-conventional` and must be renamed, or accepted either automatically (an `i`/`j`/`k` `for` loop
+counter) or by a record with its role in `tests/fixtures/kept-names/<scope>.json` (one file per naming
+scope, so independent naming WPs never share a file), keyed by the pinned reference offset. contracts/fidelity-check.md "The name report" has the exact rule.
 
 ## R8 — Lint for the game source (FR-011, NFR-008)
 

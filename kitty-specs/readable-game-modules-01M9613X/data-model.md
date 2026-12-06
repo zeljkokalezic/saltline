@@ -45,7 +45,8 @@ untouched. The entities below are the artefacts the restructure pipeline and the
 - **Reference name**: the minified name of the reference binding it maps to (known from the fidelity map).
 - **Invariants**:
   - one-to-one with reference bindings;
-  - names are descriptive, or on the conventional list (NFR-006);
+  - names are descriptive, or on the conventional list (NFR-006). A minified name that is on the list counts
+    only when accepted: an `i`/`j`/`k` `for` loop counter, or an entry in the kept-names record;
   - never a property name, string or shader text (FR-005).
 
 ### Name map (transient)
@@ -72,17 +73,28 @@ untouched. The entities below are the artefacts the restructure pipeline and the
 - **What**: `tests/fixtures/conventional-names.json` (`{ "names": [...] }`, at most 20 entries), mirrored
   in the README.
 
+### Kept-names record
+- **What**: `tests/fixtures/kept-names/<scope>.json`, each `{ "accepted": [ { "ref", "name", "role" } ] }`.
+  There is one file per naming scope (`top-level`, `entry`, `core`, `input`, `audio`, `render`, `world`, `props`,
+  `actors`, `player`, `weapons`, `ui`), written only by the WP that names that scope; WP16 may edit any of them.
+  WP02 reads the directory.
+- **Invariants**: `ref` is the pinned reference offset of a declaring identifier whose reference name is
+  `name`; `name` is on the conventional list; `role` says why the short name is idiomatic; no `ref` twice
+  across all files;
+  no stale entry once names are enforced (contracts/fidelity-check.md "The name report").
+
 ### Fidelity finding
 - **Fields**:
   - `kind`: one of `node-type`, `literal`, `operator`, `property-key`, `declaration-kind`,
     `binding-map`, `free-name`, `order`, `missing`, `extra`, `module-form`, `cross-module-write`,
-    `listed-form-left`, `unrenamed`;
+    `listed-form-left`, `unrenamed`, `kept-conventional`;
   - `file`, `line`, `column` (source side);
   - `referenceOffset` (reference side);
   - `expected`, `actual`;
   - `message`.
-- **Rule**: a check run passes only with zero findings of every kind except `unrenamed`. `unrenamed` is
-  reported as progress until the binding-name test is enabled, and then it fails too.
+- **Rule**: a check run passes only with zero findings of every kind except `unrenamed` and
+  `kept-conventional`. Those two (and stale kept-names entries) are reported as progress until the
+  binding-name test is enabled, and then they fail too.
 
 ## Pipeline stages (state transitions of the game source)
 
