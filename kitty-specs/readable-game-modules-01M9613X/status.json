@@ -94,6 +94,9 @@
       "last_event_id": "01M96C7JA29DZKT9KF166128J5",
       "last_transition_at": "2026-12-06T19:10:29.186554+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: the five listed rewrites and the scope-safe rename, with the rewriter/normaliser consistency tests and the CLI exit-code tests"
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 253081,
