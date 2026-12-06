@@ -27,6 +27,9 @@
       "last_event_id": "01M967M4H5ZED3JEG4ZZQZF8FH",
       "last_transition_at": "2026-12-06T17:49:58.181933+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: baseline green, reference pinned and re-derived in memory, analyze() exported with the additive declarations map (generator bytes unchanged, --check exit 0), normaliser for R1-R5 plus shorthand with block-wrapped sole bodies, and listedFormsLeft(). 54 unit tests pass, npm run check green in 1m25s, lint 0/0, src/game/saltline.js untouched."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 218139,
