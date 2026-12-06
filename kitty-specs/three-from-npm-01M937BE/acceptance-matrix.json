@@ -157,11 +157,11 @@
     {
       "criterion_id": "FR-016",
       "description": "Verify FR-016 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "proof_type": "owner_report",
+      "evidence": "WP04 Activity Log T022 handoff (quickstart.md section 5: keyboard/mouse, touch, gamepad) and WP04/WP05 Activity Logs 2026-12-06: owner playtested swapped build b56e022 + abba1a2 and reported verbatim 'playtest done all good'; blanket waiver for WP01/02/03/05/06 recorded with reason",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-06T15:23:18.606732+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
