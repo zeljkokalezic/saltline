@@ -171,6 +171,9 @@
       "last_event_id": "01M9689NF9ZNXWSBJPXQKMZ7XX",
       "last_transition_at": "2026-12-06T18:01:43.657589+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: bench-compare --baseline <dir> compares a built site against dist/, default path unchanged (pinned by tests), smoke recorded, npm run check green"
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 218139,
