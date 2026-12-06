@@ -256,6 +256,9 @@
       "last_event_id": "01M96TF20J5TXVA1WS15Q6GJE4",
       "last_transition_at": "2026-12-06T23:19:14.706491+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: the game is split into 34 subsystem modules under ten area directories plus the entry, per the committed scripts/restructure/layout.json, following the original source-module boundaries (research R1). check:fidelity exits 0 (184/184 statements, 360/360 functions, no order/cross-module-write/module-form findings) and npm run check is green (build, lint 0/0, 246 unit + 1 skipped, 10 browser tests incl. boot, screenshots, both replays, render stats). No non-data file over 2,000 lines; one data file (render/material-shaders.js) with its reason logged. Bundle 1,378,467 bytes within budget. No-refresh diff empty; index.html untouched. Cross-WP edit: tests/unit/game-fidelity.test.js adapted to the split (four stale single-file assumptions; the checker itself unchanged) — logged with reasons, following the WP05 precedent. Owner playtest covered by the blanket waiver (WP19)."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 722927,
