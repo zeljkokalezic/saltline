@@ -8,10 +8,10 @@
       "criterion_id": "FR-001",
       "description": "Verify FR-001 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "WP01 Activity Log T001 + WP01 review-cycle-1: fresh npm ci and npm run check on main 6cc35fd exit 0 in 79.8s (vitest 37/37, playwright 9/9)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-06T15:22:03.920575+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
