@@ -224,6 +224,9 @@
       "last_event_id": "01M96KV695W787C15CPARBHSP2",
       "last_transition_at": "2026-12-06T21:23:32.261305+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: all 463 top-level bindings in statements 293-543 named across six committed batches; --unrenamed shows zero top-level ref-stmt lines; fidelity, lint and full npm run check green; four FR-009 markers added; seed table for WP08 in the Activity Log."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 253081,
