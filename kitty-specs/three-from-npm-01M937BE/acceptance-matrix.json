@@ -68,10 +68,10 @@
       "criterion_id": "FR-007",
       "description": "Verify FR-007 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "WP03 review-cycle-4: derive-game-module.test.js regeneration test (23/23) and derive --check byte-identical 698388 bytes; WP04 review-cycle-1: old game byte checks replaced by this test, passes in npm run check",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-06T15:22:34.221908+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
