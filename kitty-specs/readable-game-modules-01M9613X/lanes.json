@@ -138,10 +138,10 @@
       "parallel_group": 2
     }
   ],
-  "computed_at": "2026-12-06T17:34:08.938090+00:00",
+  "computed_at": "2026-12-06T17:34:33.670550+00:00",
   "computed_from": "dependency_graph+ownership",
   "planning_artifact_wps": [],
-  "planning_commit_sha": "346fdef27167d03dc1d342e11247f5d286a0ff0e",
+  "planning_commit_sha": "3ce2769f0199a2c82cb9167dbea406d7e6519c66",
   "collapse_report": {
     "events": [
       {
