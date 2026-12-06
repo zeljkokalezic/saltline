@@ -1,18 +1,18 @@
 {
-  "event_count": 52,
-  "last_event_id": "01M95GFK5SN3JFD6YH22YE5QD3",
-  "materialized_at": "2026-12-06T11:05:32.089392+00:00",
+  "event_count": 53,
+  "last_event_id": "01M95GPMXB5H26GJJMRNV28ND4",
+  "materialized_at": "2026-12-06T11:09:23.243767+00:00",
   "mission_number": "",
   "mission_slug": "three-from-npm-01M937BE",
   "mission_type": "software-dev",
   "summary": {
     "approved": 3,
-    "blocked": 1,
+    "blocked": 0,
     "canceled": 0,
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 0,
+    "in_progress": 1,
     "in_review": 0,
     "planned": 2
   },
@@ -82,14 +82,14 @@
       }
     },
     "WP03": {
-      "actor": "user",
+      "actor": "claude-strata",
       "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 3,
-      "lane": "blocked",
-      "last_event_id": "01M95GFK5SN3JFD6YH22YE5QD3",
-      "last_transition_at": "2026-12-06T11:05:32.089392+00:00",
+      "lane": "in_progress",
+      "last_event_id": "01M95GPMXB5H26GJJMRNV28ND4",
+      "last_transition_at": "2026-12-06T11:09:23.243767+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review: generator + generated module + unit test committed at b36fa82; npm run check green",
