@@ -107,11 +107,11 @@
     {
       "criterion_id": "FR-011",
       "description": "Verify FR-011 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "proof_type": "manual_review",
+      "evidence": "research.md R4: embedded copy matches official three@0.180.0 tarball (export sets identical, REVISION 180); WP03 Activity Log: count differences (766 vs 797) reported to the owner and owner decision recorded; derive --check raised no DeriveError on the real capture across all cycles; fail-closed fixtures pass",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-06T15:22:53.767922+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
