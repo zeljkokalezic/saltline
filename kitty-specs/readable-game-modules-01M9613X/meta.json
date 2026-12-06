@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-12-06T15:56:15.479711+00:00",
+  "flattened": false,
+  "friendly_name": "Readable game modules",
+  "mission_id": "01M9613XQ03CCMKRTCZYC2FCBZ",
+  "mission_number": null,
+  "mission_slug": "readable-game-modules-01M9613X",
+  "mission_type": "software-dev",
+  "purpose_context": "Saltline's game code is still a generated, minified module derived from the original capture; only its three.js references have readable names. Earlier missions added a behaviour safety net and moved three.js to npm so that this step could be taken safely. Readable source is needed before the game can be modified and expanded, and the restructure must stay behaviour-preserving (SALT-005).",
+  "purpose_tldr": "Turn Saltline's minified game script into readable, hand-maintained source modules, without players noticing any difference.",
+  "slug": "readable-game-modules-01M9613X",
+  "target_branch": "feat/readable-game-modules",
+  "topology": "lanes"
+}
