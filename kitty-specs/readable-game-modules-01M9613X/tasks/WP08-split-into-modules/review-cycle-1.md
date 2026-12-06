@@ -1,0 +1,11 @@
+---
+affected_files: []
+cycle_number: 1
+mission_slug: readable-game-modules-01M9613X
+reproduction_command: spec-kitty agent tasks move-task WP08 --to approved --mission readable-game-modules-01M9613X
+reviewed_at: '2026-12-06T23:21:52Z'
+reviewer_agent: user
+wp_id: WP08
+---
+
+Approved by user: Review passed: split into 34 modules under the ten areas plus the entry (header, imports in evaluation order, 16 boot statements, no IIFE). Module starts match the nine namespace objects (19 37 88 225 254 292 320 447 493) and the boot block stays in the entry. Reviewer reran: npm run check:fidelity ok (184 statements, 360/360 functions, 35 modules, no order, cross-module-write or module-form finding); npm run check green (build, lint 0/0, 246 unit passed 1 skipped, 10/10 browser incl. boot, four screenshots, both replays, render stats); bundle 1,378.46 kB within budget; no-refresh diff vs e033610 empty, index.html untouched; largest non-data file 1,946 lines. Checklist: dead code PASS (every module is imported by the entry or a sibling), synthetic fixture PASS, silent empty return N/A (no new logic), FR coverage PASS (fidelity identity test now derives the module count from layout.json), frozen surface PASS, locked decision PASS (layout-only, no code changes), shared-file ownership PASS (tests/unit/game-fidelity.test.js belongs to WP02, with a coordination note in the Activity Log; the four harness changes are minimal and the checker is unchanged), fragility N/A. SALT-002 is covered by the owner's blanket waiver (Activity Log 2026-12-06T17:21:31Z, WP19 keeps the playtest). Non-blocking follow-ups: (1) render/material-shaders.js is 578 lines and not data-only (it holds the material namespace), so its data:true flag invokes no NFR-007 exception; WP19 can drop it from the README data list or note why. (2) registerProp now lives in props/quayside-props.js and tireGeometry in props/machinery.js (layout moves for the exports-nothing refusal); WP12 may want names or comments that point readers there. (3) The 'a statement removed' mutation now picks a site whose literals differ; a name-only removal reports away from the site, a known check property worth a line in the README fidelity notes.
