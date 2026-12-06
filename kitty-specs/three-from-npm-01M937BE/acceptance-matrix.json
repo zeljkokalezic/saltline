@@ -97,11 +97,11 @@
     {
       "criterion_id": "FR-010",
       "description": "Verify FR-010 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "proof_type": "manual_review",
+      "evidence": "WP04 review-cycle-1: swap commit b56e022 contains no tests/visual or tests/replays files; WP05 review-cycle-1 refresh audit: zero refresh commits, stats baseline 767236b is a separate pre-swap commit",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-06T15:22:48.950681+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
