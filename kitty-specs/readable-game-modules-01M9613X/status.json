@@ -1,19 +1,19 @@
 {
-  "event_count": 56,
-  "last_event_id": "01M96EKZ5M4F37THV57858QE5F",
-  "materialized_at": "2026-12-06T19:52:12.724197+00:00",
+  "event_count": 57,
+  "last_event_id": "01M96ESMXJ68Y9CXDS5A1Y7AK6",
+  "materialized_at": "2026-12-06T19:55:18.834763+00:00",
   "mission_number": "",
   "mission_slug": "readable-game-modules-01M9613X",
   "mission_type": "software-dev",
   "summary": {
-    "approved": 4,
+    "approved": 5,
     "blocked": 0,
     "canceled": 0,
     "claimed": 0,
     "done": 0,
     "for_review": 1,
     "in_progress": 0,
-    "in_review": 1,
+    "in_review": 0,
     "planned": 13
   },
   "work_packages": {
@@ -119,19 +119,25 @@
       }
     },
     "WP04": {
-      "actor": "claude",
+      "actor": "user",
       "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "in_review",
-      "last_event_id": "01M96EKZ5M4F37THV57858QE5F",
-      "last_transition_at": "2026-12-06T19:52:12.724197+00:00",
+      "lane": "approved",
+      "last_event_id": "01M96ESMXJ68Y9CXDS5A1Y7AK6",
+      "last_transition_at": "2026-12-06T19:55:18.834763+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review: split-modules.mjs splits the single file into ES modules from a layout and refuses everything it cannot prove equal (cross-module write, unreproducible order, export collision, unclaimed statement inside the modules, module exporting nothing, over 2000 lines without data, top-level return); a simulator re-derives the ES-module post-order from the emitted text and the fidelity check links the result. 21 tests in tests/unit/restructure-split.test.js pass, including every refusal and the CLI exit codes with nothing written. Two changes outside WP04 owned_files, both gaps the script found: shared.mjs commitOrRollBack now removes a file it created on rollback, and game-fidelity.mjs resolves import targets after the graph is linked so a cyclic import denotes its binding (proof: the same 4 game-fidelity tests fail with and without that change). Evidence for WP08: the R1 layout of research R1 over the real game splits with no refusal and checkGameFidelity reports 0 blocking findings over 11 modules, 184/184 statements and 360/360 functions, though 8 of those modules exceed 2000 lines and need a finer layout or the data mark. SALT-002: no player-facing change; blanket tooling waiver recorded in this WP activity log 2026-12-06 (owner: give playtest waiver to all tasks I will playtest at the end), scope WP01-WP18. Note: npm run check stops at vitest with 4 failures in tests/unit/game-fidelity.test.js that come from WP05 flipping listedFormsBlocking in commit 987e295, not from this WP; vite build and npm run lint are green."
       ],
       "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/mnt/data/experiments/saltline/kitty-specs/readable-game-modules-01M9613X/tasks/WP04-split-script/review-cycle-1.md",
+        "reference": "review-cycle://readable-game-modules-01M9613X/WP04-split-script/review-cycle-1.md",
+        "reviewer": "user",
+        "verdict": "approved"
+      },
       "role": "reviewer",
       "shell_pid": 253081,
       "shell_pid_created_at": "1796579985.86",
