@@ -274,10 +274,10 @@ verdict file does not exist.
 
 ### Open items (non-blocking follow-ups)
 
-1. **DRIFT-2 (owner)**: playtest the **production** build once (`npm run build && npx vite preview --port 4173`)
+1. *(Settled 2026-12-06 by owner waiver, see Owner disposition.)* **DRIFT-2 (owner)**: playtest the **production** build once (`npm run build && npx vite preview --port 4173`)
    with keyboard and mouse (incl. pointer lock), touch and gamepad. Record the result verbatim, or record an
    explicit waiver stating that the dev-server playtest is accepted.
-2. **DRIFT-1 (owner decision)**: either keep the lane commits reachable (for example, tag `767236b` and `b56e022`)
+2. *(Settled 2026-12-06: squashed history accepted, see Owner disposition.)* **DRIFT-1 (owner decision)**: either keep the lane commits reachable (for example, tag `767236b` and `b56e022`)
    before reflog expiry, or record that squash-merged history is accepted for refresh separation. For future
    missions with a commit-separation rule, put the rule in the merge plan (a non-squash merge, or a separate
    refresh commit after the squash).
@@ -302,9 +302,20 @@ verdict file does not exist.
 2026-12-06: the owner read this review on the Kitty Conductor dashboard and replied, verbatim:
 "All good record as done".
 
-Recorded as the owner accepting the **PASS WITH NOTES** verdict and closing the mission review as done. The
-open items above stay as non-blocking follow-ups. The owner gave no separate, explicit answer on items 1
-(production-build playtest or waiver) and 2 (orphaned lane commits), so none is recorded here.
+Recorded as the owner accepting the **PASS WITH NOTES** verdict and closing the mission review as done.
+
+2026-12-06: asked whether that reply also settled open items 1 and 2, the owner replied, verbatim:
+"settle both". Recorded as:
+
+- **Item 1 / DRIFT-2: settled by owner waiver.** The owner accepts their dev-server playtest ("playtest done all
+  good") as the SALT-002 / FR-016 playtest for the swap. No separate playtest of the production build is required.
+  Reason: the owner's acceptance; the production bundle is covered by the automated boot, screenshot, replay and
+  stats checks and by the owner's benchmark on `dist/`.
+- **Item 2 / DRIFT-1: settled by accepting the squash-merged history.** The landed commit `046af36` (swap and stats
+  baseline together) is accepted as the record. The lane commits `767236b` and `b56e022` were **not** tagged and
+  may be pruned by `git gc`.
+
+The remaining open items (3 to 9) stay as non-blocking follow-ups.
 
 ## Retrospective Reminder
 
