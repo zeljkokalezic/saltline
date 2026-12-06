@@ -143,6 +143,9 @@
       "last_event_id": "01M96E56N9DDT357YGV73XQE7V",
       "last_transition_at": "2026-12-06T19:44:08.873208+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: game formatted by Biome with the hand-maintained header, five listed rewrites applied by script with zero refusals (R1 1086, R2 26, R3 1782, R4 607, R5 135), listedFormsBlocking true, listed forms left 0, regeneration test retired and re-pointed, 14-rule src/game/** lint override with reasons in the Activity Log, fidelity green, no-refresh diff empty"
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 253081,
