@@ -10,5 +10,7 @@
   "purpose_tldr": "Turn Saltline's minified game script into readable, hand-maintained source modules, without players noticing any difference.",
   "slug": "readable-game-modules-01M9613X",
   "target_branch": "feat/readable-game-modules",
-  "topology": "lanes"
+  "topology": "lanes",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-06T17:40:57.053717+00:00"
 }
