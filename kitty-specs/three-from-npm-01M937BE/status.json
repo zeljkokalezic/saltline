@@ -1,18 +1,18 @@
 {
-  "event_count": 63,
-  "last_event_id": "01M95HFJ9P4M6KZY5WTMTPQ9WJ",
-  "materialized_at": "2026-12-06T11:22:59.765602+00:00",
+  "event_count": 64,
+  "last_event_id": "01M95JJP1506ACFVF8BT396MVA",
+  "materialized_at": "2026-12-06T11:42:10.469297+00:00",
   "mission_number": "",
   "mission_slug": "three-from-npm-01M937BE",
   "mission_type": "software-dev",
   "summary": {
     "approved": 5,
-    "blocked": 0,
+    "blocked": 1,
     "canceled": 0,
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 1,
+    "in_progress": 0,
     "in_review": 0,
     "planned": 0
   },
@@ -151,19 +151,27 @@
       }
     },
     "WP05": {
-      "actor": "claude-strata",
+      "actor": "user",
       "agent": "claude-strata",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "in_progress",
-      "last_event_id": "01M95HFJ9P4M6KZY5WTMTPQ9WJ",
-      "last_transition_at": "2026-12-06T11:22:59.765602+00:00",
+      "lane": "blocked",
+      "last_event_id": "01M95JJP1506ACFVF8BT396MVA",
+      "last_transition_at": "2026-12-06T11:42:10.469297+00:00",
       "model": "__resolved_model_absent__",
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 33725,
-      "shell_pid_created_at": "1796555305.14"
+      "shell_pid_created_at": "1796555305.14",
+      "subtasks": {
+        "T023": "done",
+        "T024": "done",
+        "T026": "done",
+        "T027": "done",
+        "T028": "done",
+        "T029": "done"
+      }
     },
     "WP06": {
       "actor": "user",
