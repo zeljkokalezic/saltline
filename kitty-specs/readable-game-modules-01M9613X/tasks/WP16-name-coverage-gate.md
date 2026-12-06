@@ -41,6 +41,7 @@ model: ''
 owned_files:
 - src/game/**
 - tests/fixtures/fidelity-gates.json
+- tests/fixtures/kept-names/**
 - biome.json
 role: implementer
 tags: []
@@ -89,9 +90,11 @@ from review, address every item and log what you changed.
 Close the naming work and make it permanent:
 
 1. **Turn name enforcement on**: `"namesEnforced": true` in `tests/fixtures/fidelity-gates.json`. From now on
-   `tests/unit/binding-names.test.js` runs and the fidelity CLI treats `unrenamed` as blocking (NFR-006, SC-002,
-   contracts/fidelity-check.md "The name report").
-2. **Zero** unrenamed bindings and zero non-conventional short names anywhere in `src/game/**`.
+   `tests/unit/binding-names.test.js` runs and the fidelity CLI treats `unrenamed`, `kept-conventional` and stale
+   kept-names entries as blocking (NFR-006, SC-002, contracts/fidelity-check.md "The name report").
+2. **Zero** unrenamed bindings, zero unaccepted `kept-conventional` bindings (minified names that happen to be on
+   the conventional list; analysis C1), zero stale entries in `tests/fixtures/kept-names/*.json` and zero
+   non-conventional short names anywhere in `src/game/**`.
 3. **Consistent names across modules**: one concept, one word (DIRECTIVE_001; the review judgement R7 leaves to
    naming reviews, applied once across the whole game).
 4. **FR-009 complete**: the Melee and `Q` bindings, every unused function and value, and every developer-only URL
@@ -128,10 +131,15 @@ change to it is a separate decision for the owner.
 
 ### Subtask T073 – Sweep the remainder
 
-1. Fix every remaining unrenamed or short binding, wherever it is (files outside the ten areas, stragglers the area
-   WPs missed, bindings an export rename re-exposed). Use the rename script as in WP09.
+1. Fix every remaining unrenamed, short or `kept-conventional` binding, wherever it is (files outside the ten
+   areas, stragglers the area WPs missed, bindings an export rename re-exposed). Use the rename script as in WP09.
+   Keep a listed short name only where it is idiomatic, with its `role` recorded in the matching
+   `tests/fixtures/kept-names/<scope>.json`; remove any stale entry.
 2. Re-run until `--unrenamed src/game/` prints nothing and the binding-name test passes.
-3. Record each file touched and why the binding was missed (helps the retrospective).
+3. Review the `tests/fixtures/kept-names/*.json` records once across the whole game: every `role` must match what the binding
+   actually holds (spot-check at least 20 entries across areas, more if any is wrong). Record the entry count per
+   name and per area in the Activity Log.
+4. Record each file touched and why the binding was missed (helps the retrospective).
 
 ### Subtask T074 – Cross-module consistency
 
@@ -164,7 +172,7 @@ change to it is a separate decision for the owner.
    try turning each back on: keep it on only if it now reports nothing; record each decision. Do not turn off any
    new rule without a reason recorded.
 3. `npm run check:fidelity` → exit 0 with enforcement on. `npm run check` → green.
-4. `git diff main -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
+4. `git diff e033610 -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
 5. **Owner handoff (SALT-002, FR-013)**: ask the owner to playtest (quickstart.md "Owner playtest") or to waive it
    in favour of the final playtest in WP19. Record exactly what the owner says. Unattended: park with "owner:
    playtest WP16 or waive it with a reason".
@@ -180,6 +188,8 @@ change to it is a separate decision for the owner.
 ## Reviewer Guidance
 
 - Run `npx vitest run tests/unit/binding-names.test.js` yourself with enforcement on.
+- Spot-check ten `tests/fixtures/kept-names/*.json` entries: the binding at each `ref` really is the idiom its `role`
+  claims.
 - Spot-check five concepts across modules for consistent words.
 - Run `--unused src/game/` and confirm every line has its marker.
 

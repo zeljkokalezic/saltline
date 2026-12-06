@@ -181,7 +181,7 @@ WP05 shifted them). Get the listing with a layout that assigns nothing:
 1. `npm run check:fidelity` → exit 0 (no `order`, `cross-module-write` or `module-form` finding).
 2. `npm run check` → green: build, lint, unit tests, boot, all four screenshots, both replays, render stats.
    The boot check and the title screenshot prove start-up order (spec edge case "Order of start-up work").
-3. `git diff main -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json index.html` →
+3. `git diff e033610 -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json index.html` →
    empty.
 4. `dist/` size stays within the 1,531,183-byte budget (`tests/unit/build-output.test.js` checks it); record the
    bundle size.

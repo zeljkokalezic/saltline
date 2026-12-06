@@ -215,7 +215,7 @@ gate flip; (3) the lint override and any per-site markers.
 1. `npm run check:fidelity` → exit 0; zero `listed-form-left`.
 2. `npm run check` → green: build, lint, unit tests (fidelity, binding names skipped, build output), boot, all
    four screenshots, both replays, render stats. Record the wall time.
-3. `git diff main -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
+3. `git diff e033610 -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
 4. If anything fails: it is a defect in this WP's change. Fix the code; never refresh (C-002).
 5. Activity Log: line count, rewrite counts, the lint table with decisions, the gates' results and timings.
 6. **Owner handoff (SALT-002, FR-013)**: the shipped bundle is rebuilt from changed source, so this WP needs the

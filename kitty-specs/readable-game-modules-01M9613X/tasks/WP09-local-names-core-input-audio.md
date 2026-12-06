@@ -28,7 +28,11 @@ history:
   - action: Prompt generated via /spec-kitty.tasks
 agent_profile: frontend-freddy
 authoritative_surface: src/game/core/
-create_intent: []
+create_intent:
+- tests/fixtures/kept-names/entry.json
+- tests/fixtures/kept-names/core.json
+- tests/fixtures/kept-names/input.json
+- tests/fixtures/kept-names/audio.json
 execution_mode: code_change
 model: ''
 owned_files:
@@ -36,6 +40,10 @@ owned_files:
 - src/game/core/**
 - src/game/input/**
 - src/game/audio/**
+- tests/fixtures/kept-names/entry.json
+- tests/fixtures/kept-names/core.json
+- tests/fixtures/kept-names/input.json
+- tests/fixtures/kept-names/audio.json
 role: implementer
 tags: []
 task_type: implement
@@ -111,6 +119,14 @@ Rules (contracts/game-source.md "Names"):
 - At least 3 characters unless on `tests/fixtures/conventional-names.json`, and a conventional name only where it
   is idiomatic: `i`/`j`/`k` loop counters, `x`/`y`/`z` coordinates, `t` an interpolation or time parameter, `dt`
   a frame delta. A minified `t` that holds a texture must still be renamed.
+- **Kept listed names** (analysis C1; contracts/fidelity-check.md "The name report"): `--unrenamed` also lists
+  `kept-conventional` bindings, minified names that happen to be on the conventional list (`t`, `n`, `a`, `i`, …).
+  Rename each one unless the short name is idiomatic for what it holds. To keep one, add
+  `{ "ref": <its ref offset>, "name": "<name>", "role": "<why it is idiomatic>" }` to
+  the record file for the binding's place: `tests/fixtures/kept-names/entry.json`, `core.json`, `input.json` or
+  `audio.json` (create it as `{ "accepted": [] }` if needed; an `i`/`j`/`k` `for` loop counter is accepted
+  automatically). Stage that file
+  by name together with your renames.
 - Use the game's own vocabulary (README "Playing") and the names WP06–WP08 chose; one concept, one word.
 - Do not shadow well-known browser globals (`window`, `document`, `event`, `screen`, `location`, `history`,
   `name`, `status`, `top`, `parent`, `origin`), even where the script would allow it.
@@ -180,7 +196,7 @@ Record every marker (file, line, what) in the Activity Log; WP16 audits them.
 
 1. `--unrenamed` for the four prefixes → nothing.
 2. `npm run check:fidelity` → exit 0. `npm run lint` → 0/0. `npm run check` → green.
-3. `git diff main -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
+3. `git diff e033610 -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
 4. Any failure is a defect: revert the batch and rename again; never refresh.
 5. Activity Log: counts per file, markers, any export renamed with `--also` and why.
 6. **Owner handoff (SALT-002, FR-013)**: ask the owner to playtest (quickstart.md "Owner playtest"; this WP
@@ -191,7 +207,7 @@ Record every marker (file, line, what) in the Activity Log; WP16 audits them.
 ## Definition of Done
 
 - [ ] T043–T047 done and marked done.
-- [ ] No unrenamed or non-conventional short binding in the entry, `core/`, `input/`, `audio/`.
+- [ ] No unrenamed, unaccepted `kept-conventional` or non-conventional short binding in the entry, `core/`, `input/`, `audio/`.
 - [ ] Melee, `Q`, developer-only URL settings and unused values marked.
 - [ ] Gates green; no-refresh diff empty; no name map committed.
 - [ ] Owner playtest result or waiver (with reason) recorded verbatim.

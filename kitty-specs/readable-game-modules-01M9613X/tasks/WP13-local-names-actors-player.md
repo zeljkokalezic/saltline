@@ -27,12 +27,16 @@ history:
   - action: Prompt generated via /spec-kitty.tasks
 agent_profile: frontend-freddy
 authoritative_surface: src/game/actors/
-create_intent: []
+create_intent:
+- tests/fixtures/kept-names/actors.json
+- tests/fixtures/kept-names/player.json
 execution_mode: code_change
 model: ''
 owned_files:
 - src/game/actors/**
 - src/game/player/**
+- tests/fixtures/kept-names/actors.json
+- tests/fixtures/kept-names/player.json
 role: implementer
 tags: []
 task_type: implement
@@ -104,6 +108,13 @@ Rules (contracts/game-source.md "Names"):
 
 - lowerCamelCase; UpperCamelCase for classes and constructor functions; no new SCREAMING_CASE.
 - Descriptive: `moveDirection`, `sprintFactor`, `groundHeight`, `sightRange`, `spawnPoint`, `alertTimer`.
+- **Kept listed names** (analysis C1; contracts/fidelity-check.md "The name report"): `--unrenamed` also lists
+  `kept-conventional` bindings, minified names that happen to be on the conventional list (`t`, `n`, `a`, `i`, …).
+  Rename each one unless the short name is idiomatic for what it holds. To keep one, add
+  `{ "ref": <its ref offset>, "name": "<name>", "role": "<why it is idiomatic>" }` to
+  `tests/fixtures/kept-names/actors.json` or `player.json` (create it as `{ "accepted": [] }` if needed; an
+  `i`/`j`/`k` `for` loop counter is accepted automatically). Stage that file
+  by name together with your renames.
 - At least 3 characters unless conventional (`tests/fixtures/conventional-names.json`), and conventional names
   only where idiomatic (coordinates, `dt` frame delta, loop counters).
 - Reuse the vocabulary of WP06–WP12 and the README controls (fire, aim, reload, cut relay, jump, sprint, crouch).
@@ -152,7 +163,7 @@ angles (yaw, pitch), head bob, health and damage, relay cutting progress, the bo
 2. `--unrenamed` for both prefixes → nothing.
 3. `npm run check:fidelity` → exit 0. `npm run lint` → 0/0. `npm run check` → green: the movement replay must
    match exactly and the firing replay within its tolerances (NFR-002).
-4. `git diff main -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
+4. `git diff e033610 -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
 5. Any failure is a defect: revert the batch and rename again; never refresh.
 6. **Owner handoff (SALT-002, FR-013)**: ask the owner to playtest (quickstart.md "Owner playtest"; a full round —
    cut all three relays, reach the boat, die once and retry — matters most here) or to waive it in favour of the
@@ -162,7 +173,7 @@ angles (yaw, pitch), head bob, health and damage, relay cutting progress, the bo
 ## Definition of Done
 
 - [ ] T060–T063 done and marked done.
-- [ ] No unrenamed or non-conventional short binding in `src/game/actors/` or `src/game/player/`.
+- [ ] No unrenamed, unaccepted `kept-conventional` or non-conventional short binding in `src/game/actors/` or `src/game/player/`.
 - [ ] Markers recorded.
 - [ ] Gates green (movement replay exact); no-refresh diff empty; no name map committed.
 - [ ] Owner playtest result or waiver (with reason) recorded verbatim.

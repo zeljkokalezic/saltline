@@ -27,11 +27,13 @@ history:
   - action: Prompt generated via /spec-kitty.tasks
 agent_profile: frontend-freddy
 authoritative_surface: src/game/props/
-create_intent: []
+create_intent:
+- tests/fixtures/kept-names/props.json
 execution_mode: code_change
 model: ''
 owned_files:
 - src/game/props/**
+- tests/fixtures/kept-names/props.json
 role: implementer
 tags: []
 task_type: implement
@@ -98,6 +100,13 @@ Rules (contracts/game-source.md "Names"):
 
 - lowerCamelCase; UpperCamelCase for classes and constructor functions; no new SCREAMING_CASE.
 - Descriptive: `doorPanel`, `rungSpacing`, `containerLength`, `stackHeight` — not `g`, `m`, `l`, `s`.
+- **Kept listed names** (analysis C1; contracts/fidelity-check.md "The name report"): `--unrenamed` also lists
+  `kept-conventional` bindings, minified names that happen to be on the conventional list (`t`, `n`, `a`, `i`, …).
+  Rename each one unless the short name is idiomatic for what it holds. To keep one, add
+  `{ "ref": <its ref offset>, "name": "<name>", "role": "<why it is idiomatic>" }` to
+  `tests/fixtures/kept-names/props.json` (create it as `{ "accepted": [] }` if needed; an `i`/`j`/`k` `for` loop
+  counter is accepted automatically). Stage that file
+  by name together with your renames.
 - At least 3 characters unless conventional (`tests/fixtures/conventional-names.json`), and conventional names
   only where idiomatic (coordinates, loop counters).
 - Reuse the vocabulary of WP06–WP11.
@@ -144,7 +153,7 @@ geometries come from `mergeGeometries` (a `three` add-on import; that name stays
    (for example `show`) gets `// Developer-only: <what it does>.` Record each marker.
 2. `--unrenamed src/game/props/` → nothing.
 3. `npm run check:fidelity` → exit 0. `npm run lint` → 0/0. `npm run check` → green, including the render stats.
-4. `git diff main -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
+4. `git diff e033610 -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
 5. Any failure is a defect: revert the batch and rename again; never refresh.
 6. **Owner handoff (SALT-002, FR-013)**: ask the owner to playtest (quickstart.md "Owner playtest") or to waive it
    in favour of the final playtest in WP19. Record exactly what the owner says. Unattended: park with "owner:
@@ -153,7 +162,7 @@ geometries come from `mergeGeometries` (a `three` add-on import; that name stays
 ## Definition of Done
 
 - [ ] T056–T059 done and marked done.
-- [ ] No unrenamed or non-conventional short binding in `src/game/props/`.
+- [ ] No unrenamed, unaccepted `kept-conventional` or non-conventional short binding in `src/game/props/`.
 - [ ] Prop id strings and `PROP_SIZES` keys unchanged; markers recorded.
 - [ ] Gates green; no-refresh diff empty; no name map committed.
 - [ ] Owner playtest result or waiver (with reason) recorded verbatim.

@@ -27,11 +27,13 @@ history:
   - action: Prompt generated via /spec-kitty.tasks
 agent_profile: frontend-freddy
 authoritative_surface: src/game/ui/
-create_intent: []
+create_intent:
+- tests/fixtures/kept-names/ui.json
 execution_mode: code_change
 model: ''
 owned_files:
 - src/game/ui/**
+- tests/fixtures/kept-names/ui.json
 role: implementer
 tags: []
 task_type: implement
@@ -100,6 +102,13 @@ Rules (contracts/game-source.md "Names"):
 - lowerCamelCase; UpperCamelCase for classes and constructor functions; no new SCREAMING_CASE.
 - Descriptive: `pauseMenu`, `resumeButton`, `sensitivitySlider`, `healthBarFill`, `objectiveLabel` — name an
   element binding after what it shows, matching its id where that helps.
+- **Kept listed names** (analysis C1; contracts/fidelity-check.md "The name report"): `--unrenamed` also lists
+  `kept-conventional` bindings, minified names that happen to be on the conventional list (`t`, `n`, `a`, `i`, …).
+  Rename each one unless the short name is idiomatic for what it holds. To keep one, add
+  `{ "ref": <its ref offset>, "name": "<name>", "role": "<why it is idiomatic>" }` to
+  `tests/fixtures/kept-names/ui.json` (create it as `{ "accepted": [] }` if needed; an `i`/`j`/`k` `for` loop
+  counter is accepted automatically). Stage that file
+  by name together with your renames.
 - At least 3 characters unless conventional (`tests/fixtures/conventional-names.json`).
 - Reuse the vocabulary of WP06–WP14 and the README (Settings: quality, sensitivity, invert Y, volume, FOV).
 - Do not shadow well-known browser globals (`window`, `document`, `event`, `screen`, `location`, `history`,
@@ -147,7 +156,7 @@ HUD. Strings themselves never change.
 2. `--unrenamed src/game/ui/` → nothing.
 3. `npm run check:fidelity` → exit 0. `npm run lint` → 0/0. `npm run check` → green: title, in-game, pause and
    settings screenshots unchanged.
-4. `git diff main -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
+4. `git diff e033610 -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
 5. Any failure is a defect: revert the batch and rename again; never refresh.
 6. **Owner handoff (SALT-002, FR-013)**: ask the owner to playtest (quickstart.md "Owner playtest"; menus,
    settings persistence and the touch controls matter most here) or to waive it in favour of the final playtest in
@@ -157,7 +166,7 @@ HUD. Strings themselves never change.
 ## Definition of Done
 
 - [ ] T068–T071 done and marked done.
-- [ ] No unrenamed or non-conventional short binding in `src/game/ui/`.
+- [ ] No unrenamed, unaccepted `kept-conventional` or non-conventional short binding in `src/game/ui/`.
 - [ ] No string, id or class changed; markers recorded.
 - [ ] Gates green (four screenshots unchanged); no-refresh diff empty; no name map committed.
 - [ ] Owner playtest result or waiver (with reason) recorded verbatim.

@@ -321,7 +321,7 @@ The tests above are required. They are the foundation the whole mission's proof 
 - [ ] T001–T005 done and marked done (`spec-kitty agent tasks mark-status T001 T002 T003 T004 T005 --status done`).
 - [ ] `src/game/saltline.js` unchanged; `node scripts/derive-game-module.mjs --check` exits 0.
 - [ ] `npx vitest run tests/unit/game-fidelity.test.js` passes; `npm run check` green; `npm run lint` 0/0.
-- [ ] `git diff main -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` prints nothing.
+- [ ] `git diff e033610 -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` prints nothing.
 - [ ] Activity Log: baseline timings, both commits, the SHA-256, the `analyze()` note, the block-wrapping note.
 - [ ] **SALT-002**: this WP changes nothing players receive. If the owner has granted a blanket waiver for this
   mission's tooling WPs (check this mission's Activity Logs), record a pointer to it; otherwise ask the owner for

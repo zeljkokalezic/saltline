@@ -27,11 +27,13 @@ history:
   - action: Prompt generated via /spec-kitty.tasks
 agent_profile: frontend-freddy
 authoritative_surface: src/game/weapons/
-create_intent: []
+create_intent:
+- tests/fixtures/kept-names/weapons.json
 execution_mode: code_change
 model: ''
 owned_files:
 - src/game/weapons/**
+- tests/fixtures/kept-names/weapons.json
 role: implementer
 tags: []
 task_type: implement
@@ -100,6 +102,13 @@ Rules (contracts/game-source.md "Names"):
 - lowerCamelCase; UpperCamelCase for classes and constructor functions; no new SCREAMING_CASE.
 - Descriptive: `shotsRemaining`, `reloadProgress`, `spreadRadians` (only if the code is clearly in radians),
   `muzzleFlash`, `hitPoint`.
+- **Kept listed names** (analysis C1; contracts/fidelity-check.md "The name report"): `--unrenamed` also lists
+  `kept-conventional` bindings, minified names that happen to be on the conventional list (`t`, `n`, `a`, `i`, …).
+  Rename each one unless the short name is idiomatic for what it holds. To keep one, add
+  `{ "ref": <its ref offset>, "name": "<name>", "role": "<why it is idiomatic>" }` to
+  `tests/fixtures/kept-names/weapons.json` (create it as `{ "accepted": [] }` if needed; an `i`/`j`/`k` `for` loop
+  counter is accepted automatically). Stage that file
+  by name together with your renames.
 - At least 3 characters unless conventional (`tests/fixtures/conventional-names.json`), and conventional names
   only where idiomatic.
 - Reuse the vocabulary of WP06–WP13 and the README controls (fire, aim, reload).
@@ -145,7 +154,7 @@ origin, direction and impact, counters.
 2. `--unrenamed src/game/weapons/` → nothing.
 3. `npm run check:fidelity` → exit 0. `npm run lint` → 0/0. `npm run check` → green: the firing replay within its
    recorded tolerances (a result outside them is a defect).
-4. `git diff main -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
+4. `git diff e033610 -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
 5. Any failure is a defect: revert the batch and rename again; never refresh.
 6. **Owner handoff (SALT-002, FR-013)**: ask the owner to playtest (quickstart.md "Owner playtest"; fire, aim and
    reload on every input device matter most here) or to waive it in favour of the final playtest in WP19. Record
@@ -154,7 +163,7 @@ origin, direction and impact, counters.
 ## Definition of Done
 
 - [ ] T064–T067 done and marked done.
-- [ ] No unrenamed or non-conventional short binding in `src/game/weapons/`.
+- [ ] No unrenamed, unaccepted `kept-conventional` or non-conventional short binding in `src/game/weapons/`.
 - [ ] `TUNE` and its keys unchanged; markers recorded.
 - [ ] Gates green (firing replay in tolerance); no-refresh diff empty; no name map committed.
 - [ ] Owner playtest result or waiver (with reason) recorded verbatim.

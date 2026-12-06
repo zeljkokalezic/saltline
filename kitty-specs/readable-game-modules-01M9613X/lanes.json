@@ -48,6 +48,19 @@
         "tests/fixtures/conventional-names.json",
         "tests/fixtures/fidelity-gates.json",
         "tests/fixtures/game-reference.json",
+        "tests/fixtures/kept-names/**",
+        "tests/fixtures/kept-names/actors.json",
+        "tests/fixtures/kept-names/audio.json",
+        "tests/fixtures/kept-names/core.json",
+        "tests/fixtures/kept-names/entry.json",
+        "tests/fixtures/kept-names/input.json",
+        "tests/fixtures/kept-names/player.json",
+        "tests/fixtures/kept-names/props.json",
+        "tests/fixtures/kept-names/render.json",
+        "tests/fixtures/kept-names/top-level.json",
+        "tests/fixtures/kept-names/ui.json",
+        "tests/fixtures/kept-names/weapons.json",
+        "tests/fixtures/kept-names/world.json",
         "tests/unit/binding-names.test.js",
         "tests/unit/derive-game-module.test.js",
         "tests/unit/game-fidelity.test.js",
@@ -59,6 +72,7 @@
         "api",
         "app-shell",
         "artifact-rendering",
+        "dashboard",
         "legacy-cleanup",
         "tracker-integration"
       ],
@@ -77,6 +91,7 @@
       "predicted_surfaces": [
         "api",
         "artifact-rendering",
+        "dashboard",
         "legacy-cleanup"
       ],
       "depends_on_lanes": [],
@@ -93,6 +108,7 @@
       "predicted_surfaces": [
         "api",
         "artifact-rendering",
+        "dashboard",
         "legacy-cleanup"
       ],
       "depends_on_lanes": [
@@ -122,10 +138,10 @@
       "parallel_group": 2
     }
   ],
-  "computed_at": "2026-12-06T17:07:36.501399+00:00",
+  "computed_at": "2026-12-06T17:34:08.938090+00:00",
   "computed_from": "dependency_graph+ownership",
   "planning_artifact_wps": [],
-  "planning_commit_sha": "c46e6b3f58163ea3f60f97109e53a05f194ee96f",
+  "planning_commit_sha": "346fdef27167d03dc1d342e11247f5d286a0ff0e",
   "collapse_report": {
     "events": [
       {

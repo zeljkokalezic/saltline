@@ -28,11 +28,13 @@ history:
   - action: Prompt generated via /spec-kitty.tasks
 agent_profile: frontend-freddy
 authoritative_surface: src/game/
-create_intent: []
+create_intent:
+- tests/fixtures/kept-names/top-level.json
 execution_mode: code_change
 model: ''
 owned_files:
 - src/game/saltline.js
+- tests/fixtures/kept-names/top-level.json
 role: implementer
 tags: []
 task_type: implement
@@ -122,6 +124,13 @@ module's exported functions, which tells you what each module was and gives name
 - lowerCamelCase for values and functions; UpperCamelCase for classes and constructor functions; no new
   SCREAMING_CASE. Descriptive: a reader should know what the binding holds without reading its definition.
 - At least 3 characters unless the name is on `tests/fixtures/conventional-names.json`.
+- **Kept listed names** (analysis C1; contracts/fidelity-check.md "The name report"): `--unrenamed` also lists
+  `kept-conventional` bindings, minified names that happen to be on the conventional list (`t`, `n`, `a`, `i`, …).
+  Rename each one unless the short name is idiomatic for what it holds. To keep one, add
+  `{ "ref": <its ref offset>, "name": "<name>", "role": "<why it is idiomatic>" }` to
+  `tests/fixtures/kept-names/top-level.json` (create it as `{ "accepted": [] }` if it does not exist yet; an
+  `i`/`j`/`k` `for` loop counter is accepted automatically). Stage that file
+  by name together with your renames.
 - Top-level names become export names imported across the game: make them unique, specific and readable at an
   import site (`createHarbourCrane`, not `create2`).
 - Use the game's own words (relay, cut, boat, debrief, port, quality preset, touch controls …) consistently.
@@ -199,7 +208,7 @@ become several modules; its name should say what it is (`activeEnemies`, `elapse
 
 1. `node scripts/game-fidelity.mjs --unrenamed src/game/saltline.js` → no top-level line with `ref-stmt` 0–292.
 2. `npm run check:fidelity` → exit 0. `npm run lint` → 0/0. `npm run check` → green.
-3. `git diff main -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
+3. `git diff e033610 -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
 4. A failing check is a defect: fix it (usually by reverting the last batch and renaming again); never refresh.
 5. Activity Log: the counts (renamed, remaining), the markers added, the seed table, any refusal you worked
    around and how.
@@ -211,7 +220,8 @@ become several modules; its name should say what it is (`activeEnemies`, `elapse
 ## Definition of Done
 
 - [ ] T028–T032 done and marked done.
-- [ ] No top-level binding from reference statements 0–292 is unrenamed; names follow the rules above.
+- [ ] No top-level binding from reference statements 0–292 is unrenamed or an unaccepted `kept-conventional`;
+  names follow the rules above.
 - [ ] Markers added; seed table recorded.
 - [ ] Gates green; no-refresh diff empty; no name map committed.
 - [ ] Owner playtest result or waiver (with reason) recorded verbatim.

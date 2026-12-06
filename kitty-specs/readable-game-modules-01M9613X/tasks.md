@@ -12,8 +12,9 @@ markdown row.
 
 - **Nothing a player can see, hear, do or have saved changes** (C-001, SALT-005). Only binding names,
   formatting, comments, module layout and the five listed rewrites (FR-015) may change.
-- **No refresh, ever** (C-002). `git diff main -- tests/visual tests/replays tests/fixtures/render-stats.json`
-  must print nothing at the end of every WP. A failing screenshot, replay or stats comparison is a defect in
+- **No refresh, ever** (C-002). `git diff e033610 -- tests/visual tests/replays tests/fixtures/render-stats.json`
+  must print nothing at the end of every WP. `e033610` is the pinned mission base (product files identical to
+  `main` at planning time); diffing against it stays correct even if `main` moves during the mission. A failing screenshot, replay or stats comparison is a defect in
   the restructure: fix the code.
 - **Every WP that touches `src/game/**` ends with three gates green**: `npm run check:fidelity` (from WP02
   on), `npm run check`, and the empty `git diff` above.
@@ -37,7 +38,13 @@ owns `scripts/restructure/**`, which overlaps WP04's split script and WP08's lay
 puts **WP01–WP16 in one sequential lane**. This is intended: the tooling and the game steps depend on each other
 in both directions (WP03 needs WP02's check, WP05 needs WP03's script, WP08 needs WP04's script), so separate
 lanes would form a lane cycle. One lane also means one worktree, one preview-server port pair, and no merge
-conflicts between naming steps. WP17, WP18 and WP19 own disjoint files and get their own lanes.
+conflicts between naming steps. Each naming WP also owns its own record files under `tests/fixtures/kept-names/`
+(analysis C1). WP17, WP18 and WP19 own disjoint files and get their own lanes.
+
+This replaces the plan's "local names in parallel lanes" (plan IC-08, research R6,
+DM-01M9630Q3ASKJKFQFJ466Q8HAF; analysis I1). The decision still holds for its main reason: top-level names are
+chosen before the split, so no rename crosses files. Only the parallelism is given up: **every WP in lane-a runs
+in sequence**, including WP04 and WP09–WP15, even where the dependency graph below would allow them side by side.
 
 ## Subtask Index
 
@@ -52,7 +59,7 @@ conflicts between naming steps. WP17, WP18 and WP19 own disjoint files and get t
 | T007 | Import resolution to exporting bindings and `cross-module-write` findings | WP02 | |
 | T008 | Top-level comparison: statement split, function fingerprints and pairing, `order`/`missing`/`extra` | WP02 | |
 | T009 | Parallel node walk, one-to-one binding map, free names, located findings | WP02 | |
-| T010 | Name report: `conventional-names.json`, `unrenamed`, string-literal early warning, `.name` re-check, skipped `binding-names.test.js` | WP02 | |
+| T010 | Name report: `conventional-names.json`, `unrenamed`, `kept-conventional` and the `kept-names/` records, string-literal early warning, `.name` re-check, skipped `binding-names.test.js` | WP02 | |
 | T011 | CLI (`--json`, `--max-findings`, `--unrenamed`, `--unused`), exit codes, `check:fidelity` script, timing | WP02 | |
 | T012 | Fidelity tests: identity, renamed-only, rewrite-only and the 14-case mutation set | WP02 | |
 | T013 | `scripts/restructure/shared.mjs`: CLI conventions, atomic write, format step, fidelity step, refusals | WP03 | |
@@ -115,7 +122,7 @@ conflicts between naming steps. WP17, WP18 and WP19 own disjoint files and get t
 | T070 | Name the remaining locals in `ui/` | WP15 | |
 | T071 | `ui/` markers, gates and owner handoff | WP15 | |
 | T072 | Turn on name enforcement (fixture switch); binding-name test enforced | WP16 | |
-| T073 | Sweep: zero `unrenamed`, zero non-conventional short names in every file | WP16 | |
+| T073 | Sweep: zero `unrenamed`, zero unaccepted `kept-conventional`, zero non-conventional short names in every file; review the `kept-names/` records | WP16 | |
 | T074 | Cross-module consistency review of names | WP16 | |
 | T075 | FR-009 audit across the game source | WP16 | |
 | T076 | NFR-007 and lint final check; WP16 gates and owner handoff | WP16 | |
@@ -172,7 +179,7 @@ T006 Linker and module forms (WP02)
 T007 Import resolution and `cross-module-write` (WP02)
 T008 Top-level comparison and function pairing (WP02)
 T009 Parallel node walk and binding map (WP02)
-T010 Name report, conventional names, skipped binding-name test (WP02)
+T010 Name report, conventional names, kept-conventional rule, skipped binding-name test (WP02)
 T011 CLI, exit codes, `check:fidelity`, timing (WP02)
 T012 Identity, renamed-only, rewrite-only and mutation tests (WP02)
 
@@ -216,7 +223,8 @@ T022 Split tests (WP04)
 
 **Dependencies**: WP02, WP03 (the linker and fidelity check; the shared script conventions in
 `scripts/restructure/shared.mjs`).
-**Parallel**: with WP05–WP07 (it is only used in WP08).
+**Ordering**: it is only used in WP08, so by dependencies it could run beside WP05–WP07; in practice it runs in
+sequence with them in lane-a (see "Lanes").
 **Risks**: ES-module evaluation order differs from the layout when imports pull a later module earlier; the
 linked-order comparison is the guard.
 
@@ -313,8 +321,10 @@ declarations. If the recovered boundaries cannot satisfy both the order and NFR-
 
 ## Phase 5: Local names, area by area
 
-Each naming WP renames only the locals (and any parameters) declared in its own area's files. They run in
-sequence in the one game lane. The area list is fixed by WP08.
+Each naming WP renames only the locals (and any parameters) declared in its own area's files. They depend only on
+WP08, but they run in sequence in the one game lane (see "Lanes"); the graph's fan-out shows dependencies, not
+parallel execution. The area list is fixed by WP08. Each also renames, or records with its role in
+its own `tests/fixtures/kept-names/<scope>.json`, every `kept-conventional` binding in its files (analysis C1).
 
 ### WP09: Local names: entry, core, input and audio
 
@@ -466,6 +476,9 @@ T091 Owner playtest (WP19)
 action.
 
 ## Dependency graph
+
+Arrows are dependencies. WP01–WP16 all execute in sequence in lane-a; only WP17, WP18 and WP19 run in their own
+lanes (see "Lanes").
 
 ```mermaid
 flowchart LR

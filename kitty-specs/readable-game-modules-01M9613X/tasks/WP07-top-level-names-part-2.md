@@ -28,11 +28,13 @@ history:
   - action: Prompt generated via /spec-kitty.tasks
 agent_profile: frontend-freddy
 authoritative_surface: src/game/
-create_intent: []
+create_intent:
+- tests/fixtures/kept-names/top-level.json
 execution_mode: code_change
 model: ''
 owned_files:
 - src/game/saltline.js
+- tests/fixtures/kept-names/top-level.json
 role: implementer
 tags: []
 task_type: implement
@@ -97,7 +99,9 @@ Read first:
   lowerCamelCase / UpperCamelCase, at least 3 characters unless conventional, unique and import-friendly,
   the game's own vocabulary, no shadowing of well-known browser globals, never touch properties, strings, shader
   text, settings keys, ids, classes or `window.__*` hooks; maps outside the repository, applied with the rename
-  script, positions re-listed after each batch;
+  script, positions re-listed after each batch; `kept-conventional` lines (minified names that happen to be on
+  the conventional list) are renamed, or kept with a recorded role in `tests/fixtures/kept-names/top-level.json`
+  (analysis C1);
 - WP06's Activity Log: its names, seed table and any refusals;
 - `kitty-specs/readable-game-modules-01M9613X/contracts/game-source.md`, `research.md` R1, R5, R6, R7;
 - `README.md` "Playing" (controls, URL settings, Melee and `Q`), "The safety net" (the test hooks).
@@ -150,7 +154,7 @@ top level (frame counters, error lists, the wrapped `console.error`). The test h
 
 1. `--unrenamed src/game/saltline.js` → **no** `ref-stmt` line anywhere.
 2. `npm run check:fidelity` → exit 0. `npm run lint` → 0/0. `npm run check` → green.
-3. `git diff main -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
+3. `git diff e033610 -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
 4. Any failure is a defect: fix it (revert the batch, rename again); never refresh.
 5. Activity Log: counts, WP06 names you changed and why, markers, the seed table.
 6. **Owner handoff (SALT-002, FR-013)**: ask the owner to playtest (quickstart.md "Owner playtest") or to waive it
@@ -160,7 +164,7 @@ top level (frame counters, error lists, the wrapped `console.error`). The test h
 ## Definition of Done
 
 - [ ] T033–T037 done and marked done.
-- [ ] No top-level binding in the game is unrenamed.
+- [ ] No top-level binding in the game is unrenamed or an unaccepted `kept-conventional`.
 - [ ] Markers added; seed tables of WP06 and WP07 together cover 0–543 once.
 - [ ] Gates green; no-refresh diff empty; no name map committed.
 - [ ] Owner playtest result or waiver (with reason) recorded verbatim.

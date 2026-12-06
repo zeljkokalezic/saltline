@@ -116,7 +116,7 @@ declaring module.
 
 Finding kinds (data-model.md): `node-type`, `literal`, `operator`, `property-key`, `declaration-kind`,
 `binding-map`, `free-name`, `order`, `missing`, `extra`, `module-form`, `cross-module-write`,
-`listed-form-left`, `unrenamed`. A finding has `kind`, `file`, `line`, `column` (1-based, source side),
+`listed-form-left`, `unrenamed`, `kept-conventional`. A finding has `kind`, `file`, `line`, `column` (1-based, source side),
 `referenceOffset`, `expected`, `actual`, `message`.
 
 Two non-blocking kinds have switches in a new fixture, `tests/fixtures/fidelity-gates.json`:
@@ -263,6 +263,18 @@ node's `start`. `--max-findings` (default 50) caps the printed list, not the com
    statement index** (0–543) of its reference binding (`binding.stmt` in the reference analysis), printed as
    `ref-stmt N`. WP06 and WP07 split the top-level naming by that index, which stays stable while the source's
    own statement indices shift after the rewrites.
+   **Kept-conventional** (analysis C1; contracts/fidelity-check.md "The name report"): a binding whose name
+   equals its reference name *and* is on the list is `kept-conventional`, unless it is accepted:
+   - automatically: `i`, `j` or `k` declared in a `for` statement's `init` and updated in its `update` clause;
+   - by record: an entry `{ "ref": <reference offset of the declaring identifier>, "name", "role" }` in any
+     `tests/fixtures/kept-names/*.json` file (`{ "accepted": [...] }`; one file per naming scope, written by the
+     naming WPs). Read every file in that directory; a missing directory means no records. Do not create the
+     directory or any file in it here: the naming WPs own them.
+   Report each one like an `unrenamed` binding, with kind `kept-conventional` and its `ref` value (the naming WPs
+   copy it into the record when they keep the name). Also report **stale** record entries (no reference binding
+   declares at `ref`, its reference name is not `name`, or the mapped source binding was renamed). Both follow the
+   `namesEnforced` switch exactly like `unrenamed`. Record the identity-run count (the analysis measured 2,428
+   declared bindings with a listed minified name; the automatic loop-counter rule removes some of them).
 4. **Early warning** (research R5): list every reference binding whose name appears as a string-literal value or
    template text anywhere in the reference. Non-blocking; print the count, include the list in `--json`, and
    record the result in the Activity Log.
@@ -274,10 +286,15 @@ node's `start`. `--max-findings` (default 50) caps the printed list, not the com
    names of 4 or more characters in the Activity Log. If any is already a real descriptive word, stop and ask
    the owner whether the test should accept it unchanged. Do not add it to the conventional list on your own.
 7. Create `tests/unit/binding-names.test.js`:
-   - always: the list has at most 20 unique entries, each a valid identifier;
+   - always: the list has at most 20 unique entries, each a valid identifier; every `kept-names/*.json` file is valid
+     (each `ref` an integer, each `name` on the list, each `role` a non-empty string, no `ref` twice across all
+     files);
    - when `namesEnforced` is `false`: one `it.skip` with the title "enforced by WP16 (namesEnforced=false)";
-   - when `true`: run `checkGameFidelity()` and expect zero unrenamed/short bindings, printing the first 50 with
-     their locations on failure.
+   - when `true`: run `checkGameFidelity()` and expect zero unrenamed, short and `kept-conventional` bindings and
+     zero stale kept-names entries, printing the first 50 with their locations on failure.
+8. Unit-test the kept-conventional rule on small synthetic references (the `reference` seam of T012): a kept
+   listed name is reported; an `i` `for` loop counter is not; a recorded `ref` is not; a record whose binding was
+   renamed is reported stale.
 
 ### Subtask T011 – CLI, exit codes and the npm script
 
@@ -291,8 +308,10 @@ node scripts/game-fidelity.mjs [--entry <file>] [--json] [--max-findings <n>]
 - Default output: one line per finding, `file:line:column  kind  message (expected X, got Y; reference offset N)`,
   then the summary: statements compared, functions matched, bindings mapped, normalised rewrites per kind (each
   side), unrenamed bindings, listed forms left.
-- `--unrenamed [<prefix>]`: after the findings, print one line per unrenamed or short binding whose file starts
-  with the prefix: `file:line:column  name  kind  in <function>` (plus `ref-stmt N` for a top-level binding). The
+- `--unrenamed [<prefix>]`: after the findings, print one line per unrenamed, short or `kept-conventional` binding
+  whose file starts with the prefix: `file:line:column  name  kind  in <function>` (plus `ref-stmt N` for a
+  top-level binding, and `kept-conventional ref <offset>` for a kept listed name), then any stale kept-names
+  entries. The
   `line:column` is the declaring identifier,
   exactly the `at` value a rename map needs (WP03). These lines are the naming WPs' worklist.
 - `--unused [<prefix>]`: bindings with no read reference anywhere (counting references from importing modules),
@@ -372,8 +391,10 @@ reference and avoid re-deriving it per test.
 - [ ] All mutation cases fail with the expected kind at the changed line; identity, renamed-only and rewrite-only
   pass.
 - [ ] `npm run check` green; `npm run lint` 0/0; `package-lock.json` unchanged.
+- [ ] The kept-conventional rule, the `tests/fixtures/kept-names/*.json` reader (missing directory = no records) and
+  their tests are in place.
 - [ ] Activity Log: conventional list as finalised, early-warning result, the `.name` table, the 4+-character
-  reference names check, timings.
+  reference names check, the identity-run `kept-conventional` count, timings.
 - [ ] **SALT-002**: no player-facing change. Record a pointer to a blanket tooling waiver if the owner granted
   one; otherwise ask for an explicit waiver and record it verbatim with its reason. Unattended: park with the
   exact unblock action.

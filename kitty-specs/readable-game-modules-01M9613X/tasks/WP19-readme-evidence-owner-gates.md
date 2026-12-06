@@ -144,13 +144,15 @@ Run **T088 first**: its timings and size feed the README in T086.
    table, minus any rule WP16 turned back on). Update the Dependencies section's Biome row and allowlist
    paragraph: the game source is now formatted and linted.
 3. **Conventional names**: the list from `tests/fixtures/conventional-names.json` (at most 20) and the rule the
-   binding-name test enforces.
+   binding-name test enforces, including `tests/fixtures/kept-names/` (minified names kept because they are
+   idiomatic, each with its role; analysis C1) and what a later edit must do when it renames or removes one.
 4. **NFR-007 exemptions**: each data or shader file over 2,000 lines with its reason.
 5. **Commands table**: add `npm run check:fidelity` and `npm run bench -- --baseline <dir>`; in "Verifying a
    change" → "Benchmark", describe the baseline comparison (quickstart "Owner benchmark").
 6. **Project layout** tree: the new modules (by area), `scripts/game-fidelity.mjs`, `scripts/restructure/`, the new
    tests (`game-fidelity`, `binding-names`, `restructure-*`, `game-helpers`, `bench-compare`) and fixtures
-   (`game-reference.json`, `conventional-names.json`, `fidelity-gates.json`); drop the "never edit by hand" and
+   (`game-reference.json`, `conventional-names.json`, `fidelity-gates.json`, `kept-names/`); drop the "never
+   edit by hand" and
    "future work" lines.
 7. **Numbers**: the timing table and the size paragraph with T088's measurements.
 
@@ -185,13 +187,13 @@ Run **T088 first**: its timings and size feed the README in T086.
 
 ### Subtask T089 – No-refresh, fidelity, lint and dependency audit
 
-1. `git diff main -- tests/visual tests/replays tests/fixtures/render-stats.json` → empty, and
-   `git log --oneline main..HEAD -- tests/visual tests/replays tests/fixtures/render-stats.json` → empty: no commit
+1. `git diff e033610 -- tests/visual tests/replays tests/fixtures/render-stats.json` → empty, and
+   `git log --oneline e033610..HEAD -- tests/visual tests/replays tests/fixtures/render-stats.json` → empty: no commit
    in the mission touched a reference (FR-008, SC-004).
 2. `npm run check:fidelity` → record the summary (statements compared, functions matched, bindings mapped,
    normalised rewrites per kind, unrenamed 0, listed forms left 0).
 3. `npm run lint` → 0 warnings, 0 errors (NFR-008). `npm run format` changes nothing.
-4. `git diff main -- package-lock.json` → empty; `git diff main -- package.json` → only the `check:fidelity`
+4. `git diff e033610 -- package-lock.json` → empty; `git diff e033610 -- package.json` → only the `check:fidelity`
    script; `npm ls three` → `three@0.180.0` (NFR-009, C-006).
 5. Offline: the built game must still boot with the font service blocked (the boot check does this; record it).
 

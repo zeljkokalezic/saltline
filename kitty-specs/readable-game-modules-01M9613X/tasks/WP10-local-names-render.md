@@ -27,11 +27,13 @@ history:
   - action: Prompt generated via /spec-kitty.tasks
 agent_profile: frontend-freddy
 authoritative_surface: src/game/render/
-create_intent: []
+create_intent:
+- tests/fixtures/kept-names/render.json
 execution_mode: code_change
 model: ''
 owned_files:
 - src/game/render/**
+- tests/fixtures/kept-names/render.json
 role: implementer
 tags: []
 task_type: implement
@@ -99,6 +101,13 @@ Rules (contracts/game-source.md "Names"):
 
 - lowerCamelCase; UpperCamelCase for classes and constructor functions; no new SCREAMING_CASE.
 - Descriptive: the name says what the binding holds (`renderTarget`, `bloomPass`, `pixelRatio`, `qualityPreset`).
+- **Kept listed names** (analysis C1; contracts/fidelity-check.md "The name report"): `--unrenamed` also lists
+  `kept-conventional` bindings, minified names that happen to be on the conventional list (`t`, `n`, `a`, `i`, …).
+  Rename each one unless the short name is idiomatic for what it holds. To keep one, add
+  `{ "ref": <its ref offset>, "name": "<name>", "role": "<why it is idiomatic>" }` to
+  `tests/fixtures/kept-names/render.json` (create it as `{ "accepted": [] }` if needed; an `i`/`j`/`k` `for` loop
+  counter is accepted automatically). Stage that file
+  by name together with your renames.
 - At least 3 characters unless conventional (`tests/fixtures/conventional-names.json`), and conventional names
   only where idiomatic (`x`/`y`/`z` coordinates, `uv`, `gl` for a WebGL context, loop counters).
 - Reuse the vocabulary of WP06–WP09 (README "URL settings" names the quality presets `low`, `medium`, `high`,
@@ -151,7 +160,7 @@ interpolated identifiers.
 2. `--unrenamed src/game/render/` → nothing.
 3. `npm run check:fidelity` → exit 0. `npm run lint` → 0/0. `npm run check` → green, including the render stats
    (494 draw calls, 2,902,527 triangles, exactly).
-4. `git diff main -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
+4. `git diff e033610 -- tests/visual tests/replays tests/fixtures/render-stats.json package-lock.json` → empty.
 5. Any failure is a defect: revert the batch and rename again; never refresh.
 6. **Owner handoff (SALT-002, FR-013)**: ask the owner to playtest (quickstart.md "Owner playtest"; look and the
    quality settings matter most here) or to waive it in favour of the final playtest in WP19. Record exactly what
@@ -160,7 +169,7 @@ interpolated identifiers.
 ## Definition of Done
 
 - [ ] T048–T051 done and marked done.
-- [ ] No unrenamed or non-conventional short binding in `src/game/render/`.
+- [ ] No unrenamed, unaccepted `kept-conventional` or non-conventional short binding in `src/game/render/`.
 - [ ] Shader text byte-identical; markers recorded.
 - [ ] Gates green; no-refresh diff empty; no name map committed.
 - [ ] Owner playtest result or waiver (with reason) recorded verbatim.
