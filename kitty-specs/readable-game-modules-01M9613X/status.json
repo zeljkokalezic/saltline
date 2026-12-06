@@ -19,7 +19,7 @@
   "work_packages": {
     "WP01": {
       "actor": "user",
-      "agent": "claude",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -31,6 +31,7 @@
         "Ready for review: baseline green, reference pinned and re-derived in memory, analyze() exported with the additive declarations map (generator bytes unchanged, --check exit 0), normaliser for R1-R5 plus shorthand with block-wrapped sole bodies, and listedFormsLeft(). 54 unit tests pass, npm run check green in 1m25s, lint 0/0, src/game/saltline.js untouched."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "/mnt/data/experiments/saltline/kitty-specs/readable-game-modules-01M9613X/tasks/WP01-baseline-reference-normaliser/review-cycle-1.md",
         "reference": "review-cycle://readable-game-modules-01M9613X/WP01-baseline-reference-normaliser/review-cycle-1.md",
@@ -38,14 +39,14 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 218139,
-      "shell_pid_created_at": "1796578850.8",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T001": "done",
-        "T002": "done",
-        "T003": "done",
-        "T004": "done",
-        "T005": "done"
+        "T001": "planned",
+        "T002": "planned",
+        "T003": "planned",
+        "T004": "planned",
+        "T005": "planned"
       }
     },
     "WP02": {
