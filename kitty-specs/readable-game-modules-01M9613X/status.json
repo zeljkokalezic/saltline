@@ -151,7 +151,7 @@
     },
     "WP05": {
       "actor": "user",
-      "agent": "claude",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -163,6 +163,7 @@
         "Ready for review: game formatted by Biome with the hand-maintained header, five listed rewrites applied by script with zero refusals (R1 1086, R2 26, R3 1782, R4 607, R5 135), listedFormsBlocking true, listed forms left 0, regeneration test retired and re-pointed, 14-rule src/game/** lint override with reasons in the Activity Log, fidelity green, no-refresh diff empty"
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "/mnt/data/experiments/saltline/kitty-specs/readable-game-modules-01M9613X/tasks/WP05-format-biome-rewrites/review-cycle-1.md",
         "reference": "review-cycle://readable-game-modules-01M9613X/WP05-format-biome-rewrites/review-cycle-1.md",
@@ -170,14 +171,14 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 253081,
-      "shell_pid_created_at": "1796579985.86",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T023": "done",
-        "T024": "done",
-        "T025": "done",
-        "T026": "done",
-        "T027": "done"
+        "T023": "planned",
+        "T024": "planned",
+        "T025": "planned",
+        "T026": "planned",
+        "T027": "planned"
       }
     },
     "WP06": {
