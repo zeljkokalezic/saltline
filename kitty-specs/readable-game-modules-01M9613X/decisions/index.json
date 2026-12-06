@@ -1,0 +1,132 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-06T15:56:32.826416Z",
+      "decision_id": "01M9614ENT7NJSPK6GQTC96D29",
+      "final_answer": "Full de-minify: format, split and give meaningful names to everything in one mission",
+      "input_key": "readability_depth",
+      "mission_id": "01M9613XQ03CCMKRTCZYC2FCBZ",
+      "mission_slug": "readable-game-modules-01M9613X",
+      "opened_by": "cli",
+      "options": [
+        "Format only: pretty-print the whole game into one readable file, hand-maintained from now on; no renaming, no split",
+        "Format and split: pretty-print, split into modules by subsystem (world, player, enemies, weapons, HUD/menus, audio, input), give meaningful names to what crosses module boundaries; local names stay minified for later missions",
+        "Full de-minify: format, split and give meaningful names to everything in one mission",
+        "Pilot: format the whole game, then split out and fully rename one or two subsystems as a template for later missions",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "How far should this mission take the game code (698 KB, 2,017 lines of minified game script)?",
+      "rationale": null,
+      "resolved_at": "2026-12-06T16:10:13.214052Z",
+      "resolved_by": null,
+      "slot_key": "specify.scope.readability-depth",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-06T16:10:19.102133Z",
+      "decision_id": "01M961XNJYZNW627KVGSAQZ0KC",
+      "final_answer": "Agents only: the mission's agents read the code and propose names; names are applied by a scope-safe rename; no new tool, nothing sent elsewhere beyond the agents themselves",
+      "input_key": "naming_source",
+      "mission_id": "01M9613XQ03CCMKRTCZYC2FCBZ",
+      "mission_slug": "readable-game-modules-01M9613X",
+      "opened_by": "cli",
+      "options": [
+        "Agents only: the mission's agents read the code and propose names; names are applied by a scope-safe rename; no new tool, nothing sent elsewhere beyond the agents themselves",
+        "Tool first, agents review: run an LLM naming tool (e.g. humanify) once with an external service, then agents review and correct the names",
+        "Tool first with a local model only: same as above, but the naming tool runs a local model; nothing leaves the machine",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Who proposes the meaningful names, and may the game code be sent to an external language-model service?",
+      "rationale": null,
+      "resolved_at": "2026-12-06T16:10:54.630693Z",
+      "resolved_by": null,
+      "slot_key": "specify.naming.source",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-06T16:10:56.967613Z",
+      "decision_id": "01M961YTJ7TJ050C6307VR302Z",
+      "final_answer": "Keep everything, unchanged in behaviour, with a short comment marking code that has no effect; removal is a later decision",
+      "input_key": "dead_code_policy",
+      "mission_id": "01M9613XQ03CCMKRTCZYC2FCBZ",
+      "mission_slug": "readable-game-modules-01M9613X",
+      "opened_by": "cli",
+      "options": [
+        "Keep everything, unchanged in behaviour, with a short comment marking code that has no effect; removal is a later decision",
+        "Remove code proven unreachable or unread; keep developer URL settings and the Melee/Q bindings",
+        "Remove everything that has no effect, including the Melee and Q bindings",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "What happens to code that has no effect today (the Melee and Q bindings nothing reads, unused functions, developer-only URL settings)?",
+      "rationale": null,
+      "resolved_at": "2026-12-06T16:11:37.116319Z",
+      "resolved_by": null,
+      "slot_key": "specify.rules.dead-code",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-06T16:11:39.483245Z",
+      "decision_id": "01M962042V7HZAPGG8ZDDPMCHS",
+      "final_answer": "A few: unit tests for the pure helpers that come out cleanly (maths, seeded random, settings parsing), no restructuring to make code testable",
+      "input_key": "logic_unit_tests",
+      "mission_id": "01M9613XQ03CCMKRTCZYC2FCBZ",
+      "mission_slug": "readable-game-modules-01M9613X",
+      "opened_by": "cli",
+      "options": [
+        "No new logic tests: the existing safety net (screenshots, replays, render stats, boot) is the proof; logic tests come in later missions",
+        "A few: unit tests for the pure helpers that come out cleanly (maths, seeded random, settings parsing), no restructuring to make code testable",
+        "Broad: unit tests for each subsystem's logic, restructuring code where needed to make it testable",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Should this mission add unit tests for the game logic that becomes readable (rules, scoring, state, spawning, maths)?",
+      "rationale": null,
+      "resolved_at": "2026-12-06T16:12:29.437513Z",
+      "resolved_by": null,
+      "slot_key": "specify.testing.logic-unit-tests",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-06T16:12:31.113686Z",
+      "decision_id": "01M9621PG9NJ10F08MJY9XB3ME",
+      "final_answer": "Confirmed as written",
+      "input_key": "intent_summary_confirmed",
+      "mission_id": "01M9613XQ03CCMKRTCZYC2FCBZ",
+      "mission_slug": "readable-game-modules-01M9613X",
+      "opened_by": "cli",
+      "options": [
+        "Confirmed as written",
+        "Confirmed with corrections (describe them)",
+        "Not right, rework it (describe what is wrong)",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Does the Intent Summary for Readable game modules match what you want? (see the agent's message for the full summary)",
+      "rationale": null,
+      "resolved_at": "2026-12-06T16:13:39.701936Z",
+      "resolved_by": null,
+      "slot_key": "specify.intent.summary-confirmation",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01M9613XQ03CCMKRTCZYC2FCBZ",
+  "version": 1
+}
