@@ -58,10 +58,10 @@
       "criterion_id": "FR-006",
       "description": "Verify FR-006 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "WP03 review-cycle-2/4: 89 exports / 766 references renamed to THREE public names (owner-decided pin 766); rename table + positive-case unit tests pass; output re-resolution finds no removed binding",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-06T15:22:29.127598+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
