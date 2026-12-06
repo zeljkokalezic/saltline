@@ -149,6 +149,29 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-06T16:29:27.530454Z",
+      "decision_id": "01M9630Q3ASKJKFQFJ466Q8HAF",
+      "final_answer": "Confirm as written",
+      "input_key": "engineering_alignment",
+      "mission_id": "01M9613XQ03CCMKRTCZYC2FCBZ",
+      "mission_slug": "readable-game-modules-01M9613X",
+      "opened_by": "cli",
+      "options": [
+        "Confirm as written",
+        "Change something (say what)"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Confirm the Engineering Alignment for readable-game-modules (pipeline order, fidelity-check method, scope-safe rename by script, top-level names before the split, bench baseline option, lint overrides for src/game, unit-test expectations from the reference, fidelity check pinned until a later gameplay mission retires it)?",
+      "rationale": null,
+      "resolved_at": "2026-12-06T16:30:49.117295Z",
+      "resolved_by": null,
+      "slot_key": "plan.alignment.confirm",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01M9613XQ03CCMKRTCZYC2FCBZ",
