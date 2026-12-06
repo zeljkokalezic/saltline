@@ -1,0 +1,11 @@
+---
+affected_files: []
+cycle_number: 1
+mission_slug: readable-game-modules-01M9613X
+reproduction_command: spec-kitty agent tasks move-task WP02 --to approved --mission readable-game-modules-01M9613X
+reviewed_at: '2026-12-06T18:51:08Z'
+reviewer_agent: user
+wp_id: WP02
+---
+
+Approved by user: Review passed: T006-T012 delivered against contracts/fidelity-check.md. Verified: npx vitest on the two WP02 files 59 passed 1 skipped (34 s); npm run check green (build, biome 0/0, vitest 123 passed 1 skipped, Playwright 10/10); node scripts/game-fidelity.mjs exits 0 on today's module (184 statements, 360/360 functions, 11630 bindings, 4.8 s); unknown option exits 2; package-lock.json unchanged; fidelity-gates.json is the only switch and both are false. Reviewer mutations: regex flag i removed gives literal at the changed line; two statements swapped inside a function declaration gives node-type at the changed line. Checklist: dead code PASS (library used by CLI and npm script), synthetic fixture PASS (tests run the real check on real or seam sources), silent empty return PASS (null returns documented), FR coverage PASS (FR-004 capture case, FR-005 property-key and literal cases, FR-006 mutation set, NFR-005 timing recorded, NFR-006 list cap and kept-conventional rule tests plus WP16-gated test), frozen surface PASS (game-reference.json and src/game untouched by WP02), locked decision PASS (no dependency change), shared files NOTE (scripts/game-fidelity.mjs continues WP01 in the same lane; package.json gains only check:fidelity), production fragility PASS (all throws are FidelitySetupError mapped to exit 2). SALT-002 covered by the owner's blanket waiver of 2026-12-06 (WP19 keeps the playtest). Follow-ups, non-blocking: (1) the module-imported-in-wrong-order case reports order at the first displaced statement of the linked program (data.js), not at the import line in game.js, and its test asserts the kind only; assert that location, or name the import in the message, when WP08 splits the game; (2) the usage text prints twice on an unknown option; (3) an unpaired reference function is located at entry 1:1 (the reference offset and name are given); (4) import attributes are not checked in shape A, and checkDynamicImport stops at the first import() it finds.
