@@ -24,6 +24,9 @@ requirement_refs:
 planning_base_branch: feat/three-from-npm
 merge_target_branch: feat/three-from-npm
 branch_strategy: Planning artifacts for this mission were generated on feat/three-from-npm. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/three-from-npm unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-three-from-npm-01M937BE
+base_commit: 9130066f6a1e32c2b9db8d3977be5492bdea58ae
+created_at: '2026-12-06T11:14:16.571700+00:00'
 subtasks:
 - T017
 - T018
