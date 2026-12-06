@@ -210,3 +210,4 @@ WP05 shifted them). Get the listing with a layout that assigns nothing:
 ## Activity Log
 
 - 2026-12-06T16:38:17Z – system – Prompt generated via /spec-kitty.tasks
+- 2026-12-06T17:21:31Z – claude – SALT-002 playtest waiver (blanket, granted by the owner on the Kitty Conductor dashboard 2026-12-06 during the tasks phase; owner's words verbatim: "give playtest waiver to all tasks I will playtest at the end"). Scope: WP01-WP18. Reason: the owner will playtest once at the end, in WP19 (T091), which keeps its playtest. Implementers record a pointer to this entry instead of asking again.

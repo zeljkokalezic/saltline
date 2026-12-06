@@ -237,3 +237,4 @@ Run **T088 first**: its timings and size feed the README in T086.
 ## Activity Log
 
 - 2026-12-06T16:38:17Z – system – Prompt generated via /spec-kitty.tasks
+- 2026-12-06T17:22:40Z – claude – The owner's blanket SALT-002 waiver (2026-12-06, verbatim: "give playtest waiver to all tasks I will playtest at the end") covers WP01-WP18. WP19's final playtest (T091) is the owner's playtest and stays required.
