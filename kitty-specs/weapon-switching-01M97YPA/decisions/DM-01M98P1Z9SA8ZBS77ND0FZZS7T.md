@@ -4,8 +4,9 @@
 - **Origin flow:** `plan`
 - **Slot key:** `accept.owner-gate.bench-nfr001`
 - **Input key:** `accept_owner_bench_nfr001`
-- **Status:** `open`
+- **Status:** `resolved`
 - **Created:** `2026-12-07T16:40:40.505729+00:00`
+- **Resolved:** `2026-12-07T16:59:47.902898+00:00`
 - **Opened by:** `claude`
 - **Other answer:** `false`
 
@@ -22,7 +23,7 @@ Accept is blocked on the owner bench (SALT-003, NFR-001; WP04 left it OPEN becau
 
 ## Final answer
 
-_(none)_
+Bench run: PASS (owner-run, single run with --query benchswitch=1, which alternates rifle and pistol every 2 s; the rifle-only run was not done). GPU Quadro K2200 (ANGLE OpenGL ES 3.2), 1280x720, quality high, dpr 1, 3 runs per target, 35 s each. Baseline main 1dca89e vs build lane-a 3f42bb2: frame median 17.8 -> 17.5 ms (-1.7%), ready 3926 -> 4167 ms (+6.1%), p99 49.6 -> 54.6 ms, errors 0 on both. Verdict PASS (frame <= +5%, ready <= +10%).
 
 ## Rationale
 
@@ -31,3 +32,4 @@ _(none)_
 ## Change log
 
 - `2026-12-07T16:40:40.505729+00:00` — opened
+- `2026-12-07T16:59:47.902898+00:00` — resolved (final_answer="Bench run: PASS (owner-run, single run with --query benchswitch=1, which alternates rifle and pistol every 2 s; the rifle-only run was not done). GPU Quadro K2200 (ANGLE OpenGL ES 3.2), 1280x720, quality high, dpr 1, 3 runs per target, 35 s each. Baseline main 1dca89e vs build lane-a 3f42bb2: frame median 17.8 -> 17.5 ms (-1.7%), ready 3926 -> 4167 ms (+6.1%), p99 49.6 -> 54.6 ms, errors 0 on both. Verdict PASS (frame <= +5%, ready <= +10%).")
