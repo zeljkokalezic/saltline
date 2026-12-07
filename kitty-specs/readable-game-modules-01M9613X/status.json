@@ -509,6 +509,9 @@
       "last_event_id": "01M97B2HYMCZGNM8A1Q4D5QVD4",
       "last_transition_at": "2026-12-07T04:09:30.836989+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Blocked on the NFR-007 gate (T076): six src/game files exceed 2,000 lines (crane-and-ships 3485, quayside-props 2594, create-effects 2155, level-build-kit 2116, sound-generators 2113, yard-clutter 2004), introduced by the WP09-WP15 renames plus formatter reflow; T076.1 requires a stop-and-ask because the fix is a layout change. Owner: decide (a) a re-split layout WP for the six files, or (b) revise or waive NFR-007; then re-run T076 and move WP16 to for_review. Everything else in WP16 is done and committed (c0f390a, 35c45d7, cbfcd7f); T072-T075 marked done; gates green (check:fidelity 0, check 0, lint 0/0, no-refresh diff empty)."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 871845,
