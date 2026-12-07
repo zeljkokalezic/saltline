@@ -178,10 +178,10 @@
       "criterion_id": "FR-018",
       "description": "Verify FR-018 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "WP07 e2e HUD cases; cycle 5 reviewer captured 'P-12 Pistol' with 12/48 at the hip and aim poses",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-07T20:15:38.668612+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
