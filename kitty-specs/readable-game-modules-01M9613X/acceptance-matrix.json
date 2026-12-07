@@ -58,10 +58,10 @@
       "criterion_id": "FR-006",
       "description": "Verify FR-006 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "WP01 (reference, rewrite normaliser), WP02 (fidelity comparison, mutation tests) and WP05 reviews approved; regeneration test replaced by scripts/game-fidelity.mjs (npm run check:fidelity) with fidelity/game-fidelity unit tests run inside npm run check. Accept run in lane-d at 5e0fc9a: check:fidelity ok, source R1-R5 0, listed forms left 0, 4.6 s; npm run check passes.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-07T08:04:40.113309+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
