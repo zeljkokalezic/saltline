@@ -9,6 +9,9 @@ requirement_refs:
 planning_base_branch: feat/readable-game-modules
 merge_target_branch: feat/readable-game-modules
 branch_strategy: Planning artifacts for this mission were generated on feat/readable-game-modules. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/readable-game-modules unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-readable-game-modules-01M9613X
+base_commit: 8a3882e4bc2bb4aa46fbf3c33ecf52deaa4f7ab6
+created_at: '2026-12-07T07:20:55.498866+00:00'
 subtasks:
 - T077
 - T078
