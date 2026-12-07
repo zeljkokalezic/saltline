@@ -172,6 +172,31 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-07T11:06:56.556617Z",
+      "decision_id": "01M982YWNC3ANBAMM5139T6910",
+      "final_answer": "Proceed to implementation as-is",
+      "input_key": "analyze_remediation",
+      "mission_id": "01M97YPAHBH8ZXFCSJEE06RG21",
+      "mission_slug": "weapon-switching-01M97YPA",
+      "opened_by": "claude",
+      "options": [
+        "Proceed to implementation as-is",
+        "Address the 3 medium findings first",
+        "Address all 7 findings first",
+        "Address selected findings (name them)"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Analysis verdict is READY (0 critical, 0 high, 3 medium, 4 low). Should any findings be addressed before implementation? Medium: U1 relay-cut and movement edge cases have no task or check; I1 NFR-005 'none dropped' conflicts with the 8-per-frame cap and the 50 px wheel notch; I2 contracts/fidelity-repin.md is missing the source_tree pin that WP09 adds. Low: T1 HUD label wording, C1 plan structure missing bench-compare files, G1 no automated LB check, A1 WP07 T036 diff base undefined.",
+      "rationale": "Owner: proceed as is; if the playtest shows issues at the end we will fix them.",
+      "resolved_at": "2026-12-07T11:09:18.435572Z",
+      "resolved_by": "owner",
+      "slot_key": "analyze_remediation",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01M97YPAHBH8ZXFCSJEE06RG21",
