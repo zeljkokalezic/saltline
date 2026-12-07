@@ -1,6 +1,8 @@
 {
+  "accept_commit": "609480be5df471ffbcb1526c4ec73526cbb0d001",
   "acceptance_history": [
     {
+      "accept_commit": "609480be5df471ffbcb1526c4ec73526cbb0d001",
       "acceptance_mode": "local",
       "accepted_at": "2026-12-07T08:05:31.189049+00:00",
       "accepted_by": "zeljko",
