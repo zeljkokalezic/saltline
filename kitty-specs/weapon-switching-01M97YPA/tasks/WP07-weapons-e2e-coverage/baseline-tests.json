@@ -1,0 +1,13 @@
+{
+  "wp_id": "WP07",
+  "captured_at": "2026-12-07T14:31:02Z",
+  "base_branch": "feat/weapon-switching",
+  "base_commit": "e089004955bfbff5c6e482108debc5a42a2280eb",
+  "test_runner": "pytest",
+  "total": 0,
+  "passed": 0,
+  "failed": 0,
+  "skipped": 0,
+  "failures": [],
+  "source_identity": "GateCoverageScopeSource/junit_xml"
+}
