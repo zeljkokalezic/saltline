@@ -41,6 +41,7 @@ owned_files:
 - src/game/weapons/weapon-arsenal.js
 - src/game/weapons/weapon-viewmodel.js
 - src/game/saltline.js
+- README.md
 role: implementer
 tags: []
 task_type: implement
@@ -307,6 +308,10 @@ NFR-002, NFR-003, NFR-005.
    fire behave as before. Record the boot console `[weapon]` line (unchanged).
 4. Allocation (NFR-002): confirm by reading the code that `update` allocates nothing per frame except the
    `arsenal` getter (tests only).
+4b. README (SALT-007, keep it current per WP): "The modules" table: add a `weapons/weapon-arsenal.js` row
+   ("`game.weapon` facade: forwards to the drawn weapon, applies switches, draw pose, `weapon:switch` event,
+   `benchswitch` bench variant") and extend the `weapons/weapon-viewmodel.js` row with "`cancelReload` /
+   `setFireBlocked` hooks used by the arsenal". Touch nothing else in the README.
 5. Owner playtest (SALT-002): hand the owner quickstart "Run it" plus: play a full round with the rifle; it must
    feel exactly as before (fire, aim, reload, sprint, HUD). Record the report verbatim, or the owner's waiver
    with its reason. Unattended runs: record "Owner playtest: OPEN" with these steps and the commit to test.

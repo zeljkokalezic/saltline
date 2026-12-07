@@ -36,6 +36,7 @@ model: ''
 owned_files:
 - src/game/weapons/weapon-switch-state.js
 - tests/unit/weapon-switch-state.test.js
+- README.md
 role: implementer
 tags: []
 task_type: implement
@@ -257,6 +258,11 @@ Requirements: FR-009 (no-op rule), FR-013, FR-015, FR-016, FR-017, NFR-005, NFR-
    `target === drawn` no-op, or remove the `rifleFullyEmpty` check) and confirm the matching tests fail; restore.
 
 **Files**: `tests/unit/weapon-switch-state.test.js` (new, ~200–260 lines).
+
+5. README (SALT-007, keep it current per WP): in "The game source → The modules" table add one row in the weapons
+   area: `weapons/weapon-switch-state.js` — "pure weapon-switching rules (drawn weapon, draw timer, auto-switch);
+   no three.js; unit-tested by `tests/unit/weapon-switch-state.test.js`". Touch nothing else in the README (the
+   module count, controls and decision notes are WP08's; the fidelity section is WP01's/WP09's).
 
 **Validation**:
 - [ ] `npx vitest run tests/unit/weapon-switch-state.test.js` green.

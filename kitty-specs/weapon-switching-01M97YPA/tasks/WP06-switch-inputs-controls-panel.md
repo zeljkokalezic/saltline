@@ -2,7 +2,7 @@
 work_package_id: WP06
 title: Switch inputs on every device and the Controls panel
 dependencies:
-- WP03
+- WP05
 requirement_refs:
 - C-001
 - C-005
@@ -36,6 +36,7 @@ model: ''
 owned_files:
 - src/game/input/input.js
 - src/game/ui/menus.js
+- README.md
 role: implementer
 tags: []
 task_type: implement
@@ -63,9 +64,10 @@ package's `task_type` and `authoritative_surface`.
 - **Planning/base branch at prompt creation**: `feat/weapon-switching`
 - **Final merge target for completed work**: `feat/weapon-switching`
 - **The execution workspace is resolved later**: worktrees are allocated per computed lane from `lanes.json`;
-  trust the path printed by `spec-kitty agent action implement WP06 --agent <name>`. This WP depends on WP03 (the
-  arsenal consumes the requests). WP04 (pistol) runs in parallel on other files; if it is not in your lane yet,
-  switching is a no-op in the game (no pistol), and you verify the request queue directly (T031).
+  trust the path printed by `spec-kitty agent action implement WP06 --agent <name>`. Logically this WP needs WP03
+  (the arsenal consumes the requests); the mission runs in **one serial lane** (WP01 and WP09 share the fidelity
+  files), so it is ordered after WP05 and the pistol (WP04) and its sound (WP05) are already in the lane: every
+  input switches real weapons when you test.
 - **Never commit `kitty-specs/` files on the lane branch.** Stage owned files by name.
 - **If `move-task` refuses because the lane's `kitty-specs/` differs from the planning branch**, run this in the
   lane worktree, then retry:
@@ -193,6 +195,12 @@ Requirements: FR-009, FR-010, FR-011, FR-012, FR-015, FR-020 (panel part), C-001
 3. Gamepad note: insert `LB switch weapon` in the list (e.g. after `X reload \xB7`), keeping the `\xB7` separators.
 4. Do not change the title legend, the panel structure or any other text. Run
    `npx playwright test --project visual`: the four screenshots must match the existing references.
+5. README (SALT-007, keep it current per WP; the panel and the README controls table must agree, FR-020): in
+   "Playing → Controls" add the row
+   `| Switch weapon | `1` rifle, `2` pistol; `Q` or one mouse-wheel notch switches | SWAP | LB |` after Reload;
+   remove the "`Q` is in the same state …" sentence (keep the melee paragraph); in "Where things are" change the
+   "Melee (…) and `Q`" row to Melee only and extend the `input/input.js` "Look"/bindings wording if needed; in the
+   "Playtest → Controls" bullet remove "and `Q`" from the do-nothing list. WP08 completes the rest of the docs.
 
 ### Subtask T031 – Verify against the real game; hand off
 

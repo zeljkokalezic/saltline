@@ -2,9 +2,7 @@
 work_package_id: WP08
 title: README controls, modules and playtest docs
 dependencies:
-- WP04
-- WP05
-- WP06
+- WP07
 requirement_refs:
 - FR-020
 planning_base_branch: feat/weapon-switching
@@ -55,9 +53,9 @@ package's `task_type` and `authoritative_surface`.
 - **Planning/base branch at prompt creation**: `feat/weapon-switching`
 - **Final merge target for completed work**: `feat/weapon-switching`
 - **The execution workspace is resolved later**: worktrees are allocated per computed lane from `lanes.json`;
-  trust the path printed by `spec-kitty agent action implement WP08 --agent <name>`. This WP depends on WP04,
-  WP05 and WP06 (it documents what they shipped); if the lane does not carry all three, follow the implement
-  command's instructions.
+  trust the path printed by `spec-kitty agent action implement WP08 --agent <name>`. It documents what WP04, WP05
+  and WP06 shipped (and the `weapons` tests from WP07); the mission runs in one serial lane, so all of them are
+  already in the lane, ordered after WP07.
 - **Never commit `kitty-specs/` files on the lane branch.** Stage `README.md` by name.
 - **If `move-task` refuses because the lane's `kitty-specs/` differs from the planning branch**, run this in the
   lane worktree, then retry:
@@ -76,8 +74,8 @@ from review, address every item and log what you changed.
 
 The README describes the shipped feature accurately (SALT-007, FR-020):
 
-1. **Controls** table: a "Switch weapon" row (`1` / `2`, `Q`, mouse wheel | SWAP | LB); the `Q` "does nothing"
-   statements removed everywhere; melee text unchanged.
+1. **Controls** table: the "Switch weapon" row WP06 added is correct; the `Q` "does nothing" statements are gone
+   everywhere; melee text unchanged.
 2. **The game source / The modules**: module count and table include the four new modules
    (`weapons/weapon-arsenal.js`, `weapons/weapon-switch-state.js`, `weapons/pistol-viewmodel.js`,
    `weapons/pistol-geometry.js`); **Project layout** lists them; **Where things are** gains rows for weapon
@@ -111,19 +109,22 @@ Requirements: FR-020 (README part), C-001 (documents the reused idioms), SALT-00
 
 ## Subtasks & Detailed Guidance
 
-### Subtask T037 – Controls rows and the `Q` text
+> Each of WP02–WP07 already added the README rows for its own change (SALT-007 per WP): module-table rows
+> (WP02–WP05), the Controls row and the `Q` text (WP06), the Benchmark variant (WP04) and the Weapons safety-net
+> subsection (WP07). This WP **checks and completes** those edits and adds what belongs to no single WP. Do not
+> duplicate rows; fix them in place if they are wrong.
+
+### Subtask T037 – Controls rows and the `Q` text (check and complete)
 
 **Steps**:
 
-1. "Playing → Controls" table: add after Reload:
-   `| Switch weapon | `1` rifle, `2` pistol; `Q` or one mouse-wheel notch switches | SWAP | LB |`.
-   Keep the column order (Action | Keyboard and mouse | Touch | Gamepad).
-2. Remove the `Q` sentence after the Melee paragraph ("`Q` is in the same state …"); keep the melee paragraph.
-3. "Verifying a change → Playtest → Controls" bullet: remove "and `Q`" from "Melee (…) and `Q` do nothing" and
-   adjust the sentence so it still reads correctly.
-4. "Where things are": change the "Melee (…) and `Q`" row to Melee only (the `Q` binding now switches weapons).
-5. Add a sentence under the table: the mouse wheel switches with or without mouse capture; a gamepad without the
-   standard mapping does nothing (existing sentence stays).
+1. "Playing → Controls" table: confirm WP06's "Switch weapon" row matches the code
+   (`| Switch weapon | `1` rifle, `2` pistol; `Q` or one mouse-wheel notch switches | SWAP | LB |`, after Reload,
+   column order Action | Keyboard and mouse | Touch | Gamepad).
+2. Confirm no README text still says `Q` does nothing (Controls paragraph, Playtest bullet, Where things are); the
+   melee text stays.
+3. Add a sentence under the table if missing: the mouse wheel switches with or without mouse capture; a gamepad
+   without the standard mapping does nothing (the existing sentence stays).
 
 ### Subtask T038 – Modules, layout and where things live
 
@@ -131,13 +132,9 @@ Requirements: FR-020 (README part), C-001 (documents the reused idioms), SALT-00
 
 1. "The game source": update the module count (today "35 hand-maintained ES modules … 34 subsystem modules");
    count the files in `src/game/` in the lane and write the real numbers.
-2. "The modules" table: add four rows in the weapons area, each with what it covers:
-   - `weapons/weapon-arsenal.js` — `game.weapon` facade: forwards to the drawn weapon, applies switches, draw pose,
-     `weapon:switch` event, bench switching variant;
-   - `weapons/weapon-switch-state.js` — pure switching rules (drawn weapon, draw timer, auto-switch); unit-tested;
-   - `weapons/pistol-viewmodel.js` — the P-12 pistol: semi-automatic fire, ammunition, reload, aim, own seeded RNG;
-   - `weapons/pistol-geometry.js` — procedural pistol model.
-   Update the `weapons/weapon-viewmodel.js` row to mention `cancelReload`/`setFireBlocked`.
+2. "The modules" table: confirm the four rows WP02–WP04 added (`weapons/weapon-switch-state.js`,
+   `weapons/weapon-arsenal.js`, `weapons/pistol-viewmodel.js`, `weapons/pistol-geometry.js`), the
+   `weapons/weapon-viewmodel.js` hook note (WP03) and the audio rows (WP05) against the code; fix wording in place.
 3. "Where things are": add rows "Switch weapon" (`input/input.js` bindings and wheel → `weapons/weapon-arsenal.js`
    → `weapons/weapon-switch-state.js`) and "Pistol" (`weapons/pistol-viewmodel.js`, `weapons/pistol-geometry.js`,
    shot sound in `audio/sound-generators.js` / `audio/audio-engine.js`); update Fire and Reload rows to say the
@@ -155,11 +152,9 @@ Requirements: FR-020 (README part), C-001 (documents the reused idioms), SALT-00
    drawn does nothing; pistol single shots, own 12 + 48, harder hits, own sound; switching mid-reload loses no
    rounds; emptying the rifle completely then pulling the trigger draws the pistol; Restart refills both and draws
    the rifle; switching does nothing on the title screen or while paused; SWAP fits the safe areas.
-2. Benchmark section: add the switching variant:
-   `npm run bench -- --baseline <pre-mission dist> --query benchswitch=1` (draws the pistol and switches every 2 s
-   in bench mode; developer-only). Keep the existing rifle-only command.
-3. "Automated check" section: mention the new `weapons` Playwright project in the list of projects that
-   `npm run check` runs, if the section lists projects.
+2. Benchmark section: confirm WP04's switching variant
+   (`npm run bench -- --baseline <pre-mission dist> --query benchswitch=1`) and that the rifle-only command stays.
+3. "Automated check" / "The safety net": confirm WP07's `weapons` project text.
 
 ### Subtask T040 – Decision note; verification; handoff
 

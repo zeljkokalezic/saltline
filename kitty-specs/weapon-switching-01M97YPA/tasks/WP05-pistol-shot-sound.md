@@ -2,7 +2,7 @@
 work_package_id: WP05
 title: Pistol shot sound
 dependencies:
-- WP01
+- WP04
 requirement_refs:
 - C-002
 - FR-019
@@ -30,6 +30,7 @@ owned_files:
 - src/game/audio/sound-generators.js
 - src/game/audio/audio-engine.js
 - tests/unit/pistol-shot-sound.test.js
+- README.md
 role: implementer
 tags: []
 task_type: implement
@@ -57,8 +58,10 @@ package's `task_type` and `authoritative_surface`.
 - **Planning/base branch at prompt creation**: `feat/weapon-switching`
 - **Final merge target for completed work**: `feat/weapon-switching`
 - **The execution workspace is resolved later**: worktrees are allocated per computed lane from `lanes.json`;
-  trust the path printed by `spec-kitty agent action implement WP05 --agent <name>`. This WP depends only on
-  WP01 and runs in parallel with WP02–WP04 and WP06; it touches only the audio modules and one new test.
+  trust the path printed by `spec-kitty agent action implement WP05 --agent <name>`. Logically this WP needs
+  only WP01, but the whole mission runs in **one serial lane** (WP01 and WP09 share the fidelity files, which
+  collapses every WP between them into one lane), so it is ordered after WP04: the pistol is already drawable
+  when you implement this. It touches only the audio modules and one new test.
 - **Never commit `kitty-specs/` files on the lane branch.** Stage owned files by name.
 - **If `move-task` refuses because the lane's `kitty-specs/` differs from the planning branch**, run this in the
   lane worktree, then retry:
@@ -106,8 +109,8 @@ Requirements: FR-019, NFR-002 (sounds generated at audio init, not per shot), C-
     });
     ```
     `onGameEvent` passes `payload || {}` to the handler. `audio-engine.js` is about 1,886 lines: stay under 2,000.
-  - The rifle's `weapon:fire` payload gains `weapon: 'rifle'` in WP03; the pistol emits `weapon: 'pistol'` in WP04.
-    This WP does not depend on either: route on the key only.
+  - The rifle's `weapon:fire` payload carries `weapon: 'rifle'` (WP03); the pistol emits `weapon: 'pistol'` (WP04).
+    Route on the key only.
   - Tests and replays run with `noaudio=1`, so the audio engine is a stub there; the automated proof is the unit
     test on the generator.
 - **Code rules for `src/game/**`**: named imports only; the new export name `pistolShotSound` and any new
@@ -184,9 +187,13 @@ Requirements: FR-019, NFR-002 (sounds generated at audio init, not per shot), C-
    If the generator module cannot be imported in Node for a reason you find, record the reason and replace the
    test with a documented manual check; do not add a dependency.
 2. `npm run check` green (WP01's skips only).
-3. Dev listening check: `npm run dev`, deploy with audio on, fire the rifle (unchanged sound, tails present). The
-   pistol is only drawable after WP04/WP06; if they are not in your lane, call the handler path from the console:
-   `__G.events.emit('weapon:fire', { weapon: 'pistol' })` should play the new sound (needs the real audio engine,
+2b. README (SALT-007, keep it current per WP): extend the "The modules" rows of `audio/sound-generators.js` and
+   `audio/audio-engine.js` with the `pistol_shot` sound and its routing on `weapon: 'pistol'`; if
+   `sound-generators.js` grew, update its line note in "The 2,000-line limit" only if that section states a size.
+   Touch nothing else in the README.
+3. Dev listening check: `npm run dev`, deploy with audio on, fire the rifle (unchanged sound, tails present), then
+   `__G.weapon.select('pistol')` in the console (the keys arrive in WP06) and fire the pistol: the new sound plays.
+   `__G.events.emit('weapon:fire', { weapon: 'pistol' })` also exercises the route (needs the real audio engine,
    so no `noaudio`). Record what you heard.
 4. Owner playtest (SALT-002): the owner fires each weapon and confirms the pistol sounds different and fits the
    game. Record the owner's words or waiver; unattended: "Owner playtest: OPEN" with these steps.

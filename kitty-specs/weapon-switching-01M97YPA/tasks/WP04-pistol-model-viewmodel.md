@@ -38,6 +38,7 @@ authoritative_surface: src/game/weapons/
 create_intent:
 - src/game/weapons/pistol-geometry.js
 - src/game/weapons/pistol-viewmodel.js
+- src/game/weapons/weapon-arsenal.js
 execution_mode: code_change
 model: ''
 owned_files:
@@ -46,6 +47,7 @@ owned_files:
 - src/game/weapons/weapon-arsenal.js
 - scripts/bench-compare.mjs
 - tests/unit/bench-compare.test.js
+- README.md
 role: implementer
 tags: []
 task_type: implement
@@ -74,7 +76,8 @@ package's `task_type` and `authoritative_surface`.
 - **Final merge target for completed work**: `feat/weapon-switching`
 - **The execution workspace is resolved later**: worktrees are allocated per computed lane from `lanes.json`;
   trust the path printed by `spec-kitty agent action implement WP04 --agent <name>`. This WP depends on WP03.
-  WP06 runs in parallel on other files; do not touch `input.js` or `menus.js`.
+  The mission runs in one serial lane; the switch keys arrive later in WP06, so do not touch `input.js` or
+  `menus.js` here (use `__G.weapon.select(...)` to test).
 - **Never commit `kitty-specs/` files on the lane branch.** Stage owned files by name.
 - **If `move-task` refuses because the lane's `kitty-specs/` differs from the planning branch**, run this in the
   lane worktree, then retry:
@@ -92,6 +95,9 @@ from review, address every item and log what you changed.
 ## Objectives & Success Criteria
 
 Build the pistol and put it in the arsenal's second slot.
+
+> Ownership note: `src/game/weapons/weapon-arsenal.js` is **created by WP03**; it is listed in this WP's
+> `create_intent` only because it does not exist at planning time. Here you edit it (T022), you do not create it.
 
 1. `src/game/weapons/pistol-geometry.js`: a procedural pistol model (slide, frame, grip, magazine, sights,
    barrel), merged per material like the rifle, in the established look (C-001), within budget:
@@ -307,7 +313,12 @@ NFR-001, NFR-002, C-001, C-003, C-004.
    `npm run bench -- --baseline ../saltline-base/dist --query benchswitch=1`, `git worktree remove ../saltline-base`)
    and the pass rule: frame time within +5% of the baseline. The WP is not done until the owner runs it or
    waives it (SALT-008).
-6. **Owner playtest** (SALT-002): steps: `npm run dev`, deploy, `__G.weapon.select('pistol')` in the console
+6. README (SALT-007, keep it current per WP): "The modules" table: add rows for `weapons/pistol-viewmodel.js`
+   ("the P-12 pistol: semi-automatic fire, ammunition, reload, aim, own seeded RNG") and
+   `weapons/pistol-geometry.js` ("procedural pistol model"); "Verifying a change → Benchmark": add the switching
+   variant `npm run bench -- --baseline <pre-mission dist> --query benchswitch=1` (draws the pistol and switches
+   every 2 s in bench mode; developer-only) and the `--query` option. Touch nothing else in the README.
+7. **Owner playtest** (SALT-002): steps: `npm run dev`, deploy, `__G.weapon.select('pistol')` in the console
    (keys arrive in WP06), check the model in the hands, single shots, hit strength, reload, aim, switching back;
    judge the look (C-001). Record the owner's words or waiver; unattended: "Owner playtest: OPEN" with these steps.
 

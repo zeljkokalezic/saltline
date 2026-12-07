@@ -37,6 +37,7 @@ owned_files:
 - tests/e2e/weapons.spec.js
 - tests/e2e/support/driver.js
 - playwright.config.js
+- README.md
 role: implementer
 tags: []
 task_type: implement
@@ -227,7 +228,12 @@ Requirements: NFR-006, NFR-003, SC-002, SC-003, FR-003, FR-007, FR-012, FR-016, 
    fail; restore. Record what you broke and which tests failed.
 4. `npm run check` green. Record the Playwright summary (projects and counts) and the runtime of the `weapons`
    project. `git diff <base> -- tests/replays tests/visual tests/fixtures src package.json package-lock.json` is empty.
-5. Owner gate: this WP changes no game feel; its playtest can be waived only by the owner. Record
+5. README (SALT-007, keep it current per WP): in "The safety net" add a short "Weapons (`tests/e2e/weapons.spec.js`)"
+   subsection (what it covers, `npx playwright test --project weapons`, that it reads `window.__G.weapon.arsenal`
+   and fires with `Enter`), and mention the `weapons` project wherever "Automated check" lists the Playwright
+   projects. Note the driver's new `wheel` input type where the frame driver's input types are documented, if
+   they are. Touch nothing else in the README.
+6. Owner gate: this WP changes no game feel; its playtest can be waived only by the owner. Record
    "Owner playtest/waiver: OPEN – tests only; the owner may waive with the reason 'no game feel change'."
 
 ## Test Strategy
