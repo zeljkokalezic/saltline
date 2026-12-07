@@ -117,11 +117,11 @@
     {
       "criterion_id": "FR-012",
       "description": "Verify FR-012 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "proof_type": "owner_report",
+      "evidence": "WP18 review approved (bench --baseline). WP19 T090 owner benchmark, owner report pasted on the Kitty Conductor dashboard 2026-12-07 (WP19 Activity Log, review approved): Quadro K2200, 3 runs each; baseline main 13e56d5 frame median 17.8 ms p99 53.7, ready 3984 ms; restructured build frame median 17.6 ms p99 48.7, ready 4136 ms; delta -1.1% frame, +3.8% ready; verdict PASS, 0 errors.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-07T08:05:11.135568+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
