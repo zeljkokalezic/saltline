@@ -196,6 +196,30 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-07T07:13:49.772692Z",
+      "decision_id": "01M97NM1PC1DR6WJQYPT7X11B0",
+      "final_answer": "Waive NFR-007 and record a followup",
+      "input_key": "wp16-nfr-007-oversize-files",
+      "mission_id": "01M9613XQ03CCMKRTCZYC2FCBZ",
+      "mission_slug": "readable-game-modules-01M9613X",
+      "opened_by": "cli",
+      "options": [
+        "Re-split the six files into smaller modules (new layout WP, fidelity-gated)",
+        "Waive or amend NFR-007 for these six files and list them in the README with reasons",
+        "Other (reply with your decision)"
+      ],
+      "origin_flow": "plan",
+      "other_answer": true,
+      "question": "WP16 is parked blocked: six src/game files exceed the NFR-007 2,000-line limit after the rename WPs (crane-and-ships 3485, quayside-props 2594, create-effects 2155, level-build-kit 2116, sound-generators 2113, yard-clutter 2004). How should the mission resolve this?",
+      "rationale": "Owner typed on the Kitty Conductor dashboard 2026-12-07: \"Waive NFR-007 and record a followup\". Scope: the six src/game files over 2,000 lines that the WP09-WP15 renames plus formatter reflow produced (world/crane-and-ships.js 3485, props/quayside-props.js 2594, render/create-effects.js 2155, world/level-build-kit.js 2116, audio/sound-generators.js 2113, props/yard-clutter.js 2004). Reason: the files grew from descriptive naming and biome reflow, not from added complexity; re-splitting the layout at mission end was not chosen. Followup: revisit splitting these six files (or raising the limit) in a later mission, and document the waiver in the README alongside the data-file exemptions (WP19).",
+      "resolved_at": "2026-12-07T07:15:34.258879Z",
+      "resolved_by": "owner",
+      "slot_key": "wp16-nfr-007-oversize-files",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01M9613XQ03CCMKRTCZYC2FCBZ",
