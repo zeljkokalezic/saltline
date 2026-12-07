@@ -1,0 +1,13 @@
+{
+  "wp_id": "WP15",
+  "captured_at": "2026-12-07T03:45:03Z",
+  "base_branch": "feat/readable-game-modules",
+  "base_commit": "69173e8430a78fb5ee0e465dc0462c390a2cbb84",
+  "test_runner": "pytest",
+  "total": 0,
+  "passed": 0,
+  "failed": 0,
+  "skipped": 0,
+  "failures": [],
+  "source_identity": "GateCoverageScopeSource/junit_xml"
+}
