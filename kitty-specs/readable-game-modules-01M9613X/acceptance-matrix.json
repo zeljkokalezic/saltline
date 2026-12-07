@@ -18,10 +18,10 @@
       "criterion_id": "FR-002",
       "description": "Verify FR-002 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "WP04 (split script) and WP08 (split into subsystem modules) reviews approved; WP19 review confirmed README module table matches the 35 files under src/game (actors, audio, core, input, player, props, render, ui, weapons, world). Accept run: npm run check:fidelity in lane-d at 5e0fc9a reports modules: 35, 360/360 functions matched.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-07T08:04:19.100987+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
