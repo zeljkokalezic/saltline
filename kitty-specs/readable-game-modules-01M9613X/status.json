@@ -1,7 +1,7 @@
 {
-  "event_count": 151,
-  "last_event_id": "01M97R6S863NCBJSF0S2686QKT",
-  "materialized_at": "2026-12-07T07:59:00.870674+00:00",
+  "event_count": 152,
+  "last_event_id": "01M97R7BGZFQYVFDWAJASW5QYA",
+  "materialized_at": "2026-12-07T07:59:19.583774+00:00",
   "mission_number": "",
   "mission_slug": "readable-game-modules-01M9613X",
   "mission_type": "software-dev",
@@ -11,9 +11,9 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 1,
+    "for_review": 0,
     "in_progress": 0,
-    "in_review": 0,
+    "in_review": 1,
     "planned": 0
   },
   "work_packages": {
@@ -595,21 +595,21 @@
       }
     },
     "WP19": {
-      "actor": "claude-strata",
-      "agent": "claude-strata",
+      "actor": "claude",
+      "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "for_review",
-      "last_event_id": "01M97R6S863NCBJSF0S2686QKT",
-      "last_transition_at": "2026-12-07T07:59:00.870674+00:00",
+      "lane": "in_review",
+      "last_event_id": "01M97R7BGZFQYVFDWAJASW5QYA",
+      "last_transition_at": "2026-12-07T07:59:19.583774+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "T085-T089 done (README rewrite committed 5e0fc9a; evidence green: visual 10/10, replay 10/10, stats exact, check 105.0 s, boot 35.2 s, size 1,410,140 of 1,531,183, no-refresh audit empty, fidelity ok, lint 0/0, deps unchanged). Blocked on the two owner gates: unblock with (1) owner benchmark per quickstart.md (npm run bench -- --baseline <pre-mission dist>, report verdict, medians, p99s, time to ready) and (2) the final playtest (quickstart.md Owner playtest; report no difference, the differences, or a waiver with its reason). See the Activity Log for full evidence and the npm run format noUselessRename finding.",
         "Ready for review: README rewritten for the hand-maintained game modules (commit 5e0fc9a, README.md only); full evidence recorded (visual 10/10, replay 10/10, stats exact, check 105.0 s, boot 35.2 s, size 1,410,140 of 1,531,183, no-refresh audit empty, fidelity ok, lint 0/0, deps unchanged); owner benchmark PASS (frame -1.1%, ready +3.8%) and owner playtest 'Playtest okay', both recorded verbatim in the Activity Log."
       ],
       "provider": "__resolved_provider_absent__",
-      "role": "implementer",
+      "role": "reviewer",
       "shell_pid": 871845,
       "shell_pid_created_at": "1796600584.24",
       "subtasks": {
