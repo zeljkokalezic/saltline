@@ -1,0 +1,13 @@
+{
+  "wp_id": "WP19",
+  "captured_at": "2026-12-07T07:30:04Z",
+  "base_branch": "feat/readable-game-modules",
+  "base_commit": "b2709e98f4872930ddfb76d9a0d09d9df7ede83f",
+  "test_runner": "pytest",
+  "total": 0,
+  "passed": 0,
+  "failed": 0,
+  "skipped": 0,
+  "failures": [],
+  "source_identity": "GateCoverageScopeSource/junit_xml"
+}
