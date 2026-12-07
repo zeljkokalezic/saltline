@@ -19,11 +19,17 @@ Around that captured game sits a behaviour safety net: boot checks, screenshot
 scenes, recorded gameplay replays and a render-stats check that fail when the
 game's observable behaviour changes. See [The safety net](#the-safety-net).
 
-This repository is also an exercise in using a solo dev software factory:
+This project is based on [Felix Rieseberg's post](https://x.com/felixrieseberg/status/2119925633564463609),
+and it is an exercise in using a solo dev software factory:
 [kitty-conductor](https://github.com/zeljkokalezic/kitty-conductor), a thin
-orchestrator for Spec Kitty missions. Every change here is planned, built,
-reviewed and accepted through that pipeline — see
-[Project governance](#project-governance).
+orchestrator for Spec Kitty missions. Spec-driven development was used as an
+exercise in making the original artefact maintainable — the generated game
+module became the hand-maintained module set described below — and every
+change here is planned, built, reviewed and accepted through that pipeline.
+See [Project governance](#project-governance).
+
+No copyright infringement is intended: the game is built from code generated
+during this exercise, and nothing here claims anyone else's authorship.
 
 ## Requirements
 
