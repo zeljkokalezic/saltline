@@ -8,10 +8,10 @@
       "criterion_id": "FR-001",
       "description": "Verify FR-001 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "WP03 review (arsenal facade, rifle created first) + WP07 e2e: __G.weapon.arsenal reports the rifle drawn with no pistol slot requested",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-07T20:13:28.285221+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
