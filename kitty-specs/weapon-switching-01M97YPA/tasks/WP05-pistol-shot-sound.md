@@ -32,6 +32,7 @@ owned_files:
 - tests/unit/pistol-shot-sound.test.js
 - README.md
 role: implementer
+agent: claude
 tags: []
 task_type: implement
 tracker_refs: []

@@ -38,6 +38,7 @@ owned_files:
 - src/game/ui/menus.js
 - README.md
 role: implementer
+agent: claude
 tags: []
 task_type: implement
 tracker_refs: []

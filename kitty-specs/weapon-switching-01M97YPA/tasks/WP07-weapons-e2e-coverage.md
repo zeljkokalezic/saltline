@@ -39,6 +39,7 @@ owned_files:
 - playwright.config.js
 - README.md
 role: implementer
+agent: claude
 tags: []
 task_type: implement
 tracker_refs: []

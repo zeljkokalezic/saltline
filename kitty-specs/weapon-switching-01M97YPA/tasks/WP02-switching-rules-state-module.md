@@ -38,6 +38,7 @@ owned_files:
 - tests/unit/weapon-switch-state.test.js
 - README.md
 role: implementer
+agent: claude
 tags: []
 task_type: implement
 tracker_refs: []
