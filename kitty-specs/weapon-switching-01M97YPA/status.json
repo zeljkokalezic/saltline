@@ -1,7 +1,7 @@
 {
-  "event_count": 4,
-  "last_event_id": "01M9824DEM1K5DWFNFMM32HM44",
-  "materialized_at": "2026-12-07T10:52:29.012984+00:00",
+  "event_count": 5,
+  "last_event_id": "01M9824MC7AHD6SJRZ6QRWWJ74",
+  "materialized_at": "2026-12-07T10:52:36.103510+00:00",
   "mission_number": "",
   "mission_slug": "weapon-switching-01M97YPA",
   "mission_type": "software-dev",
@@ -14,7 +14,7 @@
     "for_review": 0,
     "in_progress": 0,
     "in_review": 0,
-    "planned": 4
+    "planned": 5
   },
   "work_packages": {
     "WP01": {
@@ -44,6 +44,13 @@
       "lane": "planned",
       "last_event_id": "01M9824DEM1K5DWFNFMM32HM44",
       "last_transition_at": "2026-12-07T10:52:29.012984+00:00"
+    },
+    "WP05": {
+      "actor": "finalize-tasks",
+      "force_count": 0,
+      "lane": "planned",
+      "last_event_id": "01M9824MC7AHD6SJRZ6QRWWJ74",
+      "last_transition_at": "2026-12-07T10:52:36.103510+00:00"
     }
   }
 }
