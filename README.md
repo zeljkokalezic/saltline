@@ -19,6 +19,12 @@ Around that captured game sits a behaviour safety net: boot checks, screenshot
 scenes, recorded gameplay replays and a render-stats check that fail when the
 game's observable behaviour changes. See [The safety net](#the-safety-net).
 
+This repository is also an exercise in using a solo dev software factory:
+[kitty-conductor](https://github.com/zeljkokalezic/kitty-conductor), a thin
+orchestrator for Spec Kitty missions. Every change here is planned, built,
+reviewed and accepted through that pipeline — see
+[Project governance](#project-governance).
+
 ## Requirements
 
 - Node.js 26, installed with [nvm](https://github.com/nvm-sh/nvm). The version
