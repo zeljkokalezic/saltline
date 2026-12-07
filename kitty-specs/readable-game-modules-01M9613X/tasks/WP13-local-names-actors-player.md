@@ -187,3 +187,4 @@ angles (yaw, pitch), head bob, health and damage, relay cutting progress, the bo
 
 - 2026-12-06T16:38:17Z – system – Prompt generated via /spec-kitty.tasks
 - 2026-12-06T17:21:40Z – claude – SALT-002 playtest waiver (blanket, granted by the owner on the Kitty Conductor dashboard 2026-12-06 during the tasks phase; owner's words verbatim: "give playtest waiver to all tasks I will playtest at the end"). Scope: WP01-WP18. Reason: the owner will playtest once at the end, in WP19 (T091), which keeps its playtest. Implementers record a pointer to this entry instead of asking again.
+- 2026-12-07T03:09:46Z – claude-strata – shell_pid=871845 – Kitty Conductor run 86 (primary implement): implementation handed to review. Stale poller — no action needed. WP13 is complete and in `for_review`.
