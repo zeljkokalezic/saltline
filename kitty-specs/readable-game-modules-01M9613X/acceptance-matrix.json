@@ -98,10 +98,10 @@
       "criterion_id": "FR-010",
       "description": "Verify FR-010 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "WP17 review approved: tests/unit/game-helpers.test.js tests real results of pure helpers (seeded RNG, maths, angle wrap) with no game code changed for testability. Accept run in lane-d at 5e0fc9a: vitest 11 files, 281/281 tests pass inside npm run check.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-07T08:05:00.462180+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
