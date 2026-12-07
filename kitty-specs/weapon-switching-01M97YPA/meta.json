@@ -23,6 +23,7 @@
   "purpose_context": "Today the player carries only the rifle. This mission adds a second, handgun-class weapon and a way to switch between the rifle and the new weapon during play, so encounters offer a choice of tools while the game stays playable and keeps its established look and feel.",
   "purpose_tldr": "Give the player a second weapon (a handgun) alongside the rifle and let them switch between the two.",
   "slug": "weapon-switching-01M97YPA",
+  "status_phase": "1",
   "target_branch": "feat/weapon-switching",
   "topology": "lanes",
   "vcs": "git",
