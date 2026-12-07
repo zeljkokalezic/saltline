@@ -312,7 +312,7 @@
     },
     "WP10": {
       "actor": "user",
-      "agent": "claude",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -324,6 +324,7 @@
         "Ready for review: every local in src/game/render/ (create-render, sky-and-post, materials, particle-systems, create-effects, material-shaders) now has a meaningful name; fidelity --unrenamed prints no entries for render/. Shader text untouched; renames only via rename-bindings. Gates: check:fidelity ok, lint 0 errors/0 warnings, npm run check green (246 unit + 10 e2e incl. render stats 494 draw calls / 2,902,527 triangles); diff of tests/visual, tests/replays, tests/fixtures/render-stats.json, package-lock.json vs e033610 empty. T051: comment-only markers for 9 never-read locals and dev URL settings (post, ao/vol/bloom/mb, shot/show, dynres, tex, wet, only, fxshow, fxhold, fxsize, fxt, fxsoft); remaining --unused reports are tool double-binding false positives on called function declarations, left unmarked deliberately. SALT-002: covered by the blanket owner playtest waiver recorded in the WP Activity Log (owner: give playtest waiver to all tasks I will playtest at the end; scope WP01-WP18)."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "/mnt/data/experiments/saltline/kitty-specs/readable-game-modules-01M9613X/tasks/WP10-local-names-render/review-cycle-1.md",
         "reference": "review-cycle://readable-game-modules-01M9613X/WP10-local-names-render/review-cycle-1.md",
@@ -331,13 +332,13 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 871845,
-      "shell_pid_created_at": "1796600584.24",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T048": "done",
-        "T049": "done",
-        "T050": "done",
-        "T051": "done"
+        "T048": "planned",
+        "T049": "planned",
+        "T050": "planned",
+        "T051": "planned"
       }
     },
     "WP11": {
