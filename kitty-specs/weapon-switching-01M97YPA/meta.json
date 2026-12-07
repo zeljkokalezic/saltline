@@ -10,5 +10,7 @@
   "purpose_tldr": "Give the player a second weapon (a handgun) alongside the rifle and let them switch between the two.",
   "slug": "weapon-switching-01M97YPA",
   "target_branch": "feat/weapon-switching",
-  "topology": "lanes"
+  "topology": "lanes",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-07T11:09:38.043337+00:00"
 }
