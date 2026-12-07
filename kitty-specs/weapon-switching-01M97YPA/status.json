@@ -188,6 +188,9 @@
       "last_event_id": "01M98EBPWP41WSCK00F7TQPNMJ",
       "last_transition_at": "2026-12-07T14:26:10.966983+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: switch inputs (1, 2, Q, wheel, LB, SWAP) fill input.weaponRequests during play only; npm run check green (302 unit, 10/10 Playwright incl. visual 4/4 unchanged); owner playtest OPEN with steps"
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 1578061,
