@@ -108,10 +108,10 @@
       "criterion_id": "FR-011",
       "description": "Verify FR-011 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "WP05 review approved: src/game added to Biome lint/format with 14 behaviour-changing rules turned off for the game source, each with its reason; WP16 lint final check approved; WP19 review confirmed all 14 listed in README Lint exceptions. Accept run in lane-d at 5e0fc9a: biome check --error-on-warnings 0 warnings, 0 errors (42 noUselessRename infos, documented).",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-07T08:05:05.727103+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
