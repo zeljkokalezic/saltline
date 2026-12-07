@@ -107,11 +107,11 @@
     {
       "criterion_id": "FR-011",
       "description": "Verify FR-011 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
+      "proof_type": "manual_playtest",
+      "evidence": "Owner playtest 2026-12-07 on lane tip cb660db: owner reports LB on a gamepad switches weapons ('I tested both, they pass'). WP07 e2e gamepad-switch coverage passes in npm run check (exit 0).",
+      "pass_fail": "pass",
       "verified_by": null,
-      "verified_at": null,
+      "verified_at": "2026-12-07T21:03:40.629290+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
