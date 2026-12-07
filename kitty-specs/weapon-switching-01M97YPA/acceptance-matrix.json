@@ -77,11 +77,11 @@
     {
       "criterion_id": "FR-008",
       "description": "Verify FR-008 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
+      "proof_type": "manual_playtest",
+      "evidence": "Owner playtest of WP04 on lane tip cb660db, aim captures in the cycle-7 page: sights centred, view above the hands clear; owner verbatim 'looks good conitinue'. Aim-down-sights e2e in the weapons project passes (gate exit 0).",
+      "pass_fail": "pass",
       "verified_by": null,
-      "verified_at": null,
+      "verified_at": "2026-12-07T21:02:07.405282+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
