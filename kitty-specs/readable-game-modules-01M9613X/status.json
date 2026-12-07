@@ -1,7 +1,7 @@
 {
-  "event_count": 110,
-  "last_event_id": "01M975FT90KZY7Y5H1T0ATV7KP",
-  "materialized_at": "2026-12-07T02:31:53.888500+00:00",
+  "event_count": 111,
+  "last_event_id": "01M9761A33TCRNTKXRCSJNFK7K",
+  "materialized_at": "2026-12-07T02:41:27.139582+00:00",
   "mission_number": "",
   "mission_slug": "readable-game-modules-01M9613X",
   "mission_type": "software-dev",
@@ -11,9 +11,9 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 2,
+    "for_review": 1,
     "in_progress": 0,
-    "in_review": 0,
+    "in_review": 1,
     "planned": 6
   },
   "work_packages": {
@@ -343,14 +343,14 @@
       }
     },
     "WP11": {
-      "actor": "user",
-      "agent": null,
+      "actor": "claude",
+      "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
-      "lane": "for_review",
-      "last_event_id": "01M975FT90KZY7Y5H1T0ATV7KP",
-      "last_transition_at": "2026-12-07T02:31:53.888500+00:00",
+      "lane": "in_review",
+      "last_event_id": "01M9761A33TCRNTKXRCSJNFK7K",
+      "last_transition_at": "2026-12-07T02:41:27.139582+00:00",
       "model": "__resolved_model_absent__",
       "provider": "__resolved_provider_absent__",
       "review": null,
@@ -360,9 +360,9 @@
         "reviewer": "user",
         "verdict": "changes_requested"
       },
-      "role": "implementer",
-      "shell_pid": null,
-      "shell_pid_created_at": null,
+      "role": "reviewer",
+      "shell_pid": 871845,
+      "shell_pid_created_at": "1796600584.24",
       "subtasks": {
         "T052": "done",
         "T053": "done",
