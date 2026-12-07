@@ -108,10 +108,10 @@
       "criterion_id": "FR-011",
       "description": "Verify FR-011 is satisfied",
       "proof_type": "manual_playtest",
-      "evidence": "Owner playtest 2026-12-07 on lane tip cb660db: owner reports LB on a gamepad switches weapons ('I tested both, they pass'). WP07 e2e gamepad-switch coverage passes in npm run check (exit 0).",
+      "evidence": "Owner playtest 2026-12-07 on lane tip cb660db: owner reports LB on a gamepad switches weapons ('I tested both, they pass'). Corrected evidence: there is NO automated gamepad test; the earlier note citing WP07 e2e gamepad coverage was wrong (mission review). Implementation: src/game/input/input.js gamepad LB per-device press edge -> toggle request.",
       "pass_fail": "pass",
       "verified_by": null,
-      "verified_at": "2026-12-07T21:03:40.629290+00:00",
+      "verified_at": "2026-12-07T21:17:44.403202+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
