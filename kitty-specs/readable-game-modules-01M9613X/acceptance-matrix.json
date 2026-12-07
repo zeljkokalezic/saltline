@@ -38,10 +38,10 @@
       "criterion_id": "FR-004",
       "description": "Verify FR-004 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "WP03 review approved: scope-resolving rename script (scripts/restructure) built on the existing oxc parser, no new naming tool, no code sent to another service; WP06-WP15 reviews approved names proposed by mission agents. NFR-009: git diff e033610 -- package-lock.json empty in lane-d. Accept run: check:fidelity 11630 bindings mapped, 360/360 functions matched; restructure-rename unit tests pass.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-07T08:04:29.286665+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
