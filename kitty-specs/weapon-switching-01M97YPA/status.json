@@ -1,7 +1,7 @@
 {
-  "event_count": 29,
-  "last_event_id": "01M98D0EP0PFGRS2RRXQXXSXQ7",
-  "materialized_at": "2026-12-07T14:02:33.537031+00:00",
+  "event_count": 31,
+  "last_event_id": "01M98D1JC1MMSDNJM6W7GGR8F2",
+  "materialized_at": "2026-12-07T14:03:10.081105+00:00",
   "mission_number": "",
   "mission_slug": "weapon-switching-01M97YPA",
   "mission_type": "software-dev",
@@ -12,9 +12,9 @@
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 0,
+    "in_progress": 1,
     "in_review": 0,
-    "planned": 5
+    "planned": 4
   },
   "work_packages": {
     "WP01": {
@@ -149,11 +149,19 @@
       }
     },
     "WP05": {
-      "actor": "finalize-tasks",
+      "actor": "claude-strata",
+      "agent": "claude-strata",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01M9824MC7AHD6SJRZ6QRWWJ74",
-      "last_transition_at": "2026-12-07T10:52:36.103510+00:00"
+      "lane": "in_progress",
+      "last_event_id": "01M98D1JC1MMSDNJM6W7GGR8F2",
+      "last_transition_at": "2026-12-07T14:03:10.081105+00:00",
+      "model": "__resolved_model_absent__",
+      "provider": "__resolved_provider_absent__",
+      "role": "implementer",
+      "shell_pid": 1578061,
+      "shell_pid_created_at": "1796633941.01"
     },
     "WP06": {
       "actor": "finalize-tasks",
