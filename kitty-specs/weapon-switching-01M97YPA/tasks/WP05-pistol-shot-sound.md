@@ -1,0 +1,222 @@
+---
+work_package_id: WP05
+title: Pistol shot sound
+dependencies:
+- WP01
+requirement_refs:
+- C-002
+- FR-019
+- NFR-002
+planning_base_branch: feat/weapon-switching
+merge_target_branch: feat/weapon-switching
+branch_strategy: Planning artifacts for this mission were generated on feat/weapon-switching. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/weapon-switching unless the human explicitly redirects the landing branch.
+subtasks:
+- T024
+- T025
+- T026
+phase: Phase 2 - The pistol
+history:
+- !!omap
+  - at: '2026-12-07T10:30:34Z'
+  - actor: system
+  - action: Prompt generated via /spec-kitty.tasks
+agent_profile: frontend-freddy
+authoritative_surface: src/game/audio/
+create_intent:
+- tests/unit/pistol-shot-sound.test.js
+execution_mode: code_change
+model: ''
+owned_files:
+- src/game/audio/sound-generators.js
+- src/game/audio/audio-engine.js
+- tests/unit/pistol-shot-sound.test.js
+role: implementer
+tags: []
+task_type: implement
+tracker_refs: []
+---
+
+# Work Package Prompt: WP05 – Pistol shot sound
+
+## ⚡ Do This First: Load Agent Profile
+
+Use the `/ad-hoc-profile-load` skill to load the agent profile named in the frontmatter, and follow its
+guidance before you read the rest of this prompt.
+
+- **Profile**: `frontend-freddy`
+- **Role**: `implementer`
+- **Agent/tool**: `claude`
+
+If no profile is specified, run `spec-kitty agent profile list` and pick the best match for this work
+package's `task_type` and `authoritative_surface`.
+
+---
+
+## Branch Strategy
+
+- **Planning/base branch at prompt creation**: `feat/weapon-switching`
+- **Final merge target for completed work**: `feat/weapon-switching`
+- **The execution workspace is resolved later**: worktrees are allocated per computed lane from `lanes.json`;
+  trust the path printed by `spec-kitty agent action implement WP05 --agent <name>`. This WP depends only on
+  WP01 and runs in parallel with WP02–WP04 and WP06; it touches only the audio modules and one new test.
+- **Never commit `kitty-specs/` files on the lane branch.** Stage owned files by name.
+- **If `move-task` refuses because the lane's `kitty-specs/` differs from the planning branch**, run this in the
+  lane worktree, then retry:
+  `git restore --source feat/weapon-switching --staged --worktree -- kitty-specs/ && git commit -m "chore: remove planning artifacts from lane branch"`.
+
+---
+
+## ⚠️ IMPORTANT: Review Feedback
+
+Check `review_ref` in the event log (`spec-kitty agent status`) and the Activity Log below. If this WP came back
+from review, address every item and log what you changed.
+
+---
+
+## Objectives & Success Criteria
+
+The pistol has its own shot sound, audibly different from the rifle's (FR-019, research R12).
+
+1. `src/game/audio/sound-generators.js` gains `export function pistolShotSound(sampleRate, random, variant)`:
+   shorter, higher, a sharper transient and **no rifle tail**, with the same 4-variant scheme as `rifleShotSound`.
+2. `src/game/audio/audio-engine.js` registers `pistol_shot` in `soundBank` (boot-generated like `rifle_shot`)
+   and the `weapon:fire` handler plays `pistol_shot` when `payload.weapon === 'pistol'`; every other payload
+   (no `weapon` key, or `'rifle'`) takes **today's path unchanged** (variant rotation, rifle tails, music duck,
+   combat intensity).
+3. A unit test proves the pistol samples are generated, are distinct from the rifle's, and are shorter.
+4. `npm run check` green; no new asset files (offline-safe, SALT-006).
+
+Requirements: FR-019, NFR-002 (sounds generated at audio init, not per shot), C-002.
+
+## Context & Constraints
+
+- Facts (verify in your lane):
+  - `sound-generators.js` has **no imports**; generators are pure functions of `(sampleRate, random, variant)`.
+    `rifleShotSound` is around line 280, `rifleDrySound` around line 489. The file is already over 2,000 lines
+    and on the README waiver list (`DM-01M97NM1PC1DR6WJQYPT7X11B0`): keep your addition compact (aim for
+    ≤ 80 lines) and report the new line count in the Activity Log.
+  - `audio-engine.js` imports the generators in a named list at the top, then builds `soundBank` with entries like
+    `rifle_shot: { gen: rifleShotSound, n: 4, sr: highSampleRate, peak: 0.97, bus: 'near', max: 5, pri: 9, boot: 1 }`.
+    It also has a `prioritySynthesisOrder` list for non-boot sounds. The `weapon:fire` handler is around line 1274:
+    ```js
+    onGameEvent('weapon:fire', () => {
+      shotVariant = (shotVariant + 1) & 3;
+      playSound('rifle_shot', { variant: shotVariant, gain: 1, jitter: 0.012 });
+      … playRifleTails(1) … musicDuck … combatIntensity …
+    });
+    ```
+    `onGameEvent` passes `payload || {}` to the handler. `audio-engine.js` is about 1,886 lines: stay under 2,000.
+  - The rifle's `weapon:fire` payload gains `weapon: 'rifle'` in WP03; the pistol emits `weapon: 'pistol'` in WP04.
+    This WP does not depend on either: route on the key only.
+  - Tests and replays run with `noaudio=1`, so the audio engine is a stub there; the automated proof is the unit
+    test on the generator.
+- **Code rules for `src/game/**`**: named imports only; the new export name `pistolShotSound` and any new
+  top-level helper must be unique across `src/game/` (`grep -rnw "<name>" src/game`); descriptive names; no
+  `game.rng`; `npm run lint` 0 warnings. Do not change any existing generator or sound entry.
+
+## Subtasks & Detailed Guidance
+
+### Subtask T024 – `pistolShotSound` generator
+
+**Purpose**: A distinct, recognisable sidearm report.
+
+**Steps**:
+
+1. Read `rifleShotSound` end to end: buffer length, the noise/transient/body layers, how `variant` changes it,
+   and how `random` is used. Reuse its internal helpers only if they are exported or local to the function;
+   otherwise write pistol-prefixed local helpers inside the new function (no new top-level names unless
+   prefixed `pistolShot…`).
+2. Character (starting values, tuned at the owner playtest):
+   - total length about 0.35–0.45 s (the rifle's is longer and has separate tails);
+   - a very fast attack (≤ 1 ms) with a bright crack (higher-frequency band than the rifle);
+   - a short body (≈ 30–60 ms) pitched higher than the rifle's;
+   - a quick decay with little low end; no long reverb tail (the engine's outdoor IR still applies via the bus);
+   - `variant` 0–3 nudges pitch (±3–5%) and noise colour so repeated shots do not sound identical.
+3. Return the same type the rifle generator returns (check: `Float32Array` or array of channels) so the engine
+   can treat it identically.
+
+**Files**: `src/game/audio/sound-generators.js`.
+
+### Subtask T025 – Register and route
+
+**Purpose**: FR-019 without changing the rifle path.
+
+**Steps**:
+
+1. Add `pistolShotSound` to the generator import list in `audio-engine.js` (keep the list's ordering style).
+2. Add `pistol_shot: { gen: pistolShotSound, n: 4, sr: highSampleRate, peak: 0.95, bus: 'near', max: 4, pri: 9, boot: 1 }`
+   next to `rifle_shot` (boot-generated so the first pistol shot is never silent; adjust `peak` by ear).
+3. Change the handler to branch on the payload, keeping the rifle branch's statements **identical and in the
+   same order**:
+   ```js
+   onGameEvent('weapon:fire', (payload) => {
+     if (payload.weapon === 'pistol') {
+       pistolShotVariant = (pistolShotVariant + 1) & 3;
+       playSound('pistol_shot', { variant: pistolShotVariant, gain: 0.95, jitter: 0.015 });
+       lastShotTime = context.currentTime;
+       musicDuck = Math.min(musicDuck, 0.65);
+       if (combatIntensity > 0.3) combatIntensity = Math.min(1, combatIntensity + 0.012);
+       return;
+     }
+     … today's body, unchanged …
+   });
+   ```
+   Declare `pistolShotVariant` next to `shotVariant`. Whether the pistol plays a (shorter) tail is a feel choice:
+   the default is **no** rifle tail; note the choice in the Activity Log.
+4. `weapon:dry` and `weapon:reload` stay as they are (the pistol reuses the dry click and reload sounds; the new
+   `cancel` phase plays nothing).
+
+**Files**: `src/game/audio/audio-engine.js`.
+
+### Subtask T026 – Verify and hand off
+
+**Steps**:
+
+1. Create `tests/unit/pistol-shot-sound.test.js` (Vitest, Node): import `pistolShotSound` and `rifleShotSound`
+   from `../../src/game/audio/sound-generators.js`; use a small seeded random (e.g. a mulberry32 written in the
+   test with descriptive names). Assert for each variant 0–3:
+   - the pistol buffer is non-empty, finite, with peak amplitude > 0;
+   - it is **shorter** than the rifle buffer for the same variant;
+   - it differs from the rifle buffer (e.g. normalised correlation over the first 20 ms below 0.9, or a
+     clearly different zero-crossing rate in the first 20 ms showing the higher pitch). Pick one robust measure,
+     explain it in a comment, and check it fails if `pistolShotSound` simply returns `rifleShotSound(...)`
+     (temporarily, not committed; record in the Activity Log).
+   If the generator module cannot be imported in Node for a reason you find, record the reason and replace the
+   test with a documented manual check; do not add a dependency.
+2. `npm run check` green (WP01's skips only).
+3. Dev listening check: `npm run dev`, deploy with audio on, fire the rifle (unchanged sound, tails present). The
+   pistol is only drawable after WP04/WP06; if they are not in your lane, call the handler path from the console:
+   `__G.events.emit('weapon:fire', { weapon: 'pistol' })` should play the new sound (needs the real audio engine,
+   so no `noaudio`). Record what you heard.
+4. Owner playtest (SALT-002): the owner fires each weapon and confirms the pistol sounds different and fits the
+   game. Record the owner's words or waiver; unattended: "Owner playtest: OPEN" with these steps.
+
+## Test Strategy
+
+Unit test on the pure generator; routing checked by reading the diff (rifle branch identical) and by ear.
+
+## Risks & Mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Rifle sound path changes | Rifle branch kept byte-identical; reviewer diffs the handler |
+| Growing a waived over-limit file | Compact generator; line count reported |
+| Clipping or harshness | `peak` normalisation like the rifle; owner listening check |
+| Boot time | One more boot sound (4 variants), measured by the boot check staying green |
+
+## Definition of Done
+
+- [ ] T024–T026 done and marked done.
+- [ ] `pistol_shot` generated at boot; routed only for `weapon: 'pistol'`.
+- [ ] Unit test green and shown to fail on a non-distinct generator.
+- [ ] `npm run check` green.
+- [ ] Owner listening check recorded or OPEN with steps.
+
+## Reviewer Guidance
+
+- Diff of the `weapon:fire` handler: the rifle branch is unchanged statement for statement.
+- No asset files added; no new dependency; `grep -rnw pistolShotSound src/game` shows only the two modules.
+
+## Activity Log
+
+- 2026-12-07T10:30:34Z – system – Prompt generated via /spec-kitty.tasks
