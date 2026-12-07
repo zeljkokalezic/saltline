@@ -127,11 +127,11 @@
     {
       "criterion_id": "FR-013",
       "description": "Verify FR-013 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "proof_type": "owner_report",
+      "evidence": "Handoff notes per WP and quickstart.md Owner playtest (keyboard, mouse, touch, gamepad) reviewed in each WP. WP01-WP18: owner blanket SALT-002 waiver 2026-12-06, verbatim: give playtest waiver to all tasks I will playtest at the end (WP19 Activity Log). WP19 T091 final playtest: owner answer verbatim on the dashboard 2026-12-07: Playtest okay (no differences listed). WP19 review approved.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-07T08:05:16.631005+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
