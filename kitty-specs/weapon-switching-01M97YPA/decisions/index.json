@@ -1,0 +1,105 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-07T09:52:43.586408Z",
+      "decision_id": "01M97YQ022N5H6C9JV6Q1R5066",
+      "final_answer": "Semi-automatic pistol sidearm: one shot per click, smaller magazine, quick to draw, a backup when the rifle runs dry",
+      "input_key": "second_weapon_kind",
+      "mission_id": "01M97YPAHBH8ZXFCSJEE06RG21",
+      "mission_slug": "weapon-switching-01M97YPA",
+      "opened_by": "cli",
+      "options": [
+        "Semi-automatic pistol sidearm: one shot per click, smaller magazine, quick to draw, a backup when the rifle runs dry",
+        "Heavy revolver: slow, few rounds, hits much harder per shot than the rifle",
+        "Pump shotgun: close-range spread of pellets, slow follow-up shots",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "What should the new gun be, and what role should it play next to the rifle (30-round magazine, 720 rpm, 26 damage per shot)?",
+      "rationale": null,
+      "resolved_at": "2026-12-07T09:54:01.627100Z",
+      "resolved_by": null,
+      "slot_key": "specify.weapon.second-weapon-kind",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-07T09:54:10.357224Z",
+      "decision_id": "01M97YSMSNRJAP95JZNBV6TGFQ",
+      "final_answer": "All devices: 1 = rifle, 2 = pistol, mouse wheel and Q toggle (Q is bound today but does nothing); gamepad LB toggles (unused today); new touch SWAP button",
+      "input_key": "weapon_switch_input",
+      "mission_id": "01M97YPAHBH8ZXFCSJEE06RG21",
+      "mission_slug": "weapon-switching-01M97YPA",
+      "opened_by": "cli",
+      "options": [
+        "All devices: 1 = rifle, 2 = pistol, mouse wheel and Q toggle (Q is bound today but does nothing); gamepad LB toggles (unused today); new touch SWAP button",
+        "Keyboard and mouse only: 1, 2, mouse wheel and Q; touch and gamepad players keep the rifle only",
+        "Single toggle everywhere: Q on keyboard, LB on gamepad, touch SWAP button; no number keys or wheel",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "How should the player switch between the rifle and the pistol, on each input device?",
+      "rationale": null,
+      "resolved_at": "2026-12-07T09:54:37.583921Z",
+      "resolved_by": null,
+      "slot_key": "specify.controls.switch-input",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-07T09:54:45.461042Z",
+      "decision_id": "01M97YTQ2N57AWS5HZYXHXM7T4",
+      "final_answer": "Own finite pool: 12-round magazine, 48 in reserve, about 34 damage per shot, reset on restart like the rifle",
+      "input_key": "pistol_ammo_model",
+      "mission_id": "01M97YPAHBH8ZXFCSJEE06RG21",
+      "mission_slug": "weapon-switching-01M97YPA",
+      "opened_by": "cli",
+      "options": [
+        "Own finite pool: 12-round magazine, 48 in reserve, about 34 damage per shot, reset on restart like the rifle",
+        "Own magazine with unlimited reserve: the pistol never runs out, so it is always a backup",
+        "Shares one ammo pool with the rifle",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "How should pistol ammunition work? (The rifle has 30 + 150 rounds per run and nothing in the game refills ammo today.)",
+      "rationale": null,
+      "resolved_at": "2026-12-07T09:55:21.693345Z",
+      "resolved_by": null,
+      "slot_key": "specify.weapon.pistol-ammo",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-07T09:55:23.360298Z",
+      "decision_id": "01M97YVW30C9KEBQQ84HR661V3",
+      "final_answer": "Confirm as written",
+      "input_key": "intent_summary_confirmed",
+      "mission_id": "01M97YPAHBH8ZXFCSJEE06RG21",
+      "mission_slug": "weapon-switching-01M97YPA",
+      "opened_by": "cli",
+      "options": [
+        "Confirm as written",
+        "Confirm, but no auto-switch: an empty rifle just clicks, as today",
+        "Change something (describe)"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Does the Intent Summary (pistol sidearm, switching on all devices, own 12+48 ammo, auto-switch when the rifle is completely empty, rifle unchanged) describe what we are building?",
+      "rationale": null,
+      "resolved_at": "2026-12-07T09:56:05.558066Z",
+      "resolved_by": null,
+      "slot_key": "specify.intent.summary-confirmation",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01M97YPAHBH8ZXFCSJEE06RG21",
+  "version": 1
+}
