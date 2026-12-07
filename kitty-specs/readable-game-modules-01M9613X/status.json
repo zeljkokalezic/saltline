@@ -477,7 +477,8 @@
       "last_transition_at": "2026-12-07T03:56:15.015162+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Ready for review: every local in src/game/ui/ named (hud.js 160, menus.js 72) via rename-bindings, one marker for the Controls panel's inert Melee row, --unrenamed src/game/ui/ empty, gates green (fidelity, lint, npm run check with all four screenshot scenes unchanged), no-refresh diff empty. Playtest covered by the blanket WP01-WP18 waiver in the WP history."
+        "Ready for review: every local in src/game/ui/ named (hud.js 160, menus.js 72) via rename-bindings, one marker for the Controls panel's inert Melee row, --unrenamed src/game/ui/ empty, gates green (fidelity, lint, npm run check with all four screenshot scenes unchanged), no-refresh diff empty. Playtest covered by the blanket WP01-WP18 waiver in the WP history.",
+        "Review cycle 1 fixes: createMenuScreens(presetName, ...) renamed to game (menus.js); the damage-arc angle now reads arcAngleRadians / arcAngleDegrees to match its units, plus the optional shorthand collapse in radio() (hud.js). Both done through scripts/restructure/rename-bindings.mjs; the inner qualityPresetNames.map callback keeps its own presetName. Gates: --unrenamed src/game/ui/ 0 unrenamed / 0 kept-conventional, check:fidelity ok (360/360 functions), biome lint src/game/ui/ clean, npm run check exit 0 (vitest 246 passed, Playwright 10/10). Playtest under the blanket WP01-WP18 waiver in the WP history."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
