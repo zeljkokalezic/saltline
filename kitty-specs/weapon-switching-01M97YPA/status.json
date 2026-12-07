@@ -1,19 +1,19 @@
 {
-  "event_count": 33,
-  "last_event_id": "01M98D97HNPAKFN6W3VV32Y6JC",
-  "materialized_at": "2026-12-07T14:07:21.141373+00:00",
+  "event_count": 34,
+  "last_event_id": "01M98DDYSN1Z7H9JED0JV9AZXZ",
+  "materialized_at": "2026-12-07T14:09:56.021255+00:00",
   "mission_number": "",
   "mission_slug": "weapon-switching-01M97YPA",
   "mission_type": "software-dev",
   "summary": {
-    "approved": 4,
+    "approved": 5,
     "blocked": 0,
     "canceled": 0,
     "claimed": 0,
     "done": 0,
     "for_review": 0,
     "in_progress": 0,
-    "in_review": 1,
+    "in_review": 0,
     "planned": 4
   },
   "work_packages": {
@@ -149,19 +149,25 @@
       }
     },
     "WP05": {
-      "actor": "claude",
+      "actor": "user",
       "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "in_review",
-      "last_event_id": "01M98D97HNPAKFN6W3VV32Y6JC",
-      "last_transition_at": "2026-12-07T14:07:21.141373+00:00",
+      "lane": "approved",
+      "last_event_id": "01M98DDYSN1Z7H9JED0JV9AZXZ",
+      "last_transition_at": "2026-12-07T14:09:56.021255+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review: pistolShotSound generator (0.26 s, 4 variants, distinct from rifle), boot-registered pistol_shot, weapon:fire routes on payload.weapon === 'pistol' with the rifle branch unchanged; unit test green and mutation-proven; npm run check green; listening check and owner playtest OPEN"
       ],
       "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/mnt/data/experiments/saltline/kitty-specs/weapon-switching-01M97YPA/tasks/WP05-pistol-shot-sound/review-cycle-1.md",
+        "reference": "review-cycle://weapon-switching-01M97YPA/WP05-pistol-shot-sound/review-cycle-1.md",
+        "reviewer": "user",
+        "verdict": "approved"
+      },
       "role": "reviewer",
       "shell_pid": 1578061,
       "shell_pid_created_at": "1796633941.01",
