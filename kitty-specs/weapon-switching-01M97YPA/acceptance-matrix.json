@@ -138,10 +138,10 @@
       "criterion_id": "FR-014",
       "description": "Verify FR-014 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "WP03 review (rifle cancelReload) + WP07 e2e switch-mid-reload cases; cycle 5 reviewer re-captured the reload track end to end",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-07T20:15:04.576714+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
