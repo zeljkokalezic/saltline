@@ -118,10 +118,10 @@
       "criterion_id": "FR-012",
       "description": "Verify FR-012 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "WP07 e2e touch SWAP button at 1280x720 and 640x360, inside the safe areas",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-07T20:14:47.608444+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
