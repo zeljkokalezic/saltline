@@ -275,7 +275,7 @@
     {
       "created_at": "2026-12-07T16:40:43.426487Z",
       "decision_id": "01M98P225291NM73RPSHGRE6C0",
-      "final_answer": null,
+      "final_answer": "Waive all five with the reason 'no game feel change'",
       "input_key": "accept_owner_waiver_no_game_feel",
       "mission_id": "01M97YPAHBH8ZXFCSJEE06RG21",
       "mission_slug": "weapon-switching-01M97YPA",
@@ -289,10 +289,10 @@
       "other_answer": false,
       "question": "Accept is blocked on SALT-002 for five WPs that change no game feel. Each one recorded its owner playtest/waiver as OPEN and left the waiver to you: WP01 (fidelity gate exception), WP02 (switching-rules state module, not wired at that point), WP07 (weapons e2e tests only), WP08 (README controls docs: you may review the text or waive) and WP09 (fidelity check retired in favour of four Biome rules plus lint-rules tests, as you replanned). Do you waive them?",
       "rationale": null,
-      "resolved_at": null,
+      "resolved_at": "2026-12-07T16:43:15.091865Z",
       "resolved_by": null,
       "slot_key": "accept.owner-gate.waiver-no-game-feel",
-      "status": "open",
+      "status": "resolved",
       "step_id": null,
       "summary_json": null
     }
