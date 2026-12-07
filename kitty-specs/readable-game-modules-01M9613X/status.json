@@ -373,6 +373,9 @@
       "last_event_id": "01M974DEEXEBRD28ZE3NHGJ00H",
       "last_transition_at": "2026-12-07T02:13:07.677972+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: named every local binding in src/game/props/ across 5 files (registry-and-builders 553, quayside-props 552, yard-clutter 671, machinery 307, clutter-geometry 363 renames, commits e44fa23 0bce802 2e81117 7fafd55 93c1f9f) plus 6 T059 no-effect markers in ddab09d. Prop id strings and PROP_SIZES keys unchanged; no name maps committed; kept-names fixture not needed (everything renamed, i/j/k auto-accepts only). T059: markers on buildMetalStairs options param, buildRelayNode rightEdgeX, discPlankSliceGeometries unusedRandom param, addCardboardBox strapCornerTrig, createDumpster unusedInteriorCheck and unusedFarSlopeAngle; clutter-geometry colorArray writes left unmarked as write-through-alias false positives per the WP10 review precedent; poseMatrixScratch already carried its marker. Gates: game-fidelity --unrenamed src/game/props/ prints nothing; npm run check:fidelity exit 0; npm run lint 0 errors 0 warnings (36 pre-existing infos); npm run check exit 0 (build ok, vitest 246 passed 1 skipped, playwright 10 passed incl. render stats); no-refresh diff vs e033610 empty. Owner playtest: waived under the blanket waiver in the WP Activity Log (owner words verbatim: give playtest waiver to all tasks I will playtest at the end; scope WP01-WP18, final playtest in WP19) - carried forward, not re-asked."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 871845,
