@@ -793,7 +793,9 @@ export function buildGlovedHand(handSpec) {
       ],
       profileStations = [0.1415, 0.143, 0.157, 0.1582, 0.1662, 0.1674, 0.181, 0.1825],
       ringStations = profileStations.slice(),
-      extraRingCount = Math.ceil((sleeveEnd - 0.074) / 0.0052);
+      // Ring spacing along the sleeve in hand space. The rifle keeps the default; a hand built for a scaled
+      // group (the pistol's) passes a wider step so its sleeve keeps the rifle's on-screen ring density.
+      extraRingCount = Math.ceil((sleeveEnd - 0.074) / (handSpec.sleeveRingStep || 0.0052));
     for (let ringIndex = 0; ringIndex <= extraRingCount; ringIndex++) {
       let ringStation = 0.074 + ((sleeveEnd - 0.074) * ringIndex) / extraRingCount;
       profileStations.some((existingStation) => Math.abs(existingStation - ringStation) < 0.0016) ||

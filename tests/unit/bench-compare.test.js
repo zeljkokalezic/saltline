@@ -93,6 +93,42 @@ describe('parseArgs — --baseline', () => {
   });
 });
 
+describe('parseArgs — --query', () => {
+  it('stores the pairs unchanged for a single pair and for several', () => {
+    expect(parseArgs(['--query', 'benchswitch=1']).query).toBe('benchswitch=1');
+    expect(parseArgs(['--query', 'benchswitch=1&seed=4207']).query).toBe('benchswitch=1&seed=4207');
+  });
+
+  it('accepts an empty value and dotted or dashed keys', () => {
+    expect(parseArgs(['--query', 'bench=']).query).toBe('bench=');
+    expect(parseArgs(['--query', 'bench-switch=1']).query).toBe('bench-switch=1');
+  });
+
+  it('leaves the option out of the defaults', () => {
+    expect(parseArgs([]).query).toBeUndefined();
+  });
+
+  it('rejects a leading ? or &, a missing value and a non-pair', () => {
+    expect(() => parseArgs(['--query', '?benchswitch=1'])).toThrow(/not "\?k=v"/);
+    expect(() => parseArgs(['--query', '&benchswitch=1'])).toThrow(/not "\?k=v"/);
+    expect(() => parseArgs(['--query'])).toThrow(/needs k=v pairs/);
+    expect(() => parseArgs(['--query', 'benchswitch'])).toThrow(UsageError);
+    expect(() => parseArgs(['--query', 'benchswitch=1&seed'])).toThrow(/only k=v pairs/);
+    expect(() => parseArgs(['--query', 'bench switch=1'])).toThrow(UsageError);
+    expect(() => parseArgs(['--query', 'a=1#frag'])).toThrow(UsageError);
+    expect(() => parseArgs(['--query', 'a=1?b=2'])).toThrow(UsageError);
+    expect(() => parseArgs(['--query', '=1'])).toThrow(UsageError);
+  });
+
+  it('still parses the other options around it', () => {
+    expect(parseArgs(['--smoke', '--baseline', './dist-base', '--query', 'benchswitch=1'])).toMatchObject({
+      smoke: true,
+      baselineDir: resolve('./dist-base'),
+      query: 'benchswitch=1',
+    });
+  });
+});
+
 describe('resolveBaseline', () => {
   it('accepts a directory containing index.html and returns its absolute path', async () => {
     const dir = await scratchDir();

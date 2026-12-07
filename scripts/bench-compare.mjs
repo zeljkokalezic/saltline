@@ -12,6 +12,7 @@
 //   --runs <n>         runs per target, alternating capture/build (default 3; smoke 1)
 //   --seconds <s>      seconds to let bench mode run after ready (default 35; smoke 6)
 //   --baseline <dir>   compare <dir> (a built site, e.g. the pre-mission dist/) against dist/ instead of the capture
+//   --query <k=v…>     extra bench parameters appended to the URL (`?bench=1&<query>`), e.g. --query benchswitch=1
 //   --smoke            headless SwiftShader harness check; prints no PASS/FAIL verdict
 //   --keep             keep the temp dir (captured page + bench-report.json) and print its path
 //   --port-base <p>    capture is served on <p>, build on <p>+1 (default 4310)
@@ -54,7 +55,9 @@ const BASELINE_TARGETS = ['baseline', 'build'];
 const BASELINE_HINT = '--baseline <dir> must be a built site containing index.html, for example the pre-mission dist/';
 const COMMIT_UNKNOWN = 'commit unknown';
 
-const USAGE = `usage: node scripts/bench-compare.mjs [--runs <n>] [--seconds <s>] [--baseline <dir>] [--smoke] [--keep] [--port-base <p>]`;
+const USAGE = `usage: node scripts/bench-compare.mjs [--runs <n>] [--seconds <s>] [--baseline <dir>] [--query <k=v[&k=v…]>] [--smoke] [--keep] [--port-base <p>]`;
+// A bench query pair: a plain key and a plain value, nothing that could start a fragment or another URL.
+const QUERY_PAIR_PATTERN = /^[A-Za-z0-9_.-]+=[A-Za-z0-9_.-]*$/;
 
 export class UsageError extends Error {}
 
@@ -68,6 +71,21 @@ function positiveNumber(flag, raw, { integer = false } = {}) {
   return n;
 }
 
+/**
+ * Validate `--query <k=v[&k=v…]>`, the extra parameters appended to the bench URL (`?bench=1&<query>`).
+ * A leading `?` or `&`, or anything that is not a `k=v` pair, is a usage error: the value is pasted into a
+ * URL, so it must not be able to start a fragment or carry another URL.
+ */
+export function parseQueryPairs(raw) {
+  if (raw === undefined || raw.startsWith('--') || !raw.trim())
+    throw new UsageError(`--query needs k=v pairs, got ${raw ?? 'nothing'}`);
+  if (raw.startsWith('?') || raw.startsWith('&'))
+    throw new UsageError('--query takes the pairs themselves, not "?k=v" or "&k=v"');
+  if (!raw.split('&').every((pair) => QUERY_PAIR_PATTERN.test(pair)))
+    throw new UsageError(`--query takes only k=v pairs joined by "&", got "${raw}"`);
+  return raw;
+}
+
 export function parseArgs(argv) {
   const opts = {
     runs: undefined,
@@ -77,6 +95,7 @@ export function parseArgs(argv) {
     portBase: 4310,
     help: false,
     baselineDir: undefined,
+    query: undefined,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -90,7 +109,8 @@ export function parseArgs(argv) {
       if (raw === undefined || raw.startsWith('--') || !raw.trim())
         throw new UsageError(`--baseline needs a directory, got ${raw ?? 'nothing'}`);
       opts.baselineDir = resolve(raw);
-    } else if (arg === '--port-base') {
+    } else if (arg === '--query') opts.query = parseQueryPairs(argv[++i]);
+    else if (arg === '--port-base') {
       opts.portBase = positiveNumber(arg, argv[++i], { integer: true });
       if (opts.portBase + 1 > 65535) throw new UsageError('--port-base must leave room for two ports (<= 65534)');
     } else throw new UsageError(`unknown argument ${arg}`);
@@ -253,7 +273,7 @@ export function runOrder(runs, targets = TARGETS) {
   return order;
 }
 
-async function benchRun(browser, { target, run, url, seconds, minBenchSeconds }) {
+async function benchRun(browser, { target, run, url, seconds, minBenchSeconds, query }) {
   const base = { target, run, url };
   const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1 });
   try {
@@ -263,7 +283,7 @@ async function benchRun(browser, { target, run, url, seconds, minBenchSeconds })
       (route) => route.abort(),
     );
     const page = await context.newPage();
-    await page.goto(`${url}${BENCH_QUERY}`, { waitUntil: 'commit' });
+    await page.goto(`${url}${BENCH_QUERY}${query ? `&${query}` : ''}`, { waitUntil: 'commit' });
     let readyMs;
     try {
       // performance.now() is measured from navigation start; same method for both targets.
@@ -515,7 +535,11 @@ async function main(argv) {
     });
 
     const mode = opts.smoke ? 'smoke (headless SwiftShader)' : 'headed';
-    console.log(`bench-compare: ${mode}, ${opts.runs} run(s) per target, ${opts.seconds} s each, ${compared} vs dist/`);
+    console.log(
+      `bench-compare: ${mode}, ${opts.runs} run(s) per target, ${opts.seconds} s each, ${compared} vs dist/${
+        opts.query ? `, query ${opts.query}` : ''
+      }`,
+    );
     const pad = Math.max(...targets.map((t) => t.length)); // 7 for capture/build, 8 with a baseline
     const runs = [];
     for (const [i, step] of runOrder(opts.runs, targets).entries()) {
@@ -527,6 +551,7 @@ async function main(argv) {
         url: urls[step.target],
         seconds: opts.seconds,
         minBenchSeconds,
+        query: opts.query,
       });
       if (res.interrupted) return EXIT_INVALID; // the signal handler is cleaning up and exiting
       runs.push(r);
@@ -546,7 +571,7 @@ async function main(argv) {
       mode: opts.smoke ? 'smoke' : 'real',
       captureCommit: DEFAULT_COMMIT,
       ...(baseline ? { baselineDir: baseline.dir, baselineCommit: baseline.commit } : {}),
-      options: { runs: opts.runs, seconds: opts.seconds, portBase: opts.portBase },
+      options: { runs: opts.runs, seconds: opts.seconds, portBase: opts.portBase, query: opts.query ?? null },
       runs,
       summary: { ...summaryOut, exitCode },
     };

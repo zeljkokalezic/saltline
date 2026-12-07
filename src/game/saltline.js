@@ -16,7 +16,7 @@ import { createEffects } from './render/create-effects.js';
 import { createAudio } from './audio/audio-engine.js';
 import { createInput } from './input/input.js';
 import { createCombat, createPlayer } from './player/player.js';
-import { createWeaponViewmodel } from './weapons/weapon-viewmodel.js';
+import { createWeaponArsenal } from './weapons/weapon-arsenal.js';
 import { createEnemies } from './actors/create-enemies.js';
 import { createHud } from './ui/hud.js';
 import { createGame } from './core/game.js';
@@ -252,7 +252,7 @@ async function bootGame() {
     game.player = createPlayer(game);
     game.combat = createCombat(game);
     await updateBootProgress('Checking the rifle', 0.74);
-    await loadSubsystem('weapon', 'weapon', () => createWeaponViewmodel(game));
+    await loadSubsystem('weapon', 'weapon', () => createWeaponArsenal(game));
     await updateBootProgress('Waking the Harbormaster', 0.82);
     await loadSubsystem('enemies', 'enemies', () => createEnemies(game));
     await loadSubsystem('hud', 'hud', () => createHud(game));

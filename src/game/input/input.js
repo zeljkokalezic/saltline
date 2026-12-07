@@ -12,13 +12,14 @@ var keyboardActionBindings = {
     ControlRight: 'crouch',
     KeyR: 'reload',
     KeyE: 'interact',
+    Digit1: 'weapon1',
+    Digit2: 'weapon2',
     // No effect today: Melee input (F, V, middle button, RB, R3); nothing reads it (kept by DM-01M961YTJ7TJ050C6307VR302Z; removal is a later decision).
     KeyF: 'melee',
     KeyV: 'melee',
     Escape: 'pause',
     KeyP: 'pause',
-    // No effect today: Q is bound to an action nothing reads (kept by DM-01M961YTJ7TJ050C6307VR302Z; removal is a later decision).
-    KeyQ: 'alt',
+    KeyQ: 'switch',
     Enter: 'fire',
     NumpadEnter: 'fire',
     ArrowLeft: 'turnL',
@@ -35,6 +36,12 @@ var keyboardActionBindings = {
   keyboardTurnRadiansPerSecond = 2.1,
   gamepadLookGain = 3,
   touchStickRadiusPixels = 58,
+  weaponRequestCapacity = 8,
+  // Weapon-switch actions and the request each appends to input.weaponRequests (contract: contracts/input-bindings.md).
+  weaponRequestKinds = { weapon1: 'rifle', weapon2: 'pistol', switch: 'toggle' },
+  // Pixel-mode wheel: each wheelNotchPixels of |deltaY| is one notch; the accumulator resets after wheelIdleResetMs quiet.
+  wheelNotchPixels = 50,
+  wheelIdleResetMs = 200,
   alwaysActiveActions = { pause: 1 };
 export function createInput(game) {
   let viewElement = (game.renderer && game.renderer.domElement) || document.getElementById('view'),
@@ -63,6 +70,8 @@ export function createInput(game) {
       sensitivity: 1,
       invertY: false,
       mode: 'lock',
+      weaponRequests: new Array(weaponRequestCapacity).fill(null),
+      weaponRequestCount: 0,
       down(action) {
         return heldActions.has(action) && (gameplayEnabled || alwaysActiveActions[action] === 1);
       },
@@ -118,6 +127,9 @@ export function createInput(game) {
     if (held) {
       if (deviceSet.has(action)) return;
       deviceSet.add(action);
+      // Weapon switch uses this per-device press edge, not the global heldActions edge: pressing LB while
+      // Q is still held must still count, and the global edge would swallow it.
+      appendWeaponRequest(weaponRequestKinds[action]);
       heldActions.has(action) || (heldActions.add(action), pressedActions.add(action));
     } else {
       if (!deviceSet.delete(action)) return;
@@ -131,9 +143,15 @@ export function createInput(game) {
       }
     }
   }
+  function appendWeaponRequest(kind) {
+    if (!kind || !gameplayEnabled || state.weaponRequestCount >= weaponRequestCapacity) return;
+    state.weaponRequests[state.weaponRequestCount] = kind;
+    state.weaponRequestCount += 1;
+  }
   function clearAllInputs() {
     for (let deviceName in actionSources) actionSources[deviceName].clear();
     heldActions.clear();
+    state.weaponRequestCount = 0;
     mouseButtonMask = 0;
     adsToggled = false;
     if (touchControls) {
@@ -201,6 +219,29 @@ export function createInput(game) {
       state.look.dy += movementY * mouseLookRadiansPerPixel * state.sensitivity * (state.invertY ? -1 : 1);
     }
   });
+  // Wheel switching works with or without pointer lock (the drag fallback never locks), so state.locked is not checked.
+  let wheelPixels = 0,
+    wheelLastTime = 0;
+  function onWheel(wheelEvent) {
+    // Outside gameplay the page keeps its normal wheel scrolling; menus are unaffected.
+    if (!gameplayEnabled) return;
+    wheelEvent.preventDefault();
+    let deltaY = wheelEvent.deltaY;
+    if (deltaY === 0) return;
+    if (wheelEvent.deltaMode) {
+      appendWeaponRequest('toggle');
+      return;
+    }
+    let now = performance.now();
+    if (now - wheelLastTime > wheelIdleResetMs) wheelPixels = 0;
+    wheelLastTime = now;
+    wheelPixels += Math.abs(deltaY);
+    while (wheelPixels >= wheelNotchPixels) {
+      wheelPixels -= wheelNotchPixels;
+      appendWeaponRequest('toggle');
+    }
+  }
+  addEventListener('wheel', onWheel, { passive: false });
   document.addEventListener('pointerlockchange', () => {
     if (((state.locked = document.pointerLockElement === viewElement), state.locked)) {
       everLocked = true;
@@ -275,7 +316,7 @@ export function createInput(game) {
     let touchRoot = document.createElement('div');
     touchRoot.className = 'touch';
     touchRoot.innerHTML =
-      '<div class="t-stick"><i class="t-ring"></i><i class="t-nub"></i></div><button class="t-btn t-fire" data-a="fire" aria-label="Fire"><span>FIRE</span></button><button class="t-btn t-ads" data-a="ads" aria-label="Aim"><span>AIM</span></button><button class="t-btn t-reload" data-a="reload" aria-label="Reload"><span>RLD</span></button><button class="t-btn t-jump" data-a="jump" aria-label="Jump"><span>JUMP</span></button><button class="t-btn t-interact" data-a="interact" aria-label="Interact"><span>USE</span></button><button class="t-btn t-pause" data-a="pause" aria-label="Pause"><span>II</span></button>';
+      '<div class="t-stick"><i class="t-ring"></i><i class="t-nub"></i></div><button class="t-btn t-fire" data-a="fire" aria-label="Fire"><span>FIRE</span></button><button class="t-btn t-ads" data-a="ads" aria-label="Aim"><span>AIM</span></button><button class="t-btn t-reload" data-a="reload" aria-label="Reload"><span>RLD</span></button><button class="t-btn t-jump" data-a="jump" aria-label="Jump"><span>JUMP</span></button><button class="t-btn t-interact" data-a="interact" aria-label="Interact"><span>USE</span></button><button class="t-btn t-pause" data-a="pause" aria-label="Pause"><span>II</span></button><button class="t-btn t-swap" data-a="switch" aria-label="Switch weapon" style="width:54px;height:54px;right:calc(96px + var(--sar));bottom:calc(196px + var(--sab))"><span>SWAP</span></button>';
     uiElement.appendChild(touchRoot);
     let findElement = (selector) => touchRoot.querySelector(selector),
       controls = {
@@ -286,6 +327,7 @@ export function createInput(game) {
           fire: findElement('.t-fire'),
           ads: findElement('.t-ads'),
           reload: findElement('.t-reload'),
+          switch: findElement('.t-swap'),
           jump: findElement('.t-jump'),
           interact: findElement('.t-interact'),
           pause: findElement('.t-pause'),
@@ -447,6 +489,7 @@ export function createInput(game) {
       1: 'crouch',
       2: 'reload',
       3: 'interact',
+      4: 'switch',
       // No effect today: Melee input (F, V, middle button, RB, R3); nothing reads it (kept by DM-01M961YTJ7TJ050C6307VR302Z; removal is a later decision).
       5: 'melee',
       6: 'ads',
@@ -553,6 +596,7 @@ export function createInput(game) {
   }
   function endFrame() {
     pressedActions.clear();
+    state.weaponRequestCount = 0;
     state.look.dx = 0;
     state.look.dy = 0;
   }

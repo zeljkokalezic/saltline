@@ -388,6 +388,62 @@ export function rifleShotSound(sampleRate, random, variant) {
     tanhSaturateBuffer(scaleBuffer(buffer, 0.46), 1.5)
   );
 }
+export function pistolShotSound(sampleRate, random, variant) {
+  let pitchFactor = [1, 0.96, 1.04, 0.98][variant & 3],
+    brightnessFactor = [1, 1.15, 0.88, 1.06][variant & 3],
+    buffer = allocateAudioSamples(sampleRate, 0.26);
+  mixBufferAt(
+    buffer,
+    createFilteredNoiseBurst(sampleRate, random, 0.008, 0.0008, { hp: 3800 * brightnessFactor }),
+    0,
+    2.8,
+    sampleRate,
+  );
+  mixBufferAt(
+    buffer,
+    createFilteredNoiseBurst(sampleRate, random, 0.04, 0.0035, { hp: 1e3, lp: 9500 }),
+    2e-4,
+    1.3,
+    sampleRate,
+  );
+  mixBufferAt(
+    buffer,
+    createSineSweep(sampleRate, 0.055, 250 * pitchFactor, 95 * pitchFactor, 0.012, 0.016, 8e-4),
+    0,
+    0.5,
+    sampleRate,
+  );
+  mixBufferAt(
+    buffer,
+    createFilteredNoiseBurst(sampleRate, random, 0.065, 0.016, {
+      hp: 750 * pitchFactor,
+      lp: 5400 * pitchFactor * brightnessFactor,
+      att: 9e-4,
+    }),
+    0,
+    0.8,
+    sampleRate,
+  );
+  return (
+    mixBufferAt(
+      buffer,
+      createDecayingPartials(
+        sampleRate,
+        0.035,
+        [
+          [3150 * pitchFactor, 0.005, 1],
+          [4900 * pitchFactor, 0.004, 0.6],
+          [1250 * pitchFactor, 0.009, 0.45],
+        ],
+        random,
+      ),
+      0.003,
+      0.32,
+      sampleRate,
+    ),
+    tanhSaturateBuffer(scaleBuffer(buffer, 0.5), 1.4)
+  );
+}
 export function rifleTailOutSound(sampleRate, random, isRight) {
   let buildChannel = (channelRandom) => {
       let random = createAudioRandom(channelRandom),

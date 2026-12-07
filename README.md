@@ -10,10 +10,11 @@ This repository is a small Vite project around the original game. The game is
 a set of hand-maintained ES modules (`src/game/`), de-minified from the
 generated module by the readable-game-modules mission; they import three.js
 from npm and are bundled at build time. The page shell and stylesheet are
-separate files so changes to them show up as small diffs. The fidelity check
-([`npm run check:fidelity`](#the-fidelity-check)) proves the source still
-equals the original game apart from names, formatting, module layout and five
-listed syntax rewrites. See [The game source](#the-game-source).
+separate files so changes to them show up as small diffs. A fidelity check
+proved the source equals the original game apart from names, formatting,
+module layout and five listed syntax rewrites; it is retired, and its bug
+checks live on as four Biome lint rules. See [The game
+source](#the-game-source) and [The fidelity check (retired)](#the-fidelity-check-retired).
 
 Around that captured game sits a behaviour safety net: boot checks, screenshot
 scenes, recorded gameplay replays and a render-stats check that fail when the
@@ -68,18 +69,17 @@ In a new shell, run `nvm use` in the repo root before any `npm` command.
 | `npm run dev` | Starts the Vite dev server. Open the printed URL to play. |
 | `npm run build` | Builds the static site into `dist/`. |
 | `npm run preview` | Serves `dist/` locally. Run `npm run build` first. |
-| `npm test` | Vitest run: the fidelity tests (stylesheet byte-identical to the capture, page shell), the game-fidelity mutation suite, the binding-name gate, the build-output tests (one three.js copy, size budget, exact pin), the generator's record tests, the restructure-script tests, the pure game-helper tests and the `compare.js` / benchmark unit tests. |
+| `npm test` | Vitest run: the fidelity tests (stylesheet byte-identical to the capture, page shell), the binding-name gate, the lint-rule tests (the four bug-check rules), the build-output tests (one three.js copy, size budget, exact pin), the generator's record tests, the restructure-script tests, the pure game-helper tests, the weapon-switching unit tests (the switch rules and the pistol shot sound) and the `compare.js` / benchmark unit tests. |
 | `npm run lint` | `biome check --error-on-warnings` on owned code, the game source included. Exit 0 when formatting and lint are clean; warnings fail the run. Never touches excluded paths. |
 | `npm run format` | `biome check --write` on owned code. Rewrites only owned code. |
 | `npm run check:boot` | Build, then the Playwright `boot` project: site root, `/saltline/` sub-path, and a broken-script test that must fail. |
 | `npm run check:visual` | Build, then the Playwright `visual` project: all four screenshot scenes match their references within tolerance. |
 | `npm run check:replay` | Build, then the Playwright `replay` project: both gameplay replays match their recorded expectations. |
-| `npm run check` | `vite build && npm run lint && vitest run && playwright test` (all four projects). **The handoff gate**: the one command to run before handing off any change. The fidelity check runs inside it, as a Vitest test. |
-| `npm run check:fidelity` | The game fidelity check on its own (`node scripts/game-fidelity.mjs`): the game source equals the pinned reference apart from names, formatting, module layout and the five listed rewrites. See [The fidelity check](#the-fidelity-check). |
+| `npm run check` | `vite build && npm run lint && vitest run && playwright test` (all five projects). **The handoff gate**: the one command to run before handing off any change. The bug checks run inside it, through lint. |
 | `npm run test:refresh` | Build, then the visual and replay projects with reference/expectation update. The **only** way screenshot references and replay expectations are created or changed. Stats are never refreshed by it. |
 | `npm run bench` | Builds, then compares frame times of the capture and the build in a visible browser on your GPU. Owner-run. `npm run bench -- --baseline <dir>` compares against another built site (for example the pre-mission `dist/`) instead of the capture. |
 
-The four Playwright projects (`boot`, `visual`, `replay`, `stats`) share one
+The five Playwright projects (`boot`, `visual`, `replay`, `stats`, `weapons`) share one
 configuration: headless Chromium with software WebGL (SwiftShader), 1280×720,
 device pixel ratio 1, Google Fonts blocked. A normal run never updates
 snapshots.
@@ -104,8 +104,8 @@ npm run check
 ```
 
 It must exit 0. It builds, lints with Biome (warnings fail), runs the Vitest
-unit tests, and runs all four Playwright projects (boot, visual, replay,
-stats).
+unit tests, and runs all five Playwright projects (boot, visual, replay,
+stats, weapons).
 
 The boot check uses software WebGL (SwiftShader) and takes about 40 seconds;
 it needs ports 4173 and 4174, so stop any running `npm run preview` first. It
@@ -136,8 +136,15 @@ animation frame at several screen sizes, and show the owner captures.
   (`Esc` or `P`) offers Resume, Settings, Controls and Restart mission.
 - **Controls**: every row of the controls table below works except Melee,
   including mouse capture and the mouse-look fallback. Melee (`F`, `V`, middle
-  button, `RB`, `R3`) and `Q` do nothing. The original behaves the same way, so
+  button, `RB`, `R3`) do nothing. The original behaves the same way, so
   this is expected and not caused by the restructure.
+- **Weapons**: switch with `1`, `2`, `Q`, one mouse-wheel notch up or down, LB
+  or SWAP; `1` with the rifle drawn does nothing. The pistol fires one shot per
+  click, has its own 12 + 48 rounds, hits harder than the rifle and has its own
+  sound. Switching mid-reload loses no rounds; emptying the rifle completely and
+  then pulling the trigger draws the pistol; Restart refills both and draws the
+  rifle; switching does nothing on the title screen or while paused. The touch
+  SWAP button fits inside the screen's safe areas.
 - **Settings**: change quality, mouse sensitivity, invert Y, volume and field
   of view, then reload; the values persist.
 - **A full round**: cut all three relays, reach the boat, see the debrief.
@@ -188,9 +195,20 @@ The report then shows `baseline` and `build` rows (median and p99 frame time,
 time to ready) with the deltas computed against the baseline, and names the
 directory and the commit it was built from. Same validity rules and exit codes.
 
+`--query <k=v[&k=v…]>` appends extra parameters to the benchmark URL
+(`?bench=1&<query>`), so both pages run with the same variant. The weapon
+switching variant draws the P-12 pistol and switches weapons every 2 seconds:
+
+```bash
+npm run bench -- --baseline ../saltline-base/dist --query benchswitch=1
+```
+
+Developer-only: it measures the switching path, not the shipped default. Pairs
+must be plain `k=v`; a leading `?` or `&` is rejected.
+
 ## The safety net
 
-Four kinds of check, each answering a different question. All four run under
+Five kinds of check, each answering a different question. All five run under
 `npm run check`.
 
 ### Boot (`tests/e2e/boot.spec.js`)
@@ -302,6 +320,32 @@ only by an explicit `STATS_REFRESH=1` run (see
 [Refreshing references and expectations](#refreshing-references-and-expectations));
 `npm run test:refresh` never refreshes it.
 
+### Weapons (`tests/e2e/weapons.spec.js`)
+
+Do the weapon-switching rules hold in the real game? The `weapons` project (run
+alone with `npx playwright test --project weapons`) drives the production build
+through the frame driver and asserts on real state: `window.__G.weapon.arsenal`
+(the drawn weapon, the draw progress and both weapons' counts) plus a log of
+`weapon:fire`, `weapon:switch` and `weapon:reload` events and of the damage each
+shot requests. Nothing is mocked and no reference file is written.
+
+It covers the pistol (drawn with `2`, one shot on a held trigger, one shot per
+spaced tap, the 6 shots/s cap, 34 damage against the rifle's 26, its own
+reserve on reload); every switching input (`1`, `2`, `Q`, wheel up and down),
+the no-op cases (`1` with the rifle out, paused, title screen), the SC-002 draw
+limits (0.5 s pistol, 0.8 s rifle, in frames), no shot during a draw, reload
+cancel with no rounds lost; per-weapon counts, the auto-switch and its three
+negative cases, the restart refill, and 20 switches with the trigger held losing
+no rounds apart from shots fired; and the touch SWAP button's placement and
+tap at 1280×720 and 640×360. The last test records the pistol-drawn
+`render.stats()` as evidence (SALT-003) without comparing it to the rifle
+fixture.
+
+Fire is `Enter`, the same as in the replays: synthetic mouse buttons do nothing
+without pointer lock. Timing is counted in frames at a fixed `dt` of 1/60, never
+in wall time. The driver's `input()` gained a `wheel` type for the wheel
+bindings; the snapshot shape and the replay files are unchanged.
+
 ### Reading a failure
 
 - **Screenshot failure**: Playwright writes `actual`, `expected` and `diff`
@@ -317,8 +361,8 @@ A failing check is a finding about the build, not something to retry away:
 
 ## The game source
 
-The game lives in `src/game/` as **35 hand-maintained ES modules**: the entry
-`src/game/saltline.js` plus 34 subsystem modules in ten area directories. The
+The game lives in `src/game/` as **39 hand-maintained ES modules**: the entry
+`src/game/saltline.js` plus 38 subsystem modules in ten area directories. The
 modules were de-minified from the generated module of the readable-game-modules
 mission; the entry is a header comment, its imports in evaluation order, then
 the boot statements (the `window.__*` hooks and the boot call).
@@ -331,16 +375,16 @@ the boot statements (the `window.__*` hooks and the boot call).
   `import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';`
   named relative imports (imported name equals exported name, no `as`), and
   `export function` / `export var/let/const` / `export class`. No default
-  exports, export lists, re-exports or dynamic imports — anything else is a
-  `module-form` fidelity finding.
-- A top-level binding is written only in the module that declares it
-  (cross-module writes are findings).
-- Import order **is** evaluation order: the fidelity check links the modules
-  in source order, and reordering an import changes which module runs first.
-  `npm run check:fidelity` catches a wrong order, a stray write or a
-  behaviour change; `npm run check` runs it.
-- Behaviour changes are out of scope for a readability edit: any change the
-  fidelity check flags is a defect, not something to refresh away.
+  exports, export lists, re-exports or dynamic imports — anything else the
+  retired fidelity check flagged as a `module-form` finding.
+- A top-level binding is written only in the module that declares it; a write
+  to an imported binding is a `noImportAssign` lint error (a TypeError at run
+  time).
+- Import order **is** evaluation order: the modules are linked in source
+  order, and reordering an import changes which module runs first. A wrong
+  order shows up in the boot and replay checks; `npm run check` runs them.
+- Behaviour changes are out of scope for a readability edit: they are defects,
+  not something to refresh away — the safety net fails on them.
 
 ### The modules
 
@@ -375,13 +419,17 @@ Grouped by area; each module's first line comment says the same.
 | player | `player/player.js` | player tuning, `createPlayer` and `createCombat` |
 | weapons | `weapons/viewmodel-geometry.js` | weapon module: rifle viewmodel geometry helpers |
 | weapons | `weapons/gloved-hands.js` | gloved-hand builders, markings atlas, reflex sight and muzzle flash |
-| weapons | `weapons/weapon-viewmodel.js` | rifle surface shaders, weapon tuning, springs, `createWeaponViewmodel` and `showcaseWeapon` |
+| weapons | `weapons/weapon-viewmodel.js` | rifle surface shaders, weapon tuning, springs, `createWeaponViewmodel` and `showcaseWeapon`; `cancelReload` / `setFireBlocked` hooks used by the arsenal |
+| weapons | `weapons/weapon-arsenal.js` | `game.weapon` facade: forwards to the drawn weapon, applies switches, draw pose, `weapon:switch` event, `benchswitch` bench variant |
+| weapons | `weapons/weapon-switch-state.js` | pure weapon-switching rules (drawn weapon, draw timer, auto-switch); no three.js; unit-tested by `tests/unit/weapon-switch-state.test.js` |
+| weapons | `weapons/pistol-viewmodel.js` | the P-12 pistol: semi-automatic fire, ammunition, reload, aim, own seeded RNG |
+| weapons | `weapons/pistol-geometry.js` | procedural pistol model |
 | ui | `ui/hud.js` | compass tape and prompt ring, `createHudElement` and `createHud` |
 | ui | `ui/menus.js` | settings storage, saved settings, controls markup and `createMenuScreens` |
-| audio | `audio/sound-generators.js` | audio synthesis DSL and sound-bank generators |
+| audio | `audio/sound-generators.js` | audio synthesis DSL and sound-bank generators, including `pistolShotSound` (the pistol's shorter, brighter report) |
 | audio | `audio/music.js` | music voices and loops, objective sounds and impulse responses |
-| audio | `audio/audio-engine.js` | sound bank, sample-rate presets, render pipeline, `createAudio` and `createAudioEngine` |
-| input | `input/input.js` | keyboard action bindings, look sensitivity and `createInput` |
+| audio | `audio/audio-engine.js` | sound bank (incl. boot-generated `pistol_shot`), sample-rate presets, render pipeline, `createAudio` and `createAudioEngine`; `weapon:fire` routes to `pistol_shot` when the payload carries `weapon: 'pistol'`, otherwise the rifle path |
+| input | `input/input.js` | keyboard, mouse-wheel, touch and gamepad action bindings, weapon-switch requests (`input.weaponRequests`), look sensitivity and `createInput` |
 
 The module boundaries follow the original source-module boundaries recovered
 from the bundle; `scripts/restructure/layout.json` is the committed record of
@@ -393,10 +441,11 @@ the split (each module's statement range and `covers` string).
 module was first derived** from the capture (`c27501f`): the captured game
 script with the embedded three.js cut out, every reference to it renamed to
 `THREE.*`, and `three` plus `mergeGeometries` imported from npm. It still
-produces the fidelity check's **reference**: `loadReference()` re-derives the
-generated module in memory from the capture and pins it against
-`tests/fixtures/game-reference.json` by SHA-256, so a changed capture or
-generator fails the check (exit 2) instead of silently re-basing it.
+produces the fidelity check's **reference** (kept as the record):
+`loadReference()` re-derives the generated module in memory from the capture
+and pins it against `tests/fixtures/game-reference.json` by SHA-256, so a
+changed capture or generator fails the reference-chain tests of
+`tests/unit/game-fidelity.test.js` instead of silently re-basing it.
 `node scripts/derive-game-module.mjs --check` still proves the derivation is
 reproducible. It no longer produces game source.
 
@@ -407,43 +456,60 @@ driven by `layout.json`). Each script refuses rather than guesses, and runs
 the fidelity check at the end. Name maps are kept in scratch space, not
 committed.
 
-### The fidelity check
+### The fidelity check (retired)
 
-`npm run check:fidelity` (`node scripts/game-fidelity.mjs`) proves the game
-source is **alpha-equivalent** to the pinned reference: same statements in the
+The fidelity check (`node scripts/game-fidelity.mjs`) **proved** the game
+source was **alpha-equivalent** to the pinned reference: same statements in the
 same order, same functions, same literals, operators, property keys and
 declaration kinds — apart from binding names, formatting, comments, module
 layout and the five listed syntax rewrites (`!0`/`!1` → `true`/`false`,
 `void 0` → `undefined`, sequence statements spliced, `a && b;` → `if (a)
 {b}`, statement conditionals → `if`/`else`). `var`/`let`/`const`, `||`
-statements, optional chaining and template structure must match exactly and
-are never rewritten.
+statements, optional chaining and template structure had to match exactly and
+were never rewritten.
 
-A finding names its place in the game source:
+A finding named its place in the game source:
 
 ```
 src/game/player/player.js:212:9  literal  expected 0.85, got 0.8 (reference offset 401233)
 ```
 
-The kinds are `literal`, `operator`, `property-key`, `declaration-kind`,
+The kinds were `literal`, `operator`, `property-key`, `declaration-kind`,
 `node-type`, `order`, `missing`, `extra`, `binding-map`, `free-name`,
 `cross-module-write`, `module-form`, `listed-form-left` and the two name
-kinds (`unrenamed`, `kept-conventional`). Fix the code; **never change the
-reference fixture**. The check also runs inside `npm run check`, as the
-identity case of `tests/unit/game-fidelity.test.js` (whose mutation tests pin
-that the check really catches a changed constant, operator, name capture and
-so on).
+kinds (`unrenamed`, `kept-conventional`).
 
-**Retirement rule**: the first mission that changes gameplay on purpose must
-retire or re-base this check as an explicit, recorded decision — the check
-compares against a pre-change reference and cannot pass a deliberate
-behaviour change.
+**Retirement note**: the weapon-switching mission retired the real-source
+comparison by the owner's decision
+DM-01M98MQ5YWTQBWHP2FG5VVMYYE (which supersedes the re-pin plan
+DM-01M97Z4Y65683JHP7Z9ABQH305; the pause during the mission was
+DM-01M97Z8SVBGXVST777S1NF1QFW, closing the SALT-008 exception). Why there is
+no re-pin: once gameplay changes on purpose, a reference re-derived from the
+source can only show that the source equals itself as of the last re-pin, and
+the check would be paused during exactly the work it is meant to guard. Kept
+as the record: `scripts/game-fidelity.mjs`, `scripts/derive-game-module.mjs`,
+the reference fixture
+(`tests/fixtures/game-reference.json`), the kept-names records and the
+synthetic-source tests of `tests/unit/game-fidelity.test.js` and
+`tests/unit/binding-names.test.js`. The binding-name gate stays, rewritten to
+need no reference (see [Binding names](#binding-names)).
+
+**Bug checks**: the check's genuine bug detectors did not need a reference,
+and four Biome rules cover them for every linted file (`biome.json`,
+`npm run lint`): `noImportAssign` (a write to an imported binding — a
+TypeError at run time), `noUndeclaredVariables` (a ReferenceError),
+`noUnresolvedImports` (an import of an export that does not exist) and
+`noConstAssign` (a reassignment of a `const` — a TypeError).
+`tests/unit/lint-rules.test.js` pins the four rules in the config and proves
+each one catches its bug.
 
 ### Lint exceptions for the game source
 
 Biome formats and lints the game source (`src/game/**` is in
 `biome.json`'s `files.includes`), with an `overrides` entry that turns off
-rules whose safe fixes would change the code the fidelity check compares.
+rules whose safe fixes would change the code the fidelity check compared. The
+overrides exist because of that retired check; turning them back on — one rule
+at a time, each with a recorded reason — is a planned follow-up mission.
 One line per rule:
 
 | Rule (group) | Why it is off for `src/game/**` |
@@ -472,8 +538,8 @@ destructuring patterns like `{ damage: damage = 28 }` that the naming pass
 left where the minifier had `{ damage: i = 28 }`. Infos do not fail
 `npm run lint` (warnings are fatal, infos are not), so the gate is 0/0. But
 `npm run format` (`biome check --write`) applies their safe fixes and rewrites
-those 42 sites to `{ damage = 28 }`. The rewrite is fidelity-neutral — the
-check reads `{k: k}` and `{k}` as the same property — but it touches game
+those 42 sites to `{ damage = 28 }`. The rewrite was fidelity-neutral — the
+retired check read `{k: k}` and `{k}` as the same property — but it touches game
 source, so applying it is its own recorded cleanup, not something to fold into
 an unrelated change.
 
@@ -486,23 +552,17 @@ Every binding has a descriptive `lowerCamelCase` name (classes
 - the conventional names in `tests/fixtures/conventional-names.json` (at most
   20 entries): `i`, `j`, `k`, `n`, `x`, `y`, `z`, `t`, `dt`, `id`, `a`, `b`,
   `uv`, `gl`;
-- minified names that happen to be on that list, kept only where idiomatic:
-  `i`/`j`/`k` as `for` loop counters are accepted automatically, and any
-  other kept name must be recorded with its role in
-  `tests/fixtures/kept-names/<scope>.json` (today: the lerp interpolation
-  factor `t` in `core.json`, and the edge-turning pointer coordinates `x` and
-  `y` in `input.json`);
 - property names, string contents, shader text, URL setting names,
   `localStorage` keys, element ids/classes and the `window.__*` hooks never
   change — they are part of the game's contract with the browser.
 
-The test fails any binding name of at most two characters that is not on the
-list, any name that is not on the list or recorded, and any stale
-kept-names record. When a later edit renames or removes a kept name, update
-its `kept-names` record (or the reference-mapped binding) so the records stay
-true; the reference is pinned by SHA-256, so a `ref` never moves. Adding to
-`conventional-names.json` is a separate owner decision, not a way to make the
-test pass.
+The test fails any **declared** binding name of two characters or fewer in
+`src/game/**` that is not on the list. Since the fidelity check's retirement
+(WP09) the gate needs no reference, so the kept-names records
+(`tests/fixtures/kept-names/<scope>.json`, with their reference offsets) play
+no part in it — they stay as part of the retired checker's record, exercised
+only by the file's synthetic tests. Adding to `conventional-names.json` is a
+separate owner decision, not a way to make the test pass.
 
 ### The 2,000-line limit
 
@@ -518,7 +578,9 @@ exceptions:
   `audio/sound-generators.js`, `props/yard-clutter.js`. They grew past the
   limit through renames plus formatter reflow, not new code. Recorded
   followup: re-split them along content boundaries, or raise the limit, in a
-  later mission.
+  later mission. The weapon-switching mission then added the pistol shot sound
+  generator to `audio/sound-generators.js` (2,169 lines as of 2026-12-07); the
+  same waiver covers it and the followup stands.
 
 ## Where things are
 
@@ -529,12 +591,14 @@ implements it (verified against the code):
 |---|---|
 | Move | `input/input.js` (bindings); movement physics in `player/player.js` (`createPlayer`) |
 | Look | `input/input.js` (mouse capture, sensitivity, edge-turn fallback, keys); applied to the camera in `player/player.js` |
-| Fire | `input/input.js` (bindings); firing, ammo and shot timing in `weapons/weapon-viewmodel.js`; hits, damage and kill stats in `player/player.js` (`createCombat.playerShot`) |
+| Fire | `input/input.js` (bindings); firing, ammo and shot timing in the drawn weapon's module — `weapons/weapon-viewmodel.js` (rifle) or `weapons/pistol-viewmodel.js` (pistol) — applied through the `game.weapon` facade in `weapons/weapon-arsenal.js`; hits, damage and kill stats in `player/player.js` (`createCombat.playerShot`, shared by both) |
 | Aim | `input/input.js` (bindings); aim smoothing and FOV blend in `player/player.js` |
-| Reload | `input/input.js` (`R`); magazine and reserve handling in `weapons/weapon-viewmodel.js` |
+| Reload | `input/input.js` (`R`); magazine and reserve handling in the drawn weapon's module (`weapons/weapon-viewmodel.js`, `weapons/pistol-viewmodel.js`) |
+| Switch weapon | `input/input.js` (`1`/`2`/`Q` keys, mouse-wheel notches, gamepad LB, touch SWAP → `input.weaponRequests`); applied in `weapons/weapon-arsenal.js` with the pure rules in `weapons/weapon-switch-state.js` |
+| Pistol (P-12) | `weapons/pistol-viewmodel.js` (fire, ammunition, reload, aim); `weapons/pistol-geometry.js` (model); shot sound in `audio/sound-generators.js` (`pistolShotSound`) and `audio/audio-engine.js` (the boot-generated `pistol_shot`, routed from `weapon:fire` when the payload says `weapon: 'pistol'`) |
 | Cut relay | `input/input.js` (hold-`E`/USE/Y binding); relay proximity, cut progress and mission flow in `core/game.js` |
 | Jump, Sprint, Crouch | `input/input.js` (bindings); movement response in `player/player.js` |
-| Melee (`F`, `V`, middle button, `RB`, `R3`) and `Q` | `input/input.js` only, marked `// No effect today:` above each binding — nothing reads them, by design |
+| Melee (`F`, `V`, middle button, `RB`, `R3`) | `input/input.js` only, marked `// No effect today:` above each binding — nothing reads them, by design |
 | Pause | `input/input.js` (bindings); pause handling in `core/game.js`; the menu screens in `ui/menus.js` |
 | Enemy spawning | `actors/create-enemies.js` (spawn tokens, pacing, tuning); rigs in `actors/enemy-rigs.js` and `actors/gull-and-hound.js` |
 | Pause menu and Settings/Controls panels | `ui/menus.js` (`createMenuScreens`) |
@@ -596,7 +660,7 @@ A green commit is therefore **not** a green check. Run the comparisons after
 committing, before handing off:
 
 ```bash
-npm run check              # the full gate: build, lint, unit tests, all four projects
+npm run check              # the full gate: build, lint, unit tests, all five projects
 ```
 
 or a shorter comparison run:
@@ -637,6 +701,7 @@ in the panel, and have not been playtested.
 | Fire | Left button | Hold FIRE, drag to track | RT |
 | Aim | Right button | AIM (toggles) | LT |
 | Reload | `R` | RLD | X |
+| Switch weapon | `1` rifle, `2` pistol; `Q` or one mouse-wheel notch switches | SWAP | LB |
 | Cut relay | Hold `E` | Hold USE at a relay | Y |
 | Jump | `Space` | JUMP | A |
 | Sprint | `Shift` | Push the stick fully forward | L3 |
@@ -651,12 +716,13 @@ to keep turning, and click to fire (the right button aims). Arrow keys or `I`
 `J` `K` `L` turn, and `Enter` fires. On the title screen, `Enter` also
 deploys.
 
+One mouse-wheel notch switches weapons, with or without mouse capture.
+
 Melee does nothing in this build, and it did nothing in the original either.
 The game's Controls panel lists `F` as Melee, and `src/game/input/input.js`
 binds `F`, `V`, the middle button, `RB` and `R3` to it, but nothing acts on
 that input: each binding carries a `// No effect today:` marker in the code
-(kept by decision; removal is a later decision). `Q` is in the same state: it
-is bound in `input.js` to an action nothing reads, and marked the same way.
+(kept by decision; removal is a later decision).
 
 The game reads a gamepad only if the browser reports it with the "standard"
 mapping. A controller without that mapping does nothing.
@@ -692,20 +758,24 @@ read the marker before relying on a setting.
 index.html                   page shell: fonts, stylesheet, #app markup, game entry script tag
 src/styles/ui.css            game stylesheet, byte-identical to the capture
 src/game/saltline.js         the game entry: header, imports in evaluation order, boot code
-src/game/<area>/             the 34 subsystem modules in core/, render/, world/, props/,
+src/game/<area>/             the 38 subsystem modules in core/, render/, world/, props/,
                              actors/, player/, weapons/, ui/, audio/ and input/
                              (the list: The modules)
 biome.json                   Biome config: allowlist of owned code (src/game/** included),
                              formatter, lint overrides for the game source
 tests/unit/fidelity.test.js  SHA-256 of ui.css (source and dist) against the capture, page-shell checks
 tests/unit/derive-game-module.test.js  the generator's record: derivation reproducible, fail-closed
-tests/unit/game-fidelity.test.js       the fidelity check's mutation suite (SC-006) and identity case
+tests/unit/game-fidelity.test.js       the retired fidelity check's record: reference chain, normaliser and
+                                       synthetic-source tests (SC-006, FR-007, FR-015)
+tests/unit/lint-rules.test.js          the lint bug-check rules: config pin plus one probe per rule
 tests/unit/binding-names.test.js       the binding-name gate: conventional names, kept-names records
 tests/unit/build-output.test.js        dist checks: one three.js copy, size budget, exact pin
 tests/unit/compare.test.js   unit tests for the replay comparison rules
 tests/unit/bench-compare.test.js       benchmark harness unit tests, including --baseline
 tests/unit/game-helpers.test.js        pure game-helper tests: seeded RNG pinned to seed 4207,
                                        maths helpers, angle wrap
+tests/unit/weapon-switch-state.test.js the pure weapon-switching rules (drawn weapon, draw timer, auto-switch)
+tests/unit/pistol-shot-sound.test.js   the pistol shot sound generator
 tests/unit/restructure-rename.test.js  rename-bindings.mjs tests
 tests/unit/restructure-rewrite.test.js rewrite-syntax.mjs tests
 tests/unit/restructure-split.test.js   split-modules.mjs tests
@@ -714,7 +784,9 @@ tests/e2e/boot.spec.js       boot tests: site root, /saltline/ sub-path, broken 
 tests/e2e/visual.spec.js     screenshot scenes: title, in-game, pause, settings
 tests/e2e/replay.spec.js     gameplay replays: movement (exact), firing (tolerance)
 tests/e2e/stats.spec.js      render stats: exact draw calls and triangles vs the pre-swap fixture
-tests/e2e/support/driver.js      Node-side helpers the specs use: openGame, step, input, play, snapshot, errors
+tests/e2e/weapons.spec.js    weapon switching: pistol, switching, ammunition, touch SWAP, stats evidence
+tests/e2e/support/driver.js      Node-side helpers the specs use: openGame, step, input (keys, mouse,
+                               wheel), play, snapshot, errors
 tests/e2e/support/frame-driver.js  page-side deterministic frame stepper
 tests/e2e/support/compare.js      pure comparison rules for replay snapshots
 tests/replays/movement.json      recorded movement replay and expectation
@@ -728,14 +800,13 @@ tests/fixtures/fidelity-gates.json     the fidelity check's gates (listed forms,
 tests/fixtures/kept-names/           kept minified names with their recorded roles
 scripts/extract-capture.mjs  extracts the stylesheet, script or full page from c27501f
 scripts/derive-game-module.mjs derives the fidelity check's reference module from the capture (the record)
-scripts/game-fidelity.mjs     the fidelity check: library and CLI behind npm run check:fidelity
+scripts/game-fidelity.mjs     the retired fidelity check, kept as the record
 scripts/restructure/          the de-minification record: rewrite-syntax.mjs, rename-bindings.mjs,
                               split-modules.mjs and layout.json
 scripts/bench-compare.mjs    the benchmark comparison behind npm run bench, including --baseline
 vite.config.js               relative base (works from any sub-path), CSS not minified
 vitest.config.js             unit tests only
-playwright.config.js         four projects, headless Chromium with SwiftShader, preview servers on 4173/4174
-docs/visual-debugging.md     how to debug viewmodels visually: references, diagnostic colours, captures
+playwright.config.js         five projects, headless Chromium with SwiftShader, preview servers on 4173/4174
 .kittify/, kitty-specs/      Spec Kitty governance and mission records
 ```
 
@@ -816,9 +887,10 @@ full record is in `kitty-specs/three-from-npm-01M937BE/`.
 The game is now hand-maintained ES modules under `src/game/`, de-minified from
 the generated module of the previous mission. Only binding names, formatting,
 comments, module layout and five listed syntax rewrites changed; no behaviour
-changed. The change is proven by the fidelity check over all of the game code
-(`npm run check:fidelity`: every statement, function and binding compared
-against the pinned reference) and by the unchanged safety net — unchanged
+changed. The change was proven by the fidelity check over all of the game code
+(every statement, function and binding compared against the pinned reference;
+the check is since retired — see [The fidelity check
+(retired)](#the-fidelity-check-retired)) and by the unchanged safety net — unchanged
 screenshots, the exact movement replay, the firing replay within tolerance and
 identical draw calls and triangles. Code with no effect (the Melee bindings,
 `Q`, unused functions and values) was kept and marked `// No effect today:`;
@@ -830,6 +902,26 @@ DM-01M9614ENT7NJSPK6GQTC96D29, DM-01M961XNJYZNW627KVGSAQZ0KC,
 DM-01M961YTJ7TJ050C6307VR302Z, DM-01M962042V7HZAPGG8ZDDPMCHS,
 DM-01M962X7TA3MW8QXNJJQJY18Z6 and DM-01M9630Q3ASKJKFQFJ466Q8HAF. The full
 record is in `kitty-specs/readable-game-modules-01M9613X/`.
+
+### Weapon switching (2026-12)
+
+The rifle now has a backup: the P-12 pistol. Owner decisions on record: the
+pistol is a semi-automatic backup sidearm — 12 + 48 rounds, 34 damage (tunable
+between 32 and 36 after playtest, and it must stay above the rifle's 26), at
+most 6 shots per second; switching inputs are `1` (rifle), `2` (pistol), `Q`,
+one mouse-wheel notch, gamepad LB and the touch SWAP button; draw times are
+0.45 s (pistol) and 0.75 s (rifle), one frame of margin under the 0.5 s / 0.8 s
+spec limits; the rifle auto-switches to the pistol only when it is fully empty
+and the trigger is pulled; `Q` is repurposed from the no-effect binding it was
+kept as by the readable-game-modules mission (that decision only, the Melee
+binding stays as it was). The switching rules live in a pure, unit-tested
+module (`weapons/weapon-switch-state.js`) behind the `game.weapon` arsenal
+facade (`weapons/weapon-arsenal.js`). The fidelity check's real-source
+comparison was paused during the mission (DM-01M97Z8SVBGXVST777S1NF1QFW) and
+retired by its last WP instead of re-pinned (DM-01M98MQ5YWTQBWHP2FG5VVMYYE,
+superseding DM-01M97Z4Y65683JHP7Z9ABQH305). Evidence: the WP Activity Logs in
+`kitty-specs/weapon-switching-01M97YPA/`, the `weapons` Playwright project and
+the mission review.
 
 ## Project governance
 

@@ -1,29 +1,27 @@
-// The name gate (NFR-006, FR-004): every binding of the game source either carries a descriptive name or
-// is on the conventional list, and a minified name that happens to be on that list is kept only when it
-// is an idiomatic loop counter or is recorded with its role. The rules are
-// contracts/fidelity-check.md "The name report" and research R7.
-//
-// The gate is off until WP16 names the last binding (`namesEnforced` in tests/fixtures/fidelity-gates.json).
-// Until then the report is progress, and the shape of the fixtures is checked on every run anyway.
+// The name gate (NFR-006, FR-004): every declared binding of the game source whose name is two
+// characters or fewer must be on the conventional list. Since WP09 (DM-01M98MQ5YWTQBWHP2FG5VVMYYE)
+// the gate needs no reference: without one it cannot tell a chosen `x` from a minifier's, so the
+// kept-names records play no part in it. They and the describes below that exercise the retired
+// fidelity checker's name rules through synthetic references are part of that record; none of them
+// reads the real game source.
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseAst } from 'vite';
 import { describe, expect, it } from 'vitest';
-import { checkGameFidelity, readGates, readKeptNames } from '../../scripts/game-fidelity.mjs';
+import { analyze } from '../../scripts/derive-game-module.mjs';
+import { checkGameFidelity, readKeptNames } from '../../scripts/game-fidelity.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const namesFixture = JSON.parse(readFileSync(resolve(root, 'tests/fixtures/conventional-names.json'), 'utf8'));
+const CONVENTIONAL = new Set(namesFixture.names);
 const KEPT_NAMES = resolve(root, 'tests/fixtures/kept-names');
 const IDENTIFIER = /^[$A-Z_a-z][$\w]*$/;
 const THREE_IMPORTS = [
   "import * as THREE from 'three';",
   "import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';",
 ];
-
-/** A full run parses and analyses two copies of a 698 KB module. */
-const TIMEOUT = 120_000;
 
 describe('conventional names and kept-names records', () => {
   it('holds at most 20 unique, valid identifiers', () => {
@@ -97,32 +95,58 @@ describe('the kept-conventional rule', () => {
 });
 
 describe('the binding-name gate (NFR-006)', () => {
-  const { gates } = readGates();
-  if (gates.namesEnforced) {
-    it(
-      'every binding of the game source is named or accepted',
-      () => {
-        const result = checkGameFidelity();
-        const offenders = result.unrenamed;
-        const shown = offenders
-          .slice(0, 50)
-          .map(
-            (entry) => `${entry.file}:${entry.line}:${entry.column}  ${entry.name}  ${entry.kind}  in ${entry.scope}`,
-          )
-          .join('\n');
-        expect(offenders, shown).toHaveLength(0);
-        expect(result.stats.staleKeptNames).toBe(0);
-      },
-      TIMEOUT,
-    );
-  } else {
-    it.skip('every binding of the game source is named or accepted (enforced by WP16 (namesEnforced=false))', () => {});
-  }
+  it('every declared short binding of the game source is on the conventional list', () => {
+    const offenders = [];
+    for (const file of gameSourceFiles()) {
+      offenders.push(...shortNamesIn(file, readFileSync(join(root, file), 'utf8')));
+    }
+    expect(offenders, offenders.join('\n')).toEqual([]);
+  });
+
+  it('reports an unlisted two-character binding in a synthetic source', () => {
+    expect(shortNamesIn('synthetic.js', 'var q = 1;')).toEqual(['synthetic.js:1:5  q']);
+  });
+
+  it('accepts a listed two-character binding in a synthetic source', () => {
+    expect(shortNamesIn('synthetic.js', 'var dt = 1;')).toEqual([]);
+  });
 });
 
 // ---------------------------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------------------------
+
+/** Every game source file, as a repo-relative path, sorted. */
+function gameSourceFiles() {
+  const files = [];
+  const walk = (directory) => {
+    for (const entry of readdirSync(join(root, directory), { withFileTypes: true })) {
+      const relative = `${directory}/${entry.name}`;
+      if (entry.isDirectory()) walk(relative);
+      else if (entry.name.endsWith('.js')) files.push(relative);
+    }
+  };
+  walk('src/game');
+  return files.sort();
+}
+
+/**
+ * The declared bindings of `source` whose name has two characters or fewer and is not on the
+ * conventional list, as `file:line:column  name` strings. The gate and the synthetic cases both
+ * run through this, so the rule the gate enforces is pinned by the cases too.
+ */
+function shortNamesIn(file, source) {
+  const analysis = analyze(parseAst(source));
+  const offenders = [];
+  for (const node of analysis.declarations.keys()) {
+    if (node.name.length > 2 || CONVENTIONAL.has(node.name)) continue;
+    const before = source.slice(0, node.start);
+    const line = before.split('\n').length;
+    const column = node.start - (before.lastIndexOf('\n') + 1) + 1;
+    offenders.push(`${file}:${line}:${column}  ${node.name}`);
+  }
+  return offenders;
+}
 
 const kept = (report) => report.filter((entry) => entry.kind === 'kept-conventional' && !entry.stale);
 const unrenamed = (report) => report.filter((entry) => entry.kind === 'unrenamed');

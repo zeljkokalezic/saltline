@@ -30,7 +30,13 @@
     "rules": {
       "preset": "recommended",
       "correctness": {
-        "usePlaywrightValidDescribeCallback": "off"
+        "usePlaywrightValidDescribeCallback": "off",
+        "noUndeclaredVariables": "error",
+        "noUnresolvedImports": "error",
+        "noConstAssign": "error"
+      },
+      "suspicious": {
+        "noImportAssign": "error"
       }
     }
   },

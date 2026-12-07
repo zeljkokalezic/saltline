@@ -59,7 +59,7 @@ diffuseColor.rgb *= 1.0 - 0.18 * dWet;
   weaponSurfaceNormalGLSL = `
 normal = dBump(normal, dHt + dDropH * 0.32);
 `;
-function patchRifleMaterial(material, surfaceKind) {
+export function patchRifleMaterial(material, surfaceKind) {
   return (
     (material.onBeforeCompile = (shader) => {
       shader.uniforms.uKind = { value: surfaceKind };
@@ -96,7 +96,8 @@ vObjP = position; vONrm = normal; vWNrm = normalize(mat3(modelMatrix) * normal);
     material
   );
 }
-var poseVector3Alias = THREE.Vector3,
+// Exported for the pistol module (WP04): the pose/animation helpers it reuses instead of declaring its own.
+export var poseVector3Alias = THREE.Vector3,
   poseQuaternionAlias = THREE.Quaternion,
   magazineCapacity = 30,
   reserveAmmo = 150,
@@ -111,7 +112,7 @@ var poseVector3Alias = THREE.Vector3,
   emptyReloadSeconds = 2.72,
   quinticSmoothstep = (value) => ((value = clamp01(value)), value * value * value * (value * (6 * value - 15) + 10)),
   createSpring = (stiffness, damping) => ({ x: 0, v: 0, k: stiffness, c: damping });
-function springStep(spring, target, deltaTime) {
+export function springStep(spring, target, deltaTime) {
   let substepCount = deltaTime > 0.012 ? Math.ceil(deltaTime / 0.008) : 1,
     substepDuration = deltaTime / substepCount;
   for (let substepIndex = 0; substepIndex < substepCount; substepIndex++) {
@@ -120,7 +121,7 @@ function springStep(spring, target, deltaTime) {
   }
   return spring.x;
 }
-var quaternionFromEuler = (eulerX, eulerY, eulerZ, eulerOrder = 'XYZ') =>
+export var quaternionFromEuler = (eulerX, eulerY, eulerZ, eulerOrder = 'XYZ') =>
   new poseQuaternionAlias().setFromEuler(new THREE.Euler(eulerX, eulerY, eulerZ, eulerOrder));
 export async function createWeaponViewmodel(game) {
   let viewmodelRoot = new THREE.Group();
@@ -471,6 +472,8 @@ export async function createWeaponViewmodel(game) {
       bump: createSpring(600, 30),
     },
     debugFlags = { freeze: false, reloadT: null, empty: false, flash: false, noFire: false },
+    // Set by the arsenal (WP03) while a weapon is being drawn: the trigger then reads as released.
+    rifleFireBlocked = false,
     weaponApi = {
       name: weaponSpec.name,
       ammo: magazineCapacity,
@@ -486,6 +489,10 @@ export async function createWeaponViewmodel(game) {
       info: { tris: Math.round(triangleCount), meshes: meshCount },
       update: updateWeapon,
       reset: resetWeapon,
+      cancelReload: cancelRifleReload,
+      setFireBlocked(blocked) {
+        rifleFireBlocked = !!blocked;
+      },
       setVisible(visible) {
         viewmodelRoot.visible = !!visible;
       },
@@ -543,6 +550,28 @@ export async function createWeaponViewmodel(game) {
     supportHandGroup.position.copy(restHandPose.p);
     supportHandGroup.quaternion.copy(restHandPose.q);
   }
+  // FR-014: the arsenal cancels a reload in progress when the player switches weapon. Rounds move only at
+  // the 'magin' phase, so before it nothing moved and after it the transfer is complete: the counts are
+  // already correct and are never touched here. Returns whether a reload was cancelled.
+  function cancelRifleReload() {
+    if (!motionState.reload) return false;
+    // The developer showcase pose (debug.reloadT) is re-applied from the outside every frame, so cancelling
+    // it here would be undone on the next update; the debug reload is left alone.
+    if (debugFlags.reloadT != null) return false;
+    let cancelledWasEmpty = motionState.reload.empty;
+    motionState.reload = null;
+    motionState.reloadW = 0;
+    motionState.rackW = 0;
+    motionState.autoReload = -1;
+    supportHandGroup.position.copy(restHandPose.p);
+    supportHandGroup.quaternion.copy(restHandPose.q);
+    magazineGroup.position.copy(magazinePosition);
+    magazineGroup.quaternion.identity();
+    cartridgeMesh.visible = weaponApi.ammo > 0;
+    motionState.boltLocked = weaponApi.ammo <= 0;
+    game.events.emit('weapon:reload', { phase: 'cancel', empty: cancelledWasEmpty, weapon: 'rifle' });
+    return true;
+  }
   // No effect today: a transform matrix declared beside the world-space helpers but never read
   // (kept by DM-01M961YTJ7TJ050C6307VR302Z; removal is a later decision).
   let unusedTransformMatrix = new THREE.Matrix4();
@@ -566,7 +595,7 @@ export async function createWeaponViewmodel(game) {
     return (
       (motionState.reload = { t: 0, T: isEmpty ? emptyReloadSeconds : tacticalReloadSeconds, empty: isEmpty, f: {} }),
       (motionState.autoReload = -1),
-      game.events.emit('weapon:reload', { phase: 'start', empty: isEmpty }),
+      game.events.emit('weapon:reload', { phase: 'start', empty: isEmpty, weapon: 'rifle' }),
       true
     );
   }
@@ -625,6 +654,7 @@ export async function createWeaponViewmodel(game) {
       dir: shotDirection,
       muzzle: muzzlePosition,
       ads: motionState.adsE,
+      weapon: 'rifle',
     });
     let recoilScale = lerp(1, 0.55, motionState.adsE) * (player.crouching ? 0.85 : 1),
       shotsInBurst = motionState.burst,
@@ -668,7 +698,7 @@ export async function createWeaponViewmodel(game) {
       return;
     }
     motionState.t += deltaTime;
-    let fireHeld = !!input.fire && viewmodelRoot.visible && !debugFlags.noFire,
+    let fireHeld = !!input.fire && viewmodelRoot.visible && !debugFlags.noFire && !rifleFireBlocked,
       // No effect today: the rising-edge test for a fresh trigger pull is computed every frame but never
       // read — full-auto fire only needs the held state (kept by DM-01M961YTJ7TJ050C6307VR302Z; removal
       // is a later decision).
@@ -708,7 +738,11 @@ export async function createWeaponViewmodel(game) {
         emitReloadPhase = (phaseName, phaseTime) =>
           reloadTime >= phaseTime && !reloadState.f[phaseName]
             ? ((reloadState.f[phaseName] = 1),
-              game.events.emit('weapon:reload', { phase: phaseName, empty: reloadState.empty }),
+              game.events.emit('weapon:reload', {
+                phase: phaseName,
+                empty: reloadState.empty,
+                weapon: 'rifle',
+              }),
               true)
             : false;
       if (
@@ -764,7 +798,7 @@ export async function createWeaponViewmodel(game) {
         motionState.reload = null;
         motionState.reloadW = 0;
         motionState.rackW = 0;
-        game.events.emit('weapon:reload', { phase: 'done' });
+        game.events.emit('weapon:reload', { phase: 'done', weapon: 'rifle' });
         supportHandGroup.position.copy(restHandPose.p);
         supportHandGroup.quaternion.copy(restHandPose.q);
       }
@@ -782,7 +816,7 @@ export async function createWeaponViewmodel(game) {
       } else
         motionState.dryDone ||
           ((motionState.dryDone = true),
-          game.events.emit('weapon:dry', {}),
+          game.events.emit('weapon:dry', { weapon: 'rifle' }),
           (motionState.bump.v -= 0.08),
           weaponApi.reserve > 0 && (motionState.autoReload = 0.32));
     if (motionState.cooldown < 0) {
@@ -818,7 +852,9 @@ export async function createWeaponViewmodel(game) {
       }
     }
     motionState.heat = Math.max(0, motionState.heat - deltaTime * 0.2);
-    let isAiming = !!input.ads && !motionState.reload && motionState.sprintT < 0.35;
+    // The fire-blocked draw also releases aim (research R7); aim resumes on its own once the draw ends and
+    // the trigger is still held, because this reads input.ads every frame.
+    let isAiming = !!input.ads && !rifleFireBlocked && !motionState.reload && motionState.sprintT < 0.35;
     motionState.adsLin = clamp(motionState.adsLin + (isAiming ? deltaTime : -deltaTime) / 0.18, 0, 1);
     motionState.adsE = quinticSmoothstep(motionState.adsLin);
     weaponApi.ads = motionState.adsE;

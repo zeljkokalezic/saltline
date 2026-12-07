@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // SALT-001 boot check (contracts/boot-check.md) and WP02 screenshot scenes (contracts/visual.md).
+// The `weapons` project is the weapon-switching mission's coverage of the new rules in the real
+// game (tests/e2e/weapons.spec.js).
 // Runs against the production build in dist/, so `vite build` must run first (npm run check:boot /
 // npm run check do that).
 
@@ -38,6 +40,7 @@ export default defineConfig({
     { name: 'visual', testMatch: 'visual.spec.js' },
     { name: 'replay', testMatch: 'replay.spec.js' },
     { name: 'stats', testMatch: 'stats.spec.js' },
+    { name: 'weapons', testMatch: 'weapons.spec.js' },
   ],
   // Boot tests are independent (D5): running them together brings the boot check from ~85 s
   // serial to ~38 s (measured: 37.7 s reviewer-run, 38.2 s in the WP02 Activity Log). Each boot

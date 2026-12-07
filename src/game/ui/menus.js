@@ -41,6 +41,7 @@ var keyboardControlsListMarkup = `
     <div><dt>Fire</dt><dd>Left button</dd></div>
     <div><dt>Aim</dt><dd>Right button</dd></div>
     <div><dt>Reload</dt><dd><kbd>R</kbd></dd></div>
+    <div><dt>Switch weapon</dt><dd><kbd>1</kbd> / <kbd>2</kbd>, <kbd>Q</kbd> or mouse wheel</dd></div>
     <div><dt>Cut relay</dt><dd>Hold <kbd>E</kbd></dd></div>
     <div><dt>Jump</dt><dd><kbd>Space</kbd></dd></div>
     <div><dt>Sprint</dt><dd><kbd>Shift</kbd></dd></div>
@@ -55,6 +56,7 @@ var keyboardControlsListMarkup = `
     <div><dt>Fire</dt><dd>Hold FIRE, drag to track</dd></div>
     <div><dt>Aim</dt><dd>AIM toggles</dd></div>
     <div><dt>Reload</dt><dd>RLD</dd></div>
+    <div><dt>Switch weapon</dt><dd>SWAP</dd></div>
     <div><dt>Jump</dt><dd>JUMP</dd></div>
     <div><dt>Cut relay</dt><dd>Hold USE at a relay</dd></div>
     <div><dt>Sprint</dt><dd>Push the stick fully forward</dd></div>
@@ -143,7 +145,7 @@ export function createMenuScreens(game, actions) {
         <p class="panel-note">If the browser will not capture the mouse, hold a mouse button and drag to look (left also fires, right also aims). Arrow keys or <kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> turn, <kbd>Enter</kbd> fires.</p>
         <h3>Touch</h3>${touchControlsListMarkup}
         <h3>Gamepad</h3>
-        <p class="panel-note">Sticks move and look \xB7 RT fire \xB7 LT aim \xB7 A jump \xB7 B crouch \xB7 X reload \xB7 Y cut relay \xB7 L3 sprint \xB7 Start pause.</p>
+        <p class="panel-note">Sticks move and look \xB7 RT fire \xB7 LT aim \xB7 A jump \xB7 B crouch \xB7 X reload \xB7 LB switch weapon \xB7 Y cut relay \xB7 L3 sprint \xB7 Start pause.</p>
       </div>
     </div>
 

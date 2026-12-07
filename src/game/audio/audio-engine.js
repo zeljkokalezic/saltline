@@ -43,6 +43,7 @@ import {
   impactWoodSound,
   jumpSound,
   landingSound,
+  pistolShotSound,
   rainInteriorLoopSound,
   rainLoopSound,
   relayCutSound,
@@ -72,6 +73,7 @@ var highSampleRate = 44100,
   lowSampleRate = 22050,
   soundBank = {
     rifle_shot: { gen: rifleShotSound, n: 4, sr: highSampleRate, peak: 0.97, bus: 'near', max: 5, pri: 9, boot: 1 },
+    pistol_shot: { gen: pistolShotSound, n: 4, sr: highSampleRate, peak: 0.95, bus: 'near', max: 4, pri: 9, boot: 1 },
     rifle_tail_out: {
       gen: rifleTailOutSound,
       n: 2,
@@ -779,6 +781,7 @@ function createAudioEngine(game, context, presetBuffers) {
     lastShotTime = -9,
     lastTailTime = -9,
     shotVariant = 0,
+    pistolShotVariant = 0,
     lastImpactTime = -9,
     lastRicochetTime = -9,
     lastEarRingTime = -9,
@@ -1271,7 +1274,15 @@ function createAudioEngine(game, context, presetBuffers) {
       });
     }
   };
-  onGameEvent('weapon:fire', () => {
+  onGameEvent('weapon:fire', (payload) => {
+    if (payload.weapon === 'pistol') {
+      pistolShotVariant = (pistolShotVariant + 1) & 3;
+      playSound('pistol_shot', { variant: pistolShotVariant, gain: 0.95, jitter: 0.015 });
+      lastShotTime = context.currentTime;
+      musicDuck = Math.min(musicDuck, 0.65);
+      if (combatIntensity > 0.3) combatIntensity = Math.min(1, combatIntensity + 0.012);
+      return;
+    }
     shotVariant = (shotVariant + 1) & 3;
     playSound('rifle_shot', { variant: shotVariant, gain: 1, jitter: 0.012 });
     let now = context.currentTime;

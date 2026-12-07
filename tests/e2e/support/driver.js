@@ -145,7 +145,9 @@ export async function step(page, n, options = {}) {
 
 /**
  * Dispatches one InputEvent (data-model.md). Keys go to both window and document
- * (research R5); mouse events go to the game canvas. Never steps frames.
+ * (research R5); mouse events go to the game canvas; `wheel` goes to the canvas and
+ * bubbles to the window listener the weapon-switch input installs (contracts/input-bindings.md).
+ * Never steps frames.
  */
 export async function input(page, event) {
   await page.evaluate((ev) => {
@@ -173,6 +175,17 @@ export async function input(page, event) {
       Object.defineProperty(move, 'movementX', { value: ev.dx ?? 0 });
       Object.defineProperty(move, 'movementY', { value: ev.dy ?? 0 });
       canvas.dispatchEvent(move);
+      return;
+    }
+    if (type === 'wheel') {
+      canvas.dispatchEvent(
+        new WheelEvent('wheel', {
+          deltaY: ev.deltaY ?? 100,
+          deltaMode: ev.deltaMode ?? 1,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
       return;
     }
     throw new Error(`input: unsupported event type ${String(type)}`);
