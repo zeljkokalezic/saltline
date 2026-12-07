@@ -1,0 +1,9 @@
+{
+  "accepted": [
+    {
+      "ref": 2844,
+      "name": "t",
+      "role": "interpolation factor in lerp(start, end, t)"
+    }
+  ]
+}

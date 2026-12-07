@@ -1,0 +1,14 @@
+{
+  "accepted": [
+    {
+      "ref": 524069,
+      "name": "x",
+      "role": "normalized pointer coordinate for edge turning"
+    },
+    {
+      "ref": 524074,
+      "name": "y",
+      "role": "normalized pointer coordinate for edge turning"
+    }
+  ]
+}

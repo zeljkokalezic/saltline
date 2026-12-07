@@ -1,17 +1,16 @@
 // Unit proof for the game module generator (WP03, kitty-specs/three-from-npm-01M937BE/contracts/game-module.md).
-// FR-007: regenerating from the capture must reproduce src/game/saltline.js byte for byte. This replaces the
-// old "public/game/saltline.js equals the capture bytes" contract, which WP04 retires.
 // The capture is read from git history, exactly as scripts/extract-capture.mjs does.
-import { readFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+// The regeneration-equality contract (FR-007: regenerating must reproduce src/game/saltline.js byte for byte)
+// was retired by readable-game-modules-01M9613X: the game file is hand-maintained now, and
+// `npm run check:fidelity` replaces the equality test. The generator remains the record of how the module
+// was first derived; the tests below check its output on the capture and on synthetic fixtures.
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { DeriveError, deriveGameModule } from '../../scripts/derive-game-module.mjs';
 import { DEFAULT_COMMIT, extractParts, readCapture } from '../../scripts/extract-capture.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const fromRoot = (...p) => join(root, ...p);
-const MODULE = fromRoot('src/game/saltline.js');
 
 const three = await import('three');
 const THREE_EXPORTS = new Set(Object.keys(three));
@@ -19,17 +18,6 @@ const THREE_EXPORTS = new Set(Object.keys(three));
 /** The captured game script, read the same way the generator reads it. */
 function captureScript() {
   return extractParts(readCapture(DEFAULT_COMMIT, root)).script;
-}
-
-/** Offset of the first differing character, or -1 when the two texts are equal. */
-function firstDifference(a, b) {
-  const limit = Math.min(a.length, b.length);
-  for (let i = 0; i < limit; i++) if (a[i] !== b[i]) return i;
-  return a.length === b.length ? -1 : limit;
-}
-
-function context(text, at) {
-  return text.slice(Math.max(0, at - 30), at + 30);
 }
 
 function prefixFor(commit) {
@@ -42,21 +30,6 @@ function prefixFor(commit) {
     '',
   ].join('\n');
 }
-
-describe('regeneration (FR-007)', () => {
-  it('reproduces the committed module byte for byte', () => {
-    const derived = deriveGameModule(captureScript()).code;
-    const committed = readFileSync(MODULE, 'utf8');
-    if (derived !== committed) {
-      const at = firstDifference(derived, committed);
-      throw new Error(
-        `the regenerated module differs at offset ${at}: derived ${JSON.stringify(context(derived, at))} ` +
-          `vs committed ${JSON.stringify(context(committed, at))}`,
-      );
-    }
-    expect(derived).toBe(committed);
-  });
-});
 
 describe('rename table', () => {
   const { report } = deriveGameModule(captureScript());
@@ -87,7 +60,9 @@ describe('rename table', () => {
 });
 
 describe('generated module', () => {
-  const code = readFileSync(MODULE, 'utf8');
+  // The generator's output on the capture. Since readable-game-modules-01M9613X the committed game file
+  // is hand-maintained and no longer equals this output; these checks stay on the derived code.
+  const code = deriveGameModule(captureScript()).code;
 
   it('starts with the exact generated header', () => {
     expect(code.startsWith(prefixFor(DEFAULT_COMMIT))).toBe(true);

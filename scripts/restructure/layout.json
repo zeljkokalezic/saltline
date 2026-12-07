@@ -1,0 +1,178 @@
+{
+  "entry": "src/game/saltline.js",
+  "modules": [
+    {
+      "path": "src/game/core/esbuild-helpers.js",
+      "covers": "esbuild namespace helpers used by every subsystem",
+      "statements": [[0, 1]]
+    },
+    {
+      "path": "src/game/core/game-core.js",
+      "covers": "world settings, quality presets, event emitter, seeded random, maths helpers and mesh builders",
+      "statements": [[2, 18]]
+    },
+    {
+      "path": "src/game/render/sky-and-post.js",
+      "covers": "render module: sky, soft-shadow patch and post-processing shaders",
+      "statements": [[19, 34]]
+    },
+    {
+      "path": "src/game/render/create-render.js",
+      "covers": "createRender and showcaseRender",
+      "statements": [[35, 36]]
+    },
+    {
+      "path": "src/game/render/material-shaders.js",
+      "covers": "material module namespace and the surface shader GLSL text",
+      "statements": [[37, 67]],
+      "data": true
+    },
+    {
+      "path": "src/game/render/materials.js",
+      "covers": "bake shaders, signage library, material library and createMaterials",
+      "statements": [[68, 84]]
+    },
+    {
+      "path": "src/game/world/physics.js",
+      "covers": "nav-grid constants, createPhysics and toVector3",
+      "statements": [[85, 87]]
+    },
+    {
+      "path": "src/game/props/registry-and-builders.js",
+      "covers": "prop registry, prop geometry helpers, PropBuilder and shipping containers",
+      "statements": [[88, 120]]
+    },
+    {
+      "path": "src/game/props/quayside-props.js",
+      "covers": "quayside prop builders and their registrations",
+      "statements": [[121, 156]],
+      "functions": ["registerProp"]
+    },
+    {
+      "path": "src/game/props/clutter-geometry.js",
+      "covers": "clutter prop geometry toolkit",
+      "statements": [[157, 185]]
+    },
+    {
+      "path": "src/game/props/yard-clutter.js",
+      "covers": "yard clutter and loose cargo builders and registrations",
+      "statements": [[186, 212]]
+    },
+    {
+      "path": "src/game/props/machinery.js",
+      "covers": "forklift, generator, dumpster, toolbox cart and machinery registrations",
+      "statements": [[213, 224]],
+      "functions": ["tireGeometry"]
+    },
+    {
+      "path": "src/game/world/level-build-kit.js",
+      "covers": "level module: build kit, shed and yard prop-group builders",
+      "statements": [[225, 244]]
+    },
+    {
+      "path": "src/game/world/harbour-level.js",
+      "covers": "quay wall, container yard placement and createHarbourLevel",
+      "statements": [[245, 253]]
+    },
+    {
+      "path": "src/game/world/backdrop-geometry.js",
+      "covers": "backdrop module: geometry batch, weathered materials and blinking lamps",
+      "statements": [[254, 274]]
+    },
+    {
+      "path": "src/game/world/crane-and-ships.js",
+      "covers": "gantry crane, moored cargo ship and harbour boat",
+      "statements": [[275, 284]]
+    },
+    {
+      "path": "src/game/world/harbour-skyline.js",
+      "covers": "skyline, gulls, backdrop assembly and showcase",
+      "statements": [[285, 291]]
+    },
+    {
+      "path": "src/game/world/ground.js",
+      "covers": "terrain, ground mask/detail/markings, wet apron, sea and rain",
+      "statements": [[292, 319]]
+    },
+    {
+      "path": "src/game/render/particle-systems.js",
+      "covers": "fx module: atlases, particle shaders, quad batch and particle/tracer/debris/shell pools",
+      "statements": [[320, 335]]
+    },
+    {
+      "path": "src/game/render/create-effects.js",
+      "covers": "decal pool, fx helpers, createEffects and showcaseEffects",
+      "statements": [[336, 341]]
+    },
+    {
+      "path": "src/game/audio/sound-generators.js",
+      "covers": "audio synthesis DSL and sound-bank generators",
+      "statements": [[342, 416]]
+    },
+    {
+      "path": "src/game/audio/music.js",
+      "covers": "music voices and loops, objective sounds and impulse responses",
+      "statements": [[417, 432]]
+    },
+    {
+      "path": "src/game/audio/audio-engine.js",
+      "covers": "sound bank, sample-rate presets, render pipeline, createAudio and createAudioEngine",
+      "statements": [[433, 440]]
+    },
+    {
+      "path": "src/game/input/input.js",
+      "covers": "keyboard action bindings, look sensitivity and createInput",
+      "statements": [[441, 442]]
+    },
+    {
+      "path": "src/game/player/player.js",
+      "covers": "player tuning, createPlayer and createCombat",
+      "statements": [[443, 446]]
+    },
+    {
+      "path": "src/game/weapons/viewmodel-geometry.js",
+      "covers": "weapon module: rifle viewmodel geometry helpers",
+      "statements": [[447, 462]]
+    },
+    {
+      "path": "src/game/weapons/gloved-hands.js",
+      "covers": "gloved-hand builders, markings atlas, reflex sight and muzzle flash",
+      "statements": [[463, 485]]
+    },
+    {
+      "path": "src/game/weapons/weapon-viewmodel.js",
+      "covers": "rifle surface shaders, weapon tuning, springs, createWeaponViewmodel and showcaseWeapon",
+      "statements": [[486, 492]]
+    },
+    {
+      "path": "src/game/actors/enemy-rigs.js",
+      "covers": "enemies module: rig builder, skinned mesh, leg IK, gull and hound rigs",
+      "statements": [[493, 504]]
+    },
+    {
+      "path": "src/game/actors/gull-and-hound.js",
+      "covers": "gull and hound tuning, vectors and creators",
+      "statements": [[505, 509]]
+    },
+    {
+      "path": "src/game/actors/create-enemies.js",
+      "covers": "raycasts, enemy tuning, createEnemies and showcaseEnemies",
+      "statements": [[510, 517]]
+    },
+    {
+      "path": "src/game/ui/hud.js",
+      "covers": "compass tape and prompt ring, createHudElement and createHud",
+      "statements": [[518, 520]]
+    },
+    {
+      "path": "src/game/ui/menus.js",
+      "covers": "settings storage, saved settings, controls markup and createMenuScreens",
+      "statements": [[521, 525]]
+    },
+    {
+      "path": "src/game/core/game.js",
+      "covers": "mission flow tuning and the createGame state machine",
+      "statements": [[526, 527]]
+    }
+  ]
+}

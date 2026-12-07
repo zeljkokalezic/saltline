@@ -114,6 +114,31 @@ function patternNames(pattern) {
   return names;
 }
 
+/** Every `Identifier` node a binding pattern introduces, in the same order and with the same traversal
+ * as `patternNames`. Used where the declaring node itself matters, not just its name. */
+function patternIdentifiers(pattern) {
+  const nodes = [];
+  const visit = (node) => {
+    if (!node) return;
+    if (node.type === 'Identifier') {
+      nodes.push(node);
+      return;
+    }
+    if (node.type === 'ObjectPattern') {
+      for (const prop of node.properties) visit(prop.type === 'RestElement' ? prop.argument : prop.value);
+      return;
+    }
+    if (node.type === 'ArrayPattern') {
+      for (const element of node.elements) visit(element);
+      return;
+    }
+    if (node.type === 'AssignmentPattern') visit(node.left);
+    else if (node.type === 'RestElement') visit(node.argument);
+  };
+  visit(pattern);
+  return nodes;
+}
+
 /** Names a top-level statement declares. */
 function declaredNames(statement) {
   if (statement.type === 'VariableDeclaration') {
@@ -289,19 +314,27 @@ function describeUse(node, parent, writeTargetMembers) {
  * reference with the form it appears in. Binding patterns contribute bindings, never references; their
  * default values and computed keys are still walked as expressions. `removedNames`, when given, names the
  * bindings the derivation removes; the Annex B block-function check only fires for those.
+ * The result carries `declarations`, a map from every declaring `Identifier` node to the binding its
+ * scope holds, so a caller can go from the identifier a rewrite produced back to its binding.
  */
-function analyze(root, removedNames = null) {
+export function analyze(root, removedNames = null) {
   const parents = buildParents(root);
   const top = createScope(root.type === 'Program' ? 'module' : 'function', null);
   const references = [];
   const bindings = [];
+  const declarations = new Map();
   const state = { stmt: -1 };
   const writeTargetMembers = collectWriteTargetMembers(root);
 
-  const bind = (scope, name, kind) => {
+  const bind = (scope, name, kind, node = null) => {
     const binding = { name, scope, kind, topLevel: scope === top, stmt: state.stmt };
     bindings.push(binding);
-    declare(kind === 'lexical' || kind === 'import' ? scope.lexical : scope.vars, name, binding);
+    const target = kind === 'lexical' || kind === 'import' ? scope.lexical : scope.vars;
+    declare(target, name, binding);
+    // A name declared twice in one scope keeps the first binding (`var a; var a;`, or a `let` both
+    // `predeclare`d and walked). The map must point at the binding the scope actually holds, never at a
+    // duplicate that `declare` discarded, so one name in one scope is always one binding.
+    if (node) declarations.set(node, target.get(name));
     return binding;
   };
   const record = (node, binding, use) => {
@@ -329,7 +362,7 @@ function analyze(root, removedNames = null) {
       }
       if (typeof node.type !== 'string') return;
       if (node.type === 'FunctionDeclaration') {
-        if (node.id) bind(scope, node.id.name, 'function');
+        if (node.id) bind(scope, node.id.name, 'function', node.id);
         return;
       }
       if (
@@ -342,7 +375,9 @@ function analyze(root, removedNames = null) {
       }
       if (node.type === 'VariableDeclaration' && node.kind === 'var') {
         for (const declarator of node.declarations) {
-          for (const name of patternNames(declarator.id)) bind(scope, name, 'var');
+          for (const identifier of patternIdentifiers(declarator.id)) {
+            bind(scope, identifier.name, 'var', identifier);
+          }
         }
       }
       for (const { child } of childrenOf(node)) visit(child);
@@ -358,12 +393,14 @@ function analyze(root, removedNames = null) {
     for (const statement of statements) {
       if (statement.type === 'VariableDeclaration' && statement.kind !== 'var') {
         for (const declarator of statement.declarations) {
-          for (const name of patternNames(declarator.id)) bind(scope, name, 'lexical');
+          for (const identifier of patternIdentifiers(declarator.id)) {
+            bind(scope, identifier.name, 'lexical', identifier);
+          }
         }
       } else if (statement.type === 'FunctionDeclaration' || statement.type === 'ClassDeclaration') {
         // The binding is kept on the node so the Annex B check can tell this declaration's own block
         // binding apart from a lexical shadow of the same name in a scope further out (review cycle 6).
-        if (statement.id) statement._predeclaredBinding = bind(scope, statement.id.name, 'lexical');
+        if (statement.id) statement._predeclaredBinding = bind(scope, statement.id.name, 'lexical', statement.id);
       }
     }
   };
@@ -439,7 +476,7 @@ function analyze(root, removedNames = null) {
       const inner = createScope('function', scope);
       hoist(node.body, inner);
       for (const param of node.params) walkPattern(param, inner);
-      if (node.id) bind(inner, node.id.name, 'lexical');
+      if (node.id) bind(inner, node.id.name, 'lexical', node.id);
       if (node.body.type === 'BlockStatement') {
         predeclare(node.body.body, inner);
         for (const statement of node.body.body) walk(statement, inner);
@@ -450,7 +487,7 @@ function analyze(root, removedNames = null) {
     }
     if (node.type === 'ClassDeclaration') {
       rejectDecorators(node, 'class');
-      if (node.id) bind(scope, node.id.name, 'lexical');
+      if (node.id) bind(scope, node.id.name, 'lexical', node.id);
       walk(node.superClass, scope);
       walkClassBody(node.body, scope);
       return;
@@ -458,7 +495,7 @@ function analyze(root, removedNames = null) {
     if (node.type === 'ClassExpression') {
       rejectDecorators(node, 'class');
       const inner = createScope('class', scope);
-      if (node.id) bind(inner, node.id.name, 'lexical');
+      if (node.id) bind(inner, node.id.name, 'lexical', node.id);
       walk(node.superClass, inner);
       walkClassBody(node.body, inner);
       return;
@@ -466,7 +503,9 @@ function analyze(root, removedNames = null) {
     if (node.type === 'VariableDeclaration') {
       if (node.kind !== 'var') {
         for (const declarator of node.declarations) {
-          for (const name of patternNames(declarator.id)) bind(scope, name, 'lexical');
+          for (const identifier of patternIdentifiers(declarator.id)) {
+            bind(scope, identifier.name, 'lexical', identifier);
+          }
         }
       }
       for (const declarator of node.declarations) {
@@ -588,7 +627,7 @@ function analyze(root, removedNames = null) {
       return;
     }
     if (node.type === 'ImportDeclaration') {
-      for (const specifier of node.specifiers) bind(scope, specifier.local.name, 'import');
+      for (const specifier of node.specifiers) bind(scope, specifier.local.name, 'import', specifier.local);
       return;
     }
     for (const { child } of childrenOf(node)) walk(child, scope);
@@ -620,7 +659,7 @@ function analyze(root, removedNames = null) {
   const walkPattern = (node, scope) => {
     if (!node) return;
     if (node.type === 'Identifier') {
-      bind(scope, node.name, 'lexical');
+      bind(scope, node.name, 'lexical', node);
       return;
     }
     if (node.type === 'ObjectPattern') {
@@ -717,7 +756,7 @@ function analyze(root, removedNames = null) {
     });
   }
 
-  return { top, references, bindings };
+  return { top, references, bindings, declarations };
 }
 
 // ---------------------------------------------------------------------------------------------

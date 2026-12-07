@@ -7,9 +7,13 @@ generated in the browser; the game downloads no assets. It runs in any browser
 with WebGL2.
 
 This repository is a small Vite project around the original game. The game is
-a generated ES module (`src/game/saltline.js`) that imports three.js from npm
-and is bundled at build time; the page shell and stylesheet are separate files
-so changes to them show up as small diffs.
+a set of hand-maintained ES modules (`src/game/`), de-minified from the
+generated module by the readable-game-modules mission; they import three.js
+from npm and are bundled at build time. The page shell and stylesheet are
+separate files so changes to them show up as small diffs. The fidelity check
+([`npm run check:fidelity`](#the-fidelity-check)) proves the source still
+equals the original game apart from names, formatting, module layout and five
+listed syntax rewrites. See [The game source](#the-game-source).
 
 Around that captured game sits a behaviour safety net: boot checks, screenshot
 scenes, recorded gameplay replays and a render-stats check that fail when the
@@ -52,26 +56,29 @@ In a new shell, run `nvm use` in the repo root before any `npm` command.
 | `npm run dev` | Starts the Vite dev server. Open the printed URL to play. |
 | `npm run build` | Builds the static site into `dist/`. |
 | `npm run preview` | Serves `dist/` locally. Run `npm run build` first. |
-| `npm test` | Vitest run: the fidelity tests (stylesheet byte-identical to the capture, page shell), the game-module regeneration test, the build-output tests (one three.js copy, size budget, exact pin) and the `compare.js` unit tests. |
-| `npm run lint` | `biome check --error-on-warnings` on owned code. Exit 0 when formatting and lint are clean; warnings fail the run. Never touches excluded paths. |
+| `npm test` | Vitest run: the fidelity tests (stylesheet byte-identical to the capture, page shell), the game-fidelity mutation suite, the binding-name gate, the build-output tests (one three.js copy, size budget, exact pin), the generator's record tests, the restructure-script tests, the pure game-helper tests and the `compare.js` / benchmark unit tests. |
+| `npm run lint` | `biome check --error-on-warnings` on owned code, the game source included. Exit 0 when formatting and lint are clean; warnings fail the run. Never touches excluded paths. |
 | `npm run format` | `biome check --write` on owned code. Rewrites only owned code. |
 | `npm run check:boot` | Build, then the Playwright `boot` project: site root, `/saltline/` sub-path, and a broken-script test that must fail. |
 | `npm run check:visual` | Build, then the Playwright `visual` project: all four screenshot scenes match their references within tolerance. |
 | `npm run check:replay` | Build, then the Playwright `replay` project: both gameplay replays match their recorded expectations. |
-| `npm run check` | `vite build && npm run lint && vitest run && playwright test` (all four projects). **The handoff gate**: the one command to run before handing off any change. |
+| `npm run check` | `vite build && npm run lint && vitest run && playwright test` (all four projects). **The handoff gate**: the one command to run before handing off any change. The fidelity check runs inside it, as a Vitest test. |
+| `npm run check:fidelity` | The game fidelity check on its own (`node scripts/game-fidelity.mjs`): the game source equals the pinned reference apart from names, formatting, module layout and the five listed rewrites. See [The fidelity check](#the-fidelity-check). |
 | `npm run test:refresh` | Build, then the visual and replay projects with reference/expectation update. The **only** way screenshot references and replay expectations are created or changed. Stats are never refreshed by it. |
-| `npm run bench` | Builds, then compares frame times of the capture and the build in a visible browser on your GPU. Owner-run. |
+| `npm run bench` | Builds, then compares frame times of the capture and the build in a visible browser on your GPU. Owner-run. `npm run bench -- --baseline <dir>` compares against another built site (for example the pre-mission `dist/`) instead of the capture. |
 
 The four Playwright projects (`boot`, `visual`, `replay`, `stats`) share one
 configuration: headless Chromium with software WebGL (SwiftShader), 1280×720,
 device pixel ratio 1, Google Fonts blocked. A normal run never updates
 snapshots.
 
-The game is an ES module: `index.html` loads `./src/game/saltline.js` with
-`<script type="module">`, and `vite build` bundles it together with three.js
-from `node_modules` into one `dist/assets/` script. There is no copied game
-file and no build warning; only Vite's generic large-chunk notice remains.
-`npm run dev` serves the same module with three.js from `node_modules`.
+The game is a set of ES modules: `index.html` loads the entry
+`./src/game/saltline.js` with `<script type="module">`, and the entry imports
+every game module in evaluation order. `vite build` bundles the entry, all of
+its modules and three.js from `node_modules` into one `dist/assets/` script.
+There is no copied game file and no build warning; only Vite's generic
+large-chunk notice remains. `npm run dev` serves the same modules unbundled,
+with three.js from `node_modules`.
 
 ## Verifying a change
 
@@ -113,7 +120,7 @@ directly in the same browser.
 - **Controls**: every row of the controls table below works except Melee,
   including mouse capture and the mouse-look fallback. Melee (`F`, `V`, middle
   button, `RB`, `R3`) and `Q` do nothing. The original behaves the same way, so
-  this is expected and not caused by the split.
+  this is expected and not caused by the restructure.
 - **Settings**: change quality, mouse sensitivity, invert Y, volume and field
   of view, then reload; the values persist.
 - **A full round**: cut all three relays, reach the boat, see the debrief.
@@ -148,6 +155,21 @@ benchmark three times on the capture and three times on the build
 Keep the default `--seconds` (35). With a lower value the script still prints
 a verdict, but it is based on less than one full 30-second camera loop and is
 not reliable. `--smoke` runs a headless harness check and gives no verdict.
+
+To compare against a specific build instead of the capture — for example the
+pre-mission `dist/` — pass `--baseline`:
+
+```bash
+git worktree add ../saltline-base main          # the pre-mission build
+npm --prefix ../saltline-base ci --ignore-scripts
+npm --prefix ../saltline-base run build
+npm run bench -- --baseline ../saltline-base/dist
+git worktree remove ../saltline-base
+```
+
+The report then shows `baseline` and `build` rows (median and p99 frame time,
+time to ready) with the deltas computed against the baseline, and names the
+directory and the commit it was built from. Same validity rules and exit codes.
 
 ## The safety net
 
@@ -276,26 +298,230 @@ only by an explicit `STATS_REFRESH=1` run (see
 A failing check is a finding about the build, not something to retry away:
 `retries` is 0 in `playwright.config.js`.
 
-## The game module is generated
+## The game source
 
-`src/game/saltline.js` is not hand-written. It is generated from the original
-capture (`c27501f`) by `scripts/derive-game-module.mjs`: the captured game
+The game lives in `src/game/` as **35 hand-maintained ES modules**: the entry
+`src/game/saltline.js` plus 34 subsystem modules in ten area directories. The
+modules were de-minified from the generated module of the readable-game-modules
+mission; the entry is a header comment, its imports in evaluation order, then
+the boot statements (the `window.__*` hooks and the boot call).
+
+### How to edit the game
+
+- Edit the modules by hand. The generator is **not** run to produce game
+  source any more (see [The generator's role](#the-generators-role)).
+- Keep to the allowed module forms: `import * as THREE from 'three';`,
+  `import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';`
+  named relative imports (imported name equals exported name, no `as`), and
+  `export function` / `export var/let/const` / `export class`. No default
+  exports, export lists, re-exports or dynamic imports — anything else is a
+  `module-form` fidelity finding.
+- A top-level binding is written only in the module that declares it
+  (cross-module writes are findings).
+- Import order **is** evaluation order: the fidelity check links the modules
+  in source order, and reordering an import changes which module runs first.
+  `npm run check:fidelity` catches a wrong order, a stray write or a
+  behaviour change; `npm run check` runs it.
+- Behaviour changes are out of scope for a readability edit: any change the
+  fidelity check flags is a defect, not something to refresh away.
+
+### The modules
+
+Grouped by area; each module's first line comment says the same.
+
+| Area | Module | Covers |
+|---|---|---|
+| core | `core/esbuild-helpers.js` | esbuild namespace helpers used by every subsystem |
+| core | `core/game-core.js` | world settings, quality presets, event emitter, seeded random, maths helpers and mesh builders |
+| core | `core/game.js` | mission flow tuning and the `createGame` state machine |
+| render | `render/sky-and-post.js` | sky, soft-shadow patch and post-processing shaders |
+| render | `render/create-render.js` | `createRender` and `showcaseRender` |
+| render | `render/material-shaders.js` | material module namespace and the surface-shader GLSL text *(data file)* |
+| render | `render/materials.js` | bake shaders, signage library, material library and `createMaterials` |
+| render | `render/particle-systems.js` | fx module: atlases, particle shaders, quad batch and particle/tracer/debris/shell pools |
+| render | `render/create-effects.js` | decal pool, fx helpers, `createEffects` and `showcaseEffects` |
+| world | `world/physics.js` | nav-grid constants, `createPhysics` and `toVector3` |
+| world | `world/level-build-kit.js` | level module: build kit, shed and yard prop-group builders |
+| world | `world/harbour-level.js` | quay wall, container yard placement and `createHarbourLevel` |
+| world | `world/backdrop-geometry.js` | backdrop module: geometry batch, weathered materials and blinking lamps |
+| world | `world/crane-and-ships.js` | gantry crane, moored cargo ship and harbour boat |
+| world | `world/harbour-skyline.js` | skyline, gulls, backdrop assembly and showcase |
+| world | `world/ground.js` | terrain, ground mask/detail/markings, wet apron, sea and rain |
+| props | `props/registry-and-builders.js` | prop registry, prop geometry helpers, `PropBuilder` and shipping containers |
+| props | `props/quayside-props.js` | quayside prop builders and their registrations |
+| props | `props/clutter-geometry.js` | clutter prop geometry toolkit |
+| props | `props/yard-clutter.js` | yard clutter and loose cargo builders and registrations |
+| props | `props/machinery.js` | forklift, generator, dumpster, toolbox cart and machinery registrations |
+| actors | `actors/enemy-rigs.js` | enemies module: rig builder, skinned mesh, leg IK, gull and hound rigs |
+| actors | `actors/gull-and-hound.js` | gull and hound tuning, vectors and creators |
+| actors | `actors/create-enemies.js` | raycasts, enemy tuning, `createEnemies` and `showcaseEnemies` |
+| player | `player/player.js` | player tuning, `createPlayer` and `createCombat` |
+| weapons | `weapons/viewmodel-geometry.js` | weapon module: rifle viewmodel geometry helpers |
+| weapons | `weapons/gloved-hands.js` | gloved-hand builders, markings atlas, reflex sight and muzzle flash |
+| weapons | `weapons/weapon-viewmodel.js` | rifle surface shaders, weapon tuning, springs, `createWeaponViewmodel` and `showcaseWeapon` |
+| ui | `ui/hud.js` | compass tape and prompt ring, `createHudElement` and `createHud` |
+| ui | `ui/menus.js` | settings storage, saved settings, controls markup and `createMenuScreens` |
+| audio | `audio/sound-generators.js` | audio synthesis DSL and sound-bank generators |
+| audio | `audio/music.js` | music voices and loops, objective sounds and impulse responses |
+| audio | `audio/audio-engine.js` | sound bank, sample-rate presets, render pipeline, `createAudio` and `createAudioEngine` |
+| input | `input/input.js` | keyboard action bindings, look sensitivity and `createInput` |
+
+The module boundaries follow the original source-module boundaries recovered
+from the bundle; `scripts/restructure/layout.json` is the committed record of
+the split (each module's statement range and `covers` string).
+
+### The generator's role
+
+`scripts/derive-game-module.mjs` is kept as the **record of how the game
+module was first derived** from the capture (`c27501f`): the captured game
 script with the embedded three.js cut out, every reference to it renamed to
-`THREE.*`, and `three` plus `mergeGeometries` imported from the npm package.
-Every other byte is the captured byte.
+`THREE.*`, and `three` plus `mergeGeometries` imported from npm. It still
+produces the fidelity check's **reference**: `loadReference()` re-derives the
+generated module in memory from the capture and pins it against
+`tests/fixtures/game-reference.json` by SHA-256, so a changed capture or
+generator fails the check (exit 2) instead of silently re-basing it.
+`node scripts/derive-game-module.mjs --check` still proves the derivation is
+reproducible. It no longer produces game source.
 
-- **Do not edit it by hand.** Change the generator and regenerate.
-- Regenerate with `node scripts/derive-game-module.mjs`; check with
-  `node scripts/derive-game-module.mjs --check` (exit 0 means the committed
-  file matches the derivation).
-- The generator fails closed: anything its contract does not describe is an
-  error, and nothing is written.
-- `tests/unit/derive-game-module.test.js` regenerates the module inside
-  `npm test` and fails on any drift. This test replaced the old
-  "game script byte-identical to the capture" check; the stylesheet byte
-  checks remain.
-- Later missions that de-minify the game code will retire this generated
-  module for hand-written source.
+`scripts/restructure/` is the record of the de-minification:
+`rewrite-syntax.mjs` (the five listed rewrites), `rename-bindings.mjs`
+(binding renames through a name map), `split-modules.mjs` (the module split,
+driven by `layout.json`). Each script refuses rather than guesses, and runs
+the fidelity check at the end. Name maps are kept in scratch space, not
+committed.
+
+### The fidelity check
+
+`npm run check:fidelity` (`node scripts/game-fidelity.mjs`) proves the game
+source is **alpha-equivalent** to the pinned reference: same statements in the
+same order, same functions, same literals, operators, property keys and
+declaration kinds — apart from binding names, formatting, comments, module
+layout and the five listed syntax rewrites (`!0`/`!1` → `true`/`false`,
+`void 0` → `undefined`, sequence statements spliced, `a && b;` → `if (a)
+{b}`, statement conditionals → `if`/`else`). `var`/`let`/`const`, `||`
+statements, optional chaining and template structure must match exactly and
+are never rewritten.
+
+A finding names its place in the game source:
+
+```
+src/game/player/player.js:212:9  literal  expected 0.85, got 0.8 (reference offset 401233)
+```
+
+The kinds are `literal`, `operator`, `property-key`, `declaration-kind`,
+`node-type`, `order`, `missing`, `extra`, `binding-map`, `free-name`,
+`cross-module-write`, `module-form`, `listed-form-left` and the two name
+kinds (`unrenamed`, `kept-conventional`). Fix the code; **never change the
+reference fixture**. The check also runs inside `npm run check`, as the
+identity case of `tests/unit/game-fidelity.test.js` (whose mutation tests pin
+that the check really catches a changed constant, operator, name capture and
+so on).
+
+**Retirement rule**: the first mission that changes gameplay on purpose must
+retire or re-base this check as an explicit, recorded decision — the check
+compares against a pre-change reference and cannot pass a deliberate
+behaviour change.
+
+### Lint exceptions for the game source
+
+Biome formats and lints the game source (`src/game/**` is in
+`biome.json`'s `files.includes`), with an `overrides` entry that turns off
+rules whose safe fixes would change the code the fidelity check compares.
+One line per rule:
+
+| Rule (group) | Why it is off for `src/game/**` |
+|---|---|
+| `useConst` (style) | its fix changes `let` to `const`, a declaration-kind finding (~2,700 sites) |
+| `noAssignInExpressions` (suspicious) | assignments inside expressions are the original code; restructuring them is forbidden |
+| `noCommaOperator` (complexity) | sequence expressions in argument position are kept as-is (~565 sites) |
+| `useOptionalChain` (complexity) | its fix is unsafe: it changes truthiness |
+| `useTemplate` (style) | its fix changes the AST (~119 sites are string + key lookups) |
+| `useExponentiationOperator` (style) | its fix changes the AST (~66 sites) |
+| `noUnusedFunctionParameters` (correctness) | unused parameters are kept; removing one changes `fn.length` |
+| `noDoubleEquals` (suspicious) | 34 `typeof x == 'undefined'` comparisons; `===` changes semantics |
+| `noUnusedVariables` (correctness) | unused bindings are kept on purpose and marked `// No effect today:` instead |
+| `useMathMinMax` (complexity) | its fix changes the AST (ternary to `Math.min`/`Math.max`) |
+| `noApproximativeNumericConstant` (suspicious) | the constants are the game's own geometry (e.g. 1.4142) |
+| `useIterableCallbackReturn` (suspicious) | `forEach` callbacks that return values; kept as-is |
+| `noUselessLoneBlockStatements` (complexity) | sole-body blocks were created by the listed rewrites; removing them changes the AST |
+| `noExtraBooleanCast` (complexity) | the `!!x` coercions are the original code; the fix changes the AST |
+
+No rule was ever added to the override without a recorded reason, and no rule
+that reports nothing may be turned off.
+
+**Informational notices.** The only diagnostics Biome reports on the game
+source are 42 infos of `lint/complexity/noUselessRename`: shorthand
+destructuring patterns like `{ damage: damage = 28 }` that the naming pass
+left where the minifier had `{ damage: i = 28 }`. Infos do not fail
+`npm run lint` (warnings are fatal, infos are not), so the gate is 0/0. But
+`npm run format` (`biome check --write`) applies their safe fixes and rewrites
+those 42 sites to `{ damage = 28 }`. The rewrite is fidelity-neutral — the
+check reads `{k: k}` and `{k}` as the same property — but it touches game
+source, so applying it is its own recorded cleanup, not something to fold into
+an unrelated change.
+
+### Binding names
+
+Every binding has a descriptive `lowerCamelCase` name (classes
+`UpperCamelCase`). The exceptions, enforced by
+`tests/unit/binding-names.test.js`, are:
+
+- the conventional names in `tests/fixtures/conventional-names.json` (at most
+  20 entries): `i`, `j`, `k`, `n`, `x`, `y`, `z`, `t`, `dt`, `id`, `a`, `b`,
+  `uv`, `gl`;
+- minified names that happen to be on that list, kept only where idiomatic:
+  `i`/`j`/`k` as `for` loop counters are accepted automatically, and any
+  other kept name must be recorded with its role in
+  `tests/fixtures/kept-names/<scope>.json` (today: the lerp interpolation
+  factor `t` in `core.json`, and the edge-turning pointer coordinates `x` and
+  `y` in `input.json`);
+- property names, string contents, shader text, URL setting names,
+  `localStorage` keys, element ids/classes and the `window.__*` hooks never
+  change — they are part of the game's contract with the browser.
+
+The test fails any binding name of at most two characters that is not on the
+list, any name that is not on the list or recorded, and any stale
+kept-names record. When a later edit renames or removes a kept name, update
+its `kept-names` record (or the reference-mapped binding) so the records stay
+true; the reference is pinned by SHA-256, so a `ref` never moves. Adding to
+`conventional-names.json` is a separate owner decision, not a way to make the
+test pass.
+
+### The 2,000-line limit
+
+No non-data file under `src/game/` exceeds 2,000 lines, with these recorded
+exceptions:
+
+- `render/material-shaders.js` (data file): the surface-shader GLSL text —
+  28 `surfaceShaders` assignments plus the bake vertex/prelude/main shaders.
+- Six files over the limit, waived by the owner on 2026-12-07
+  (decision `DM-01M97NM1PC1DR6WJQYPT7X11B0`, verbatim: "Waive NFR-007 and
+  record a followup"): `world/crane-and-ships.js`, `props/quayside-props.js`,
+  `render/create-effects.js`, `world/level-build-kit.js`,
+  `audio/sound-generators.js`, `props/yard-clutter.js`. They grew past the
+  limit through renames plus formatter reflow, not new code. Recorded
+  followup: re-split them along content boundaries, or raise the limit, in a
+  later mission.
+
+## Where things are
+
+From any row of the [controls table](#controls) to the module that
+implements it (verified against the code):
+
+| Action or feature | Module(s) |
+|---|---|
+| Move | `input/input.js` (bindings); movement physics in `player/player.js` (`createPlayer`) |
+| Look | `input/input.js` (mouse capture, sensitivity, edge-turn fallback, keys); applied to the camera in `player/player.js` |
+| Fire | `input/input.js` (bindings); firing, ammo and shot timing in `weapons/weapon-viewmodel.js`; hits, damage and kill stats in `player/player.js` (`createCombat.playerShot`) |
+| Aim | `input/input.js` (bindings); aim smoothing and FOV blend in `player/player.js` |
+| Reload | `input/input.js` (`R`); magazine and reserve handling in `weapons/weapon-viewmodel.js` |
+| Cut relay | `input/input.js` (hold-`E`/USE/Y binding); relay proximity, cut progress and mission flow in `core/game.js` |
+| Jump, Sprint, Crouch | `input/input.js` (bindings); movement response in `player/player.js` |
+| Melee (`F`, `V`, middle button, `RB`, `R3`) and `Q` | `input/input.js` only, marked `// No effect today:` above each binding — nothing reads them, by design |
+| Pause | `input/input.js` (bindings); pause handling in `core/game.js`; the menu screens in `ui/menus.js` |
+| Enemy spawning | `actors/create-enemies.js` (spawn tokens, pacing, tuning); rigs in `actors/enemy-rigs.js` and `actors/gull-and-hound.js` |
+| Pause menu and Settings/Controls panels | `ui/menus.js` (`createMenuScreens`) |
+| Settings persistence | `ui/menus.js` (`loadSavedSettings` / `saveSettings`, `localStorage`) |
 
 ## Refreshing references and expectations
 
@@ -331,9 +557,9 @@ State this plainly when you use it:
   `REPLAY_REFRESH=1 npx playwright test --project replay` for replays, and
   `STATS_REFRESH=1 STATS_BUILD=pre-swap|post-swap npx playwright test --project stats`
   for the render-stats fixture.
-- **Never refresh to make a library or tooling change pass without
-  inspection.** The movement replay in particular is never refreshed in the
-  three-from-npm mission: if it fails, that is a defect — stop and report it.
+- **Never refresh to make a change pass without inspection.** The movement
+  replay in particular is never refreshed to make a change pass: if it fails,
+  that is a defect — stop and report it.
 - A browser update that shifts images must be resolved by a **reviewed
   refresh**, not by loosening a tolerance.
 
@@ -366,14 +592,18 @@ npm run check:boot         # boot rules only
 
 Each of those rebuilds `dist/` first.
 
-Measured wall time on the owner's 64-core machine, from a clean build
-(`rm -rf dist test-results playwright-report`), 3 Playwright workers:
+Measured wall time from a clean build (`rm -rf dist test-results
+playwright-report`), 3 Playwright workers, on the Kitty Conductor host during
+the readable-game-modules mission run (2026-12-07); the mission's baseline at
+WP01 was 1 m 25 s for `npm run check`:
 
 | Command | Measured | Budget |
 |---|---|---|
-| `npm run check` | 83.6 s | < 3 min (NFR-005) |
-| `npm run check:boot` | 36.5 s (Playwright part 35.2 s) | < 60 s (NFR-004) |
-| visual + replay + stats (`npx playwright test`, 3 projects, 7 tests) | 1.1–1.2 min per run | — |
+| `npm run check` | 105.0 s | < 3 min (NFR-005) |
+| `npm run check:boot` | 35.2 s | < 60 s (NFR-005) |
+| `npx playwright test --project visual` | 39.5–45.9 s per run | — |
+| `npx playwright test --project replay` | 21.3–22.8 s per run | — |
+| `npx playwright test --project stats` | 21.6 s | — |
 
 ## Playing
 
@@ -405,10 +635,11 @@ to keep turning, and click to fire (the right button aims). Arrow keys or `I`
 deploys.
 
 Melee does nothing in this build, and it did nothing in the original either.
-The game's Controls panel lists `F` as Melee, and the code binds `F`, `V`, the
-middle button, `RB` and `R3` to it, but nothing in the script acts on that
-input. `Q` is in the same state: it is bound in the code to an action nothing
-reads.
+The game's Controls panel lists `F` as Melee, and `src/game/input/input.js`
+binds `F`, `V`, the middle button, `RB` and `R3` to it, but nothing acts on
+that input: each binding carries a `// No effect today:` marker in the code
+(kept by decision; removal is a later decision). `Q` is in the same state: it
+is bound in `input.js` to an action nothing reads, and marked the same way.
 
 The game reads a gamepad only if the browser reports it with the "standard"
 mapping. A controller without that mapping does nothing.
@@ -432,21 +663,35 @@ Add these to the page URL, for example
 `?bench` or `?autostart` does nothing, while any value, even `0`, turns the
 setting on.
 
-The script also reads developer-only settings for inspecting parts of the
-scene (`show`, `cam`, `exposure`, `dt`, `noweapon`, `dynres`, and others).
-Read the script before relying on them.
+The game modules also read developer-only settings for inspecting parts of
+the scene (`show`, `cam`, `exposure`, `dt`, `noweapon`, `dynres`, and others).
+Every read site carries a `// Developer-only URL setting:` comment saying what
+the setting does; search `src/game/` for that phrase to find them all, and
+read the marker before relying on a setting.
 
 ## Project layout
 
 ```
-index.html                   page shell: fonts, stylesheet, #app markup, game module script tag
+index.html                   page shell: fonts, stylesheet, #app markup, game entry script tag
 src/styles/ui.css            game stylesheet, byte-identical to the capture
-src/game/saltline.js         the game: GENERATED ES module, never edit by hand (see above)
-biome.json                   Biome config: allowlist of owned code, formatter, one rule off
+src/game/saltline.js         the game entry: header, imports in evaluation order, boot code
+src/game/<area>/             the 34 subsystem modules in core/, render/, world/, props/,
+                             actors/, player/, weapons/, ui/, audio/ and input/
+                             (the list: The modules)
+biome.json                   Biome config: allowlist of owned code (src/game/** included),
+                             formatter, lint overrides for the game source
 tests/unit/fidelity.test.js  SHA-256 of ui.css (source and dist) against the capture, page-shell checks
-tests/unit/derive-game-module.test.js  regeneration proof: the module equals the capture modulo three.js
+tests/unit/derive-game-module.test.js  the generator's record: derivation reproducible, fail-closed
+tests/unit/game-fidelity.test.js       the fidelity check's mutation suite (SC-006) and identity case
+tests/unit/binding-names.test.js       the binding-name gate: conventional names, kept-names records
 tests/unit/build-output.test.js        dist checks: one three.js copy, size budget, exact pin
 tests/unit/compare.test.js   unit tests for the replay comparison rules
+tests/unit/bench-compare.test.js       benchmark harness unit tests, including --baseline
+tests/unit/game-helpers.test.js        pure game-helper tests: seeded RNG pinned to seed 4207,
+                                       maths helpers, angle wrap
+tests/unit/restructure-rename.test.js  rename-bindings.mjs tests
+tests/unit/restructure-rewrite.test.js rewrite-syntax.mjs tests
+tests/unit/restructure-split.test.js   split-modules.mjs tests
 tests/e2e/boot-check.js      checkBoot(): the boot-check rules
 tests/e2e/boot.spec.js       boot tests: site root, /saltline/ sub-path, broken script
 tests/e2e/visual.spec.js     screenshot scenes: title, in-game, pause, settings
@@ -458,24 +703,30 @@ tests/e2e/support/compare.js      pure comparison rules for replay snapshots
 tests/replays/movement.json      recorded movement replay and expectation
 tests/replays/firing.json        recorded firing replay and expectation
 tests/visual/__screenshots__/    the four screenshot references (PNG)
-tests/fixtures/capture-hashes.json  recorded hashes and sizes from c27501f
-tests/fixtures/render-stats.json    pre-swap draw calls and triangles
+tests/fixtures/capture-hashes.json     recorded hashes and sizes from c27501f
+tests/fixtures/game-reference.json     the fidelity check's pinned reference hash
+tests/fixtures/render-stats.json       pre-swap draw calls and triangles
+tests/fixtures/conventional-names.json the conventional short-name list (at most 20)
+tests/fixtures/fidelity-gates.json     the fidelity check's gates (listed forms, name enforcement)
+tests/fixtures/kept-names/           kept minified names with their recorded roles
 scripts/extract-capture.mjs  extracts the stylesheet, script or full page from c27501f
-scripts/derive-game-module.mjs regenerates src/game/saltline.js from the capture
-scripts/bench-compare.mjs    the benchmark comparison behind npm run bench
+scripts/derive-game-module.mjs derives the fidelity check's reference module from the capture (the record)
+scripts/game-fidelity.mjs     the fidelity check: library and CLI behind npm run check:fidelity
+scripts/restructure/          the de-minification record: rewrite-syntax.mjs, rename-bindings.mjs,
+                              split-modules.mjs and layout.json
+scripts/bench-compare.mjs    the benchmark comparison behind npm run bench, including --baseline
 vite.config.js               relative base (works from any sub-path), CSS not minified
 vitest.config.js             unit tests only
 playwright.config.js         four projects, headless Chromium with SwiftShader, preview servers on 4173/4174
 .kittify/, kitty-specs/      Spec Kitty governance and mission records
 ```
 
-`src/game/saltline.js` is generated; see [The game module is
-generated](#the-game-module-is-generated). Splitting the game into readable
-hand-written modules is future work.
+The game modules are hand-maintained; see [The game
+source](#the-game-source).
 
 The built site is static and has no backend. Built with `base: './'`, `dist/`
-works from the site root or any sub-path. Its game files total 1,410,008 bytes
-(page 896, stylesheet 30,777, bundled script 1,378,335): the bundle is 13,650
+works from the site root or any sub-path. Its game files total 1,410,140 bytes
+(page 896, stylesheet 30,777, bundled script 1,378,467): the bundle is 13,518
 bytes smaller than the 1,391,985-byte captured game script.
 `tests/unit/build-output.test.js` enforces the 1,531,183-byte budget (the
 captured script plus 10%, NFR-004).
@@ -491,16 +742,21 @@ versions:
 | `vite` | 8.3.8 | Dev server, production build and preview server. |
 | `vitest` | 5.1.2 | Runs the fidelity tests and the comparison unit tests. |
 | `@playwright/test` | 1.65.1 | Drives Chromium for the boot check, screenshot scenes, replays and the benchmark. |
-| `@biomejs/biome` | 2.6.9 | Formats and lints the owned test and script code (`npm run lint` / `npm run format`). |
+| `@biomejs/biome` | 2.6.9 | Formats and lints the owned code, the game source included (`npm run lint` / `npm run format`). |
 
 Install with `npm ci --ignore-scripts` so no package install scripts run.
 Before adding or upgrading a dependency, state the reason and check its
 supply chain (charter SALT-006); prefer none.
 
-Biome only sees an allowlist of owned code (`tests/e2e/**`, `tests/unit/**`,
-`scripts/**`, `package.json`, `playwright.config.js`, `vite.config.js`,
-`vitest.config.js`), so the generated game module, the stylesheet, the page
-shell and the recorded references are out of its reach by construction.
+Biome only sees an allowlist of owned code (`src/game/**`, `tests/e2e/**`,
+`tests/unit/**`, `scripts/**`, `package.json`, `playwright.config.js`,
+`vite.config.js`, `vitest.config.js`), so the stylesheet, the page shell and
+the recorded references are out of its reach by construction. The game source
+is formatted and linted like the rest, under the recorded override entry
+([Lint exceptions for the game source](#lint-exceptions-for-the-game-source)).
+`npm run lint` reports 0 warnings and 0 errors; the only diagnostics left in
+the game source are 42 informational `noUselessRename` notices, which
+`npm run format` would apply — see the note there.
 
 ## The original capture
 
@@ -527,15 +783,35 @@ fonts.
 ### three.js from npm (2026-12)
 
 The game no longer carries an embedded copy of three.js. `three@0.180.0`
-comes from npm, and the game script is a module generated from the capture
-(`src/game/saltline.js`) with the embedded library removed and every
-reference renamed to `THREE.*`. This is the first step towards readable,
-maintainable game code; de-minifying the game itself is future work. It was
+comes from npm, and the game script was first derived from the capture as a
+single generated module with the embedded library removed and every reference
+renamed to `THREE.*`. This was the first step towards readable, maintainable
+game code; the readable-game-modules mission below completed it. It was
 verified by comparison of the embedded library against npm three r180 (export
 set and literals), by the behaviour safety net — unchanged screenshots, the
 exact movement replay, the firing replay within tolerance and identical draw
 calls and triangles — and gated on the owner's benchmark and playtest. The
 full record is in `kitty-specs/three-from-npm-01M937BE/`.
+
+### Readable game modules (2026-12)
+
+The game is now hand-maintained ES modules under `src/game/`, de-minified from
+the generated module of the previous mission. Only binding names, formatting,
+comments, module layout and five listed syntax rewrites changed; no behaviour
+changed. The change is proven by the fidelity check over all of the game code
+(`npm run check:fidelity`: every statement, function and binding compared
+against the pinned reference) and by the unchanged safety net — unchanged
+screenshots, the exact movement replay, the firing replay within tolerance and
+identical draw calls and triangles. Code with no effect (the Melee bindings,
+`Q`, unused functions and values) was kept and marked `// No effect today:`;
+removing any of it is a later decision. Its gates are the owner's benchmark
+against the pre-mission build and the owner's final playtest (FR-012, FR-013,
+SALT-002, SALT-003); their results are recorded in the mission's WP19 log.
+Decisions on record:
+DM-01M9614ENT7NJSPK6GQTC96D29, DM-01M961XNJYZNW627KVGSAQZ0KC,
+DM-01M961YTJ7TJ050C6307VR302Z, DM-01M962042V7HZAPGG8ZDDPMCHS,
+DM-01M962X7TA3MW8QXNJJQJY18Z6 and DM-01M9630Q3ASKJKFQFJ466Q8HAF. The full
+record is in `kitty-specs/readable-game-modules-01M9613X/`.
 
 ## Project governance
 

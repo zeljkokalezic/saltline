@@ -7,7 +7,9 @@
   },
   "files": {
     "ignoreUnknown": false,
+    "maxSize": 1500000,
     "includes": [
+      "src/game/**",
       "tests/e2e/**",
       "tests/unit/**",
       "scripts/**",
@@ -36,5 +38,36 @@
     "formatter": {
       "quoteStyle": "single"
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/game/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedFunctionParameters": "off",
+            "noUnusedVariables": "off"
+          },
+          "complexity": {
+            "noCommaOperator": "off",
+            "noExtraBooleanCast": "off",
+            "noUselessLoneBlockStatements": "off",
+            "useMathMinMax": "off",
+            "useOptionalChain": "off"
+          },
+          "style": {
+            "useConst": "off",
+            "useExponentiationOperator": "off",
+            "useTemplate": "off"
+          },
+          "suspicious": {
+            "noApproximativeNumericConstant": "off",
+            "noAssignInExpressions": "off",
+            "noDoubleEquals": "off",
+            "useIterableCallbackReturn": "off"
+          }
+        }
+      }
+    }
+  ]
 }

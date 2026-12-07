@@ -9,20 +9,23 @@
 //   node scripts/bench-compare.mjs --smoke --runs 1
 //
 // Options:
-//   --runs <n>        runs per target, alternating capture/build (default 3; smoke 1)
-//   --seconds <s>     seconds to let bench mode run after ready (default 35; smoke 6)
-//   --smoke           headless SwiftShader harness check; prints no PASS/FAIL verdict
-//   --keep            keep the temp dir (captured page + bench-report.json) and print its path
-//   --port-base <p>   capture is served on <p>, build on <p>+1 (default 4310)
+//   --runs <n>         runs per target, alternating capture/build (default 3; smoke 1)
+//   --seconds <s>      seconds to let bench mode run after ready (default 35; smoke 6)
+//   --baseline <dir>   compare <dir> (a built site, e.g. the pre-mission dist/) against dist/ instead of the capture
+//   --smoke            headless SwiftShader harness check; prints no PASS/FAIL verdict
+//   --keep             keep the temp dir (captured page + bench-report.json) and print its path
+//   --port-base <p>    capture is served on <p>, build on <p>+1 (default 4310)
 //
 // Exit codes: 0 PASS (smoke: every run parsed), 1 FAIL, 2 invalid run or harness error.
 
+import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { chromium } from '@playwright/test';
 import { DEFAULT_COMMIT, readCapture } from './extract-capture.mjs';
 
@@ -46,11 +49,14 @@ const SETTLE_MS = 2_000; // pause between runs so the previous page's GPU work d
 const VIEWPORT = { width: 1280, height: 720 };
 const BLOCKED_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com']);
 const SMOKE_ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
-const TARGETS = ['capture', 'build'];
+const TARGETS = ['capture', 'build']; // the default pair; `--baseline <dir>` swaps in ['baseline', 'build']
+const BASELINE_TARGETS = ['baseline', 'build'];
+const BASELINE_HINT = '--baseline <dir> must be a built site containing index.html, for example the pre-mission dist/';
+const COMMIT_UNKNOWN = 'commit unknown';
 
-const USAGE = `usage: node scripts/bench-compare.mjs [--runs <n>] [--seconds <s>] [--smoke] [--keep] [--port-base <p>]`;
+const USAGE = `usage: node scripts/bench-compare.mjs [--runs <n>] [--seconds <s>] [--baseline <dir>] [--smoke] [--keep] [--port-base <p>]`;
 
-class UsageError extends Error {}
+export class UsageError extends Error {}
 
 // ---------------------------------------------------------------- arguments
 
@@ -63,7 +69,15 @@ function positiveNumber(flag, raw, { integer = false } = {}) {
 }
 
 export function parseArgs(argv) {
-  const opts = { runs: undefined, seconds: undefined, smoke: false, keep: false, portBase: 4310, help: false };
+  const opts = {
+    runs: undefined,
+    seconds: undefined,
+    smoke: false,
+    keep: false,
+    portBase: 4310,
+    help: false,
+    baselineDir: undefined,
+  };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--smoke') opts.smoke = true;
@@ -71,7 +85,12 @@ export function parseArgs(argv) {
     else if (arg === '--help' || arg === '-h') opts.help = true;
     else if (arg === '--runs') opts.runs = positiveNumber(arg, argv[++i], { integer: true });
     else if (arg === '--seconds') opts.seconds = positiveNumber(arg, argv[++i]);
-    else if (arg === '--port-base') {
+    else if (arg === '--baseline') {
+      const raw = argv[++i];
+      if (raw === undefined || raw.startsWith('--') || !raw.trim())
+        throw new UsageError(`--baseline needs a directory, got ${raw ?? 'nothing'}`);
+      opts.baselineDir = resolve(raw);
+    } else if (arg === '--port-base') {
       opts.portBase = positiveNumber(arg, argv[++i], { integer: true });
       if (opts.portBase + 1 > 65535) throw new UsageError('--port-base must leave room for two ports (<= 65534)');
     } else throw new UsageError(`unknown argument ${arg}`);
@@ -79,6 +98,42 @@ export function parseArgs(argv) {
   opts.runs ??= opts.smoke ? 1 : 3;
   opts.seconds ??= opts.smoke ? 6 : 35;
   return opts;
+}
+
+// ---------------------------------------------------------------- baseline option
+
+/**
+ * Validate `--baseline <dir>`: it must be a built site (a directory with index.html) and must not be
+ * this repo's own dist/ — comparing a build with itself proves nothing. Returns the real absolute path.
+ */
+export async function resolveBaseline(raw, dist = DIST) {
+  let dir;
+  try {
+    dir = await realpath(resolve(raw));
+  } catch {
+    throw new UsageError(BASELINE_HINT);
+  }
+  let isSite = false;
+  try {
+    isSite = (await stat(join(dir, 'index.html'))).isFile();
+  } catch {
+    isSite = false;
+  }
+  if (!isSite) throw new UsageError(BASELINE_HINT);
+  const own = await realpath(dist).catch(() => null);
+  if (own && dir === own)
+    throw new UsageError(`--baseline must not be this repo's own dist/ (${own}): that compares a build with itself`);
+  return dir;
+}
+
+/** The commit `dir` sits on, or COMMIT_UNKNOWN — git trouble (no git, no work tree) is never fatal. */
+async function gitHead(dir) {
+  try {
+    const { stdout } = await promisify(execFile)('git', ['-C', dir, 'rev-parse', 'HEAD']);
+    return stdout.trim() || COMMIT_UNKNOWN;
+  } catch {
+    return COMMIT_UNKNOWN;
+  }
 }
 
 // ---------------------------------------------------------------- static server
@@ -192,9 +247,9 @@ export function parseOverlay(text) {
 // ---------------------------------------------------------------- runs
 
 /** capture, build, capture, build, … so thermal/background drift hits both targets evenly. */
-export function runOrder(runs) {
+export function runOrder(runs, targets = TARGETS) {
   const order = [];
-  for (let run = 1; run <= runs; run++) for (const target of TARGETS) order.push({ target, run });
+  for (let run = 1; run <= runs; run++) for (const target of targets) order.push({ target, run });
   return order;
 }
 
@@ -275,7 +330,7 @@ export function deltaPct(build, capture) {
 const fmtPct = (v) => (Number.isFinite(v) ? `${v > 0 ? '+' : v < 0 ? '' : '+'}${v.toFixed(1)}%` : 'n/a');
 const fmtMs = (v, digits) => (Number.isFinite(v) ? v.toFixed(digits) : 'n/a');
 
-export function summarize(runs, { smoke }) {
+export function summarize(runs, { smoke, targets = TARGETS }) {
   const problems = [];
   for (const r of runs) if (!r.valid) problems.push(`${r.target} run ${r.run} invalid: ${r.reason}`);
   const valid = runs.filter((r) => r.valid);
@@ -290,7 +345,7 @@ export function summarize(runs, { smoke }) {
   for (const r of valid) if (r.errors > 0) problems.push(`${r.target} run ${r.run} reports errors ${r.errors}`);
 
   const perTarget = {};
-  for (const target of TARGETS) {
+  for (const target of targets) {
     const rs = valid.filter((r) => r.target === target);
     perTarget[target] = {
       runs: rs.length,
@@ -300,9 +355,11 @@ export function summarize(runs, { smoke }) {
     };
     if (!rs.length && !problems.some((p) => p.startsWith(target))) problems.push(`no valid ${target} runs`);
   }
+  // Deltas are always the build against the other target (the capture, or the baseline).
+  const compared = perTarget[targets[0]] ?? {};
   const delta = {
-    readyPct: deltaPct(perTarget.build.readyMs, perTarget.capture.readyMs),
-    framePct: deltaPct(perTarget.build.medianFrameMs, perTarget.capture.medianFrameMs),
+    readyPct: deltaPct(perTarget.build.readyMs, compared.readyMs),
+    framePct: deltaPct(perTarget.build.medianFrameMs, compared.medianFrameMs),
   };
 
   const allParsed = runs.every((r) => r.valid);
@@ -336,19 +393,23 @@ export function summarize(runs, { smoke }) {
 }
 
 /** Text report in the layout of contracts/bench-compare.md. */
-export function formatReport(summary, { runs, smoke }) {
+export function formatReport(summary, { runs, smoke, targets = TARGETS, baseline = null }) {
   const frameHeader = `frame ms median (median of ${runs})`;
   const w0 = 12;
   const w1 = 'ready ms (median)'.length + 3;
   const w2 = frameHeader.length + 3;
   const row = (a, b, c, d = '') => `${a.padEnd(w0)}${b.padEnd(w1)}${c.padEnd(w2)}${d}`.trimEnd();
   const lines = [];
+  if (baseline) {
+    const commit = baseline.commit === COMMIT_UNKNOWN ? COMMIT_UNKNOWN : `commit ${baseline.commit}`;
+    lines.push(`baseline: ${baseline.dir} (${commit})`);
+  }
   if (smoke) lines.push('SMOKE (no verdict) — headless software rendering, numbers are not meaningful');
   lines.push(
     `SALTLINE BENCH COMPARE   GPU: ${summary.gpu}   buffer ${summary.buffer}  quality ${summary.quality}  dpr ${summary.dpr}`,
   );
   lines.push(row('', 'ready ms (median)', frameHeader, 'p99'));
-  for (const target of TARGETS) {
+  for (const target of targets) {
     const t = summary.perTarget[target];
     lines.push(row(target, fmtMs(t.readyMs, 0), fmtMs(t.medianFrameMs, 1), fmtMs(t.p99FrameMs, 1)));
   }
@@ -388,6 +449,21 @@ async function main(argv) {
     return EXIT_INVALID;
   }
 
+  // With --baseline the comparison is baseline vs dist/; without it, the captured page vs dist/.
+  let baseline = null;
+  if (opts.baselineDir) {
+    try {
+      const dir = await resolveBaseline(opts.baselineDir);
+      baseline = { dir, commit: await gitHead(dir) };
+    } catch (err) {
+      if (!(err instanceof UsageError)) throw err;
+      console.error(`bench-compare: ${err.message}\n${USAGE}`);
+      return EXIT_INVALID;
+    }
+  }
+  const targets = baseline ? BASELINE_TARGETS : TARGETS;
+  const compared = baseline ? `baseline ${baseline.dir} (${baseline.commit})` : `capture ${DEFAULT_COMMIT}`;
+
   const res = { servers: [], browser: null, tmp: null, interrupted: false };
   let cleaning = null;
   const cleanup = () =>
@@ -418,11 +494,11 @@ async function main(argv) {
 
   try {
     res.tmp = await mkdtemp(join(tmpdir(), 'saltline-capture-'));
-    await writeFile(join(res.tmp, 'index.html'), readCapture(DEFAULT_COMMIT, ROOT));
+    if (!baseline) await writeFile(join(res.tmp, 'index.html'), readCapture(DEFAULT_COMMIT, ROOT));
 
     const urls = {};
     for (const [i, [target, dir]] of [
-      ['capture', res.tmp],
+      [baseline ? 'baseline' : 'capture', baseline ? baseline.dir : res.tmp],
       ['build', DIST],
     ].entries()) {
       const port = opts.portBase + i;
@@ -439,11 +515,10 @@ async function main(argv) {
     });
 
     const mode = opts.smoke ? 'smoke (headless SwiftShader)' : 'headed';
-    console.log(
-      `bench-compare: ${mode}, ${opts.runs} run(s) per target, ${opts.seconds} s each, capture ${DEFAULT_COMMIT} vs dist/`,
-    );
+    console.log(`bench-compare: ${mode}, ${opts.runs} run(s) per target, ${opts.seconds} s each, ${compared} vs dist/`);
+    const pad = Math.max(...targets.map((t) => t.length)); // 7 for capture/build, 8 with a baseline
     const runs = [];
-    for (const [i, step] of runOrder(opts.runs).entries()) {
+    for (const [i, step] of runOrder(opts.runs, targets).entries()) {
       if (i > 0) await new Promise((done) => setTimeout(done, SETTLE_MS));
       // Real runs must have read the overlay after a full loop (overlay t is whole seconds, allow 1 s).
       const minBenchSeconds = opts.smoke ? 0 : Math.min(CINEMATIC_LOOP_S, opts.seconds) - 1;
@@ -458,11 +533,11 @@ async function main(argv) {
       const detail = r.valid
         ? `ready ${r.readyMs} ms, frame median ${r.medianFrameMs} ms, p99 ${r.p99FrameMs} ms, t=${r.benchSeconds}s, errors ${r.errors}`
         : `INVALID: ${r.reason}`;
-      console.log(`  ${step.target.padEnd(7)} run ${step.run}: ${detail}`);
+      console.log(`  ${step.target.padEnd(pad)} run ${step.run}: ${detail}`);
     }
 
-    const summary = summarize(runs, { smoke: opts.smoke });
-    console.log(`\n${formatReport(summary, opts)}`);
+    const summary = summarize(runs, { smoke: opts.smoke, targets });
+    console.log(`\n${formatReport(summary, { runs: opts.runs, smoke: opts.smoke, targets, baseline })}`);
 
     const reportFile = join(res.tmp, 'bench-report.json');
     const { exitCode, ...summaryOut } = summary;
@@ -470,6 +545,7 @@ async function main(argv) {
       createdAt: new Date().toISOString(),
       mode: opts.smoke ? 'smoke' : 'real',
       captureCommit: DEFAULT_COMMIT,
+      ...(baseline ? { baselineDir: baseline.dir, baselineCommit: baseline.commit } : {}),
       options: { runs: opts.runs, seconds: opts.seconds, portBase: opts.portBase },
       runs,
       summary: { ...summaryOut, exitCode },
