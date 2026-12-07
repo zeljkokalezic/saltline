@@ -124,6 +124,11 @@ writing (SALT-002). Compare against the original: save it with
 `git show c27501f:index.html > /tmp/saltline-original.html` and open that file
 directly in the same browser.
 
+Changing a weapon model, a hand pose or anything else in the viewmodel? Follow
+[docs/visual-debugging.md](docs/visual-debugging.md) before asking for the
+playtest: render the real game, measure against the reference, check every
+animation frame at several screen sizes, and show the owner captures.
+
 - **Look**: title screen, menus, HUD and fonts match the original. The
   original shows a "Version 8 · the one-shotted build" bar at the top; the new
   build does not. That is the only intended difference (spec FR-006, C-003).
@@ -730,6 +735,7 @@ scripts/bench-compare.mjs    the benchmark comparison behind npm run bench, incl
 vite.config.js               relative base (works from any sub-path), CSS not minified
 vitest.config.js             unit tests only
 playwright.config.js         four projects, headless Chromium with SwiftShader, preview servers on 4173/4174
+docs/visual-debugging.md     how to debug viewmodels visually: references, diagnostic colours, captures
 .kittify/, kitty-specs/      Spec Kitty governance and mission records
 ```
 
