@@ -1,12 +1,12 @@
 {
-  "event_count": 57,
-  "last_event_id": "01M98NZA8BNB7PJGADNWHG668C",
-  "materialized_at": "2026-12-07T16:39:13.419674+00:00",
+  "event_count": 58,
+  "last_event_id": "01M98QWPBBDQMTTEBKMRAHMKE0",
+  "materialized_at": "2026-12-07T17:12:44.651693+00:00",
   "mission_number": "",
   "mission_slug": "weapon-switching-01M97YPA",
   "mission_type": "software-dev",
   "summary": {
-    "approved": 9,
+    "approved": 8,
     "blocked": 0,
     "canceled": 0,
     "claimed": 0,
@@ -14,7 +14,7 @@
     "for_review": 0,
     "in_progress": 0,
     "in_review": 0,
-    "planned": 0
+    "planned": 1
   },
   "work_packages": {
     "WP01": {
@@ -115,14 +115,14 @@
       }
     },
     "WP04": {
-      "actor": "user",
+      "actor": "claude",
       "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
-      "force_count": 0,
-      "lane": "approved",
-      "last_event_id": "01M98D0EP0PFGRS2RRXQXXSXQ7",
-      "last_transition_at": "2026-12-07T14:02:33.537031+00:00",
+      "force_count": 1,
+      "lane": "planned",
+      "last_event_id": "01M98QWPBBDQMTTEBKMRAHMKE0",
+      "last_transition_at": "2026-12-07T17:12:44.651693+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review: P-12 pistol (procedural model + viewmodel) created by the arsenal after the rifle, semi-automatic fire, own ammunition and reload, own seeded RNG; bench --query added. npm run check green, stats fixture and both replays unchanged. Two things to rule on, both recorded in the Activity Log: the 25-percent triangle target is not met (44.3 percent, because the two required gloved hands are 40.7 percent of the rifle on their own; the pistol's own model is 6.2 percent of the rifle's), and the owner bench plus owner playtest are OPEN with exact steps.",
@@ -130,10 +130,10 @@
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
-        "feedback_path": "/mnt/data/experiments/saltline/kitty-specs/weapon-switching-01M97YPA/tasks/WP04-pistol-model-viewmodel/review-cycle-1.md",
-        "reference": "review-cycle://weapon-switching-01M97YPA/WP04-pistol-model-viewmodel/review-cycle-1.md",
-        "reviewer": "user",
-        "verdict": "approved"
+        "feedback_path": "/mnt/data/experiments/saltline/kitty-specs/weapon-switching-01M97YPA/tasks/WP04-pistol-model-viewmodel/review-cycle-2.md",
+        "reference": "review-cycle://weapon-switching-01M97YPA/WP04-pistol-model-viewmodel/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "changes_requested"
       },
       "role": "reviewer",
       "shell_pid": 1578061,
