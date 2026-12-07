@@ -1,19 +1,19 @@
 {
-  "event_count": 140,
-  "last_event_id": "01M97NRQQJP1NJ2PQXT1GV4WHC",
-  "materialized_at": "2026-12-07T07:16:23.410695+00:00",
+  "event_count": 141,
+  "last_event_id": "01M97P0C50Y72QQ5JH8NMQCVFV",
+  "materialized_at": "2026-12-07T07:20:33.696571+00:00",
   "mission_number": "",
   "mission_slug": "readable-game-modules-01M9613X",
   "mission_type": "software-dev",
   "summary": {
-    "approved": 16,
+    "approved": 17,
     "blocked": 0,
     "canceled": 0,
     "claimed": 0,
     "done": 0,
     "for_review": 0,
     "in_progress": 0,
-    "in_review": 1,
+    "in_review": 0,
     "planned": 2
   },
   "work_packages": {
@@ -500,20 +500,26 @@
       }
     },
     "WP16": {
-      "actor": "claude",
+      "actor": "user",
       "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "in_review",
-      "last_event_id": "01M97NRQQJP1NJ2PQXT1GV4WHC",
-      "last_transition_at": "2026-12-07T07:16:23.410695+00:00",
+      "lane": "approved",
+      "last_event_id": "01M97P0C50Y72QQ5JH8NMQCVFV",
+      "last_transition_at": "2026-12-07T07:20:33.696571+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Blocked on the NFR-007 gate (T076): six src/game files exceed 2,000 lines (crane-and-ships 3485, quayside-props 2594, create-effects 2155, level-build-kit 2116, sound-generators 2113, yard-clutter 2004), introduced by the WP09-WP15 renames plus formatter reflow; T076.1 requires a stop-and-ask because the fix is a layout change. Owner: decide (a) a re-split layout WP for the six files, or (b) revise or waive NFR-007; then re-run T076 and move WP16 to for_review. Everything else in WP16 is done and committed (c0f390a, 35c45d7, cbfcd7f); T072-T075 marked done; gates green (check:fidelity 0, check 0, lint 0/0, no-refresh diff empty).",
         "Ready for review: name gate enforced (namesEnforced=true, binding-names test runs, --unrenamed 0/0/0, kept-names records verified); frame-delta vocabulary unified (deltaTime/elapsedTime, rename-script only, fidelity ok per batch); FR-009 complete (264 unused audited: 33 marked, 231 verified false positives; Melee/Q markers present; names and wpose URL-setting markers added); T072-T076 done. NFR-007 waived by the owner (DM-01M97NM1PC1DR6WJQYPT7X11B0, six files, followup recorded in the tracer and in this log for WP19). Gates: check:fidelity 0, npm run check 0 (247 unit + 10 playwright), lint 0/0, no-refresh diff empty. Note for the reviewer: commit cbfcd7f touches scripts/game-fidelity.mjs and two test files outside owned_files - a gates test seam the enforced gate required for the synthetic-source harnesses; recorded in the activity log."
       ],
       "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/mnt/data/experiments/saltline/kitty-specs/readable-game-modules-01M9613X/tasks/WP16-name-coverage-gate/review-cycle-1.md",
+        "reference": "review-cycle://readable-game-modules-01M9613X/WP16-name-coverage-gate/review-cycle-1.md",
+        "reviewer": "user",
+        "verdict": "approved"
+      },
       "role": "reviewer",
       "shell_pid": 871845,
       "shell_pid_created_at": "1796600584.24",
