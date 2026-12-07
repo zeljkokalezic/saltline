@@ -82,28 +82,53 @@ helped:
   summary: WP08 completed without rejection cycles
   evidence_refs:
   - e-014
+- id: h-008
+  category: review_loop
+  summary: Rendering the real game and looking at it found every pistol defect
+  evidence_refs:
+  - e-024
+  - e-023
+  details: GPU Playwright against the lane's dev server, flat diagnostic colours applied in the browser only, isolated side/rear/top views, reload frame grids at 1280x720, 2560x1440 and 3440x1440, and side-by-side comparison with the owner's reference image. Each finding was then measured (pixels, metres, triangle counts). Method recorded in docs/visual-debugging.md.
+- id: h-009
+  category: process
+  summary: The owner-playtest gate (SALT-002) caught every shape defect
+  evidence_refs:
+  - e-030
+  - e-031
+  - e-023
+  details: Hands between camera and gun, a see-through void above the grip, a 35 degree idle yaw, a grip off the reference's proportions, forearms ending on screen at 0.55 hand scale and wrists bent 90 degrees were all found by the owner, two of them after a reviewer approval. No automated check caught any of them.
+- id: h-010
+  category: process
+  summary: Rejection briefs quoting the owner verbatim, with a measurement per fix, kept cycles focused
+  evidence_refs:
+  - e-023
+  - e-030
+  details: Each brief recorded the owner's words, located the defect in code and named the capture or number that would prove the fix, so later cycles re-verified rather than re-argued.
+- id: h-011
+  category: tooling
+  summary: Rendering the browser tests on the GPU cut npm run check from about 4 minutes to 83 s
+  evidence_refs:
+  - e-027
+  details: Quadro K2200 through ANGLE/EGL; visual references re-recorded on the GPU after the merged build had passed the SwiftShader ones, then 40 of 40 repeated comparisons passed the existing tolerances.
 not_helpful:
 - id: n-008
   category: doc
   summary: analysis-report.md present with findings
   evidence_refs:
   - e-022
-  details: An analysis-report.md artifact is present for this mission. Review its findings to understand documented
-    issues and decisions.
+  details: An analysis-report.md artifact is present for this mission. Review its findings to understand documented issues and decisions.
 - id: n-006
   category: implementation
   summary: WP04 needed 6 implementation cycles
   evidence_refs:
   - e-020
-  details: WP WP04 entered in_progress 6 times. Multiple implementation cycles suggest rework not captured as a
-    documented review rejection; the WP scope or contract may need refinement.
+  details: WP WP04 entered in_progress 6 times. Multiple implementation cycles suggest rework not captured as a documented review rejection; the WP scope or contract may need refinement.
 - id: n-007
   category: implementation
   summary: WP09 needed 2 implementation cycles
   evidence_refs:
   - e-021
-  details: WP WP09 entered in_progress 2 times. Multiple implementation cycles suggest rework not captured as a
-    documented review rejection; the WP scope or contract may need refinement.
+  details: WP WP09 entered in_progress 2 times. Multiple implementation cycles suggest rework not captured as a documented review rejection; the WP scope or contract may need refinement.
 - id: n-002
   category: process
   summary: WP04 had 1 lane bounce(s) before approval
@@ -115,8 +140,7 @@ not_helpful:
   summary: WP04 required 5 --force override(s) during workflow
   evidence_refs:
   - e-018
-  details: WP WP04 required 5 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
-    guard failed or the operator routed around it; investigate the underlying cause.
+  details: WP WP04 required 5 operator-driven --force lane transition(s). Force overrides typically indicate the runtime guard failed or the operator routed around it; investigate the underlying cause.
 - id: n-003
   category: process
   summary: WP09 had 1 lane bounce(s) before approval
@@ -128,16 +152,134 @@ not_helpful:
   summary: WP09 required 1 --force override(s) during workflow
   evidence_refs:
   - e-019
-  details: WP WP09 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
-    guard failed or the operator routed around it; investigate the underlying cause.
+  details: WP WP09 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime guard failed or the operator routed around it; investigate the underlying cause.
 - id: n-001
   category: review_loop
-  summary: WP04 required 2 rejection cycle(s) before approval
+  summary: 'WP04 needed 8 review cycles: 5 rejections, 2 of 3 approvals overturned'
   evidence_refs:
   - e-015
-  details: WP WP04 was sent back from review to planning 2 time(s).
-gaps: []
-proposals: []
+  - e-030
+  - e-031
+  - e-032
+  - e-023
+  details: "Corrected at the owner's request (the generator counted only review-to-planned moves and reported 2). review-cycle-1..8: approved at 1, 6 and 8; rejected at 2, 3, 4, 5 and 7. Cycles 2, 3 and 7 were owner-playtest rejections, 2 and 7 of them overturning an approval already given (cycles 1 and 6). Cycles 4 and 5 were reviewer rejections on measured defects."
+- id: n-009
+  category: spec_quality
+  summary: The pistol's reference images arrived only after five review cycles
+  evidence_refs:
+  - e-002
+  - e-023
+  details: FR-002 asked for 'the game's established visual style' with no reference, so the shape was tuned by eye for five cycles. Once the owner supplied a side-on reference and a two-handed hold reference, the frame and the arms were each fixed in one cycle by measuring against them.
+- id: n-010
+  category: review_loop
+  summary: Fixes were claimed from code and numbers before anyone looked at the picture
+  evidence_refs:
+  - e-024
+  - e-031
+  details: A void above the grip was reported as fine ('are you blind... compare the two images'); a probe that re-implemented the pose maths returned identical numbers after an edit; two reviewer probes shipped Moller-Trumbore code with a determinant bug. Dark materials (0.0125-0.016) hid geometry until it was recoloured.
+- id: n-011
+  category: process
+  summary: FR-011's acceptance evidence cited an automated gamepad test that does not exist
+  evidence_refs:
+  - e-026
+  - e-025
+  details: Recorded as 'WP07 e2e gamepad-switch coverage passes'; tests/ has no gamepad test. Caught only by the mission review and corrected in 5c4cd9a to cite the owner playtest alone.
+- id: n-012
+  category: tooling
+  summary: Software WebGL made every capture and gate run slow for most of the mission
+  evidence_refs:
+  - e-027
+  details: The GPU path existed as an opt-in from mid-mission but became the default only after merge; reviewer probes kept launching SwiftShader until told explicitly to use the GPU.
+- id: n-013
+  category: review_loop
+  summary: The final WP04 rework had no independent code review
+  evidence_refs:
+  - e-025
+  - e-023
+  details: Cycles 5 and 7 were implemented by the orchestrator; cycle 5 was reviewed independently, but the three cycle-7 commits (bbd1076, 1d8d3c1, cb660db) were approved on the owner playtest alone.
+gaps:
+- id: g-001
+  category: implementation
+  summary: The pistol's geometry and poses have no automated coverage
+  evidence_refs:
+  - e-025
+  - e-029
+  details: No unit test imports pistol-geometry.js and none of the four screenshot scenes shows the pistol, so any silhouette or pose regression reaches the owner unguarded (mission review RISK-2).
+- id: g-002
+  category: implementation
+  summary: Gamepad LB switching (FR-011) has no automated test
+  evidence_refs:
+  - e-028
+  - e-025
+  details: Implemented in input.js (gamepad button 4 -> switch); protected only by the owner playtest (DRIFT-2).
+- id: g-003
+  category: implementation
+  summary: Three e2e test titles cite the wrong FR numbers
+  evidence_refs:
+  - e-028
+  details: weapons.spec.js:252 (FR-004 for the fire-rate test), :281 (FR-006 for damage), :346 (FR-013 for the FR-009 no-op) (DRIFT-1).
+- id: g-004
+  category: design
+  summary: The pistol reads very dark at hip; lightening it needs an owner C-001 decision
+  evidence_refs:
+  - e-025
+  details: Materials at 0.0125-0.016 hid defects through three cycles and still make the model hard to read.
+- id: g-005
+  category: process
+  summary: The NFR-001 frame-time bench predates the final pistol model
+  evidence_refs:
+  - e-025
+  details: Run on lane commit 3f42bb2; the pistol-drawn scene has since gained 3,024 triangles (+0.1%), draw calls unchanged (RISK-3).
+proposals:
+- id: p-001
+  category: process
+  risk_class: low
+  summary: Ask for a visual reference at specify time for any work package that adds or reshapes a visible asset
+  evidence_refs:
+  - e-002
+  - e-023
+  suggested_action: In /spec-kitty.specify, when an FR adds or changes a model, pose or UI element, ask the owner for a reference image (or an explicit 'no reference') and link it from the FR.
+  auto_applicable: false
+  details: The pistol's shape and hold were fixed in one cycle each once references existed (n-009).
+- id: p-002
+  category: process
+  risk_class: low
+  summary: Make the visual-debugging captures part of the Definition of Done for visual work packages
+  evidence_refs:
+  - e-024
+  - e-031
+  suggested_action: 'Before for_review: captures at hip, aim and every animation at three screen sizes, side by side with the reference, following docs/visual-debugging.md, served to the owner as a local page.'
+  auto_applicable: false
+  details: Prevents claiming fixes from code or numbers (n-010).
+- id: p-003
+  category: tooling
+  risk_class: low
+  summary: Add a pistol-drawn hip scene to the visual project
+  evidence_refs:
+  - e-029
+  - e-025
+  suggested_action: Add a fifth scene to tests/e2e/visual.spec.js with the pistol drawn at hip, recorded on the GPU like the other four.
+  auto_applicable: false
+  details: Turns the owner-only shape guard into an automated one (g-001).
+- id: p-004
+  category: process
+  risk_class: low
+  summary: Acceptance evidence must name a test that has been checked to exist
+  evidence_refs:
+  - e-026
+  - e-025
+  suggested_action: When recording an acceptance verdict, cite the test by file and title after grepping for it; never cite a work package's intended coverage.
+  auto_applicable: false
+  details: The FR-011 citation was wrong until the mission review (n-011).
+- id: p-005
+  category: process
+  risk_class: low
+  summary: Route orchestrator-implemented rework to an independent reviewer before the owner playtest
+  evidence_refs:
+  - e-025
+  suggested_action: When the orchestrator implements a rework cycle itself, run /spec-kitty.review with a separate reviewer before asking the owner to playtest.
+  auto_applicable: false
+  details: Keeps a second pair of eyes on code the playtest cannot see (n-013).
 evidence_refs:
 - id: e-001
   kind: file
@@ -212,5 +354,38 @@ evidence_refs:
 - id: e-022
   kind: file
   path: kitty-specs/weapon-switching-01M97YPA/analysis-report.md
+- id: e-023
+  kind: file
+  path: kitty-specs/weapon-switching-01M97YPA/tasks/WP04-pistol-model-viewmodel/review-cycle-7.md
+- id: e-024
+  kind: file
+  path: docs/visual-debugging.md
+- id: e-025
+  kind: file
+  path: kitty-specs/weapon-switching-01M97YPA/mission-review.md
+- id: e-026
+  kind: file
+  path: kitty-specs/weapon-switching-01M97YPA/acceptance-matrix.json
+- id: e-027
+  kind: file
+  path: playwright.config.js
+- id: e-028
+  kind: file
+  path: tests/e2e/weapons.spec.js
+- id: e-029
+  kind: file
+  path: tests/visual/__screenshots__/in-game.png
+- id: e-030
+  kind: file
+  path: kitty-specs/weapon-switching-01M97YPA/tasks/WP04-pistol-model-viewmodel/review-cycle-2.md
+- id: e-031
+  kind: file
+  path: kitty-specs/weapon-switching-01M97YPA/tasks/WP04-pistol-model-viewmodel/review-cycle-3.md
+- id: e-032
+  kind: file
+  path: kitty-specs/weapon-switching-01M97YPA/tasks/WP04-pistol-model-viewmodel/review-cycle-6.md
 generator_version: '1.0'
-provenance_history: []
+provenance_history:
+- kind: explicit_create
+  invoked_at: '2026-12-07T21:26:14Z'
+  command: "manual enrichment at the owner's request (spk-gate-retrospective): findings h-008..h-011, n-009..n-013, gaps g-001..g-005, proposals p-001..p-005; n-001 corrected"
