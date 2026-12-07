@@ -2,7 +2,7 @@
   "mission_slug": "weapon-switching-01M97YPA",
   "mission_number": "",
   "mission_type": "software-dev",
-  "overall_verdict": "pending",
+  "overall_verdict": "pass",
   "criteria": [
     {
       "criterion_id": "FR-001",
@@ -187,11 +187,11 @@
     {
       "criterion_id": "FR-019",
       "description": "Verify FR-019 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
+      "proof_type": "manual_playtest",
+      "evidence": "Owner playtest 2026-12-07 on lane tip cb660db: owner reports the pistol shot is audibly different from the rifle's ('I tested both, they pass'). WP05 unit coverage passes in npm run check (exit 0).",
+      "pass_fail": "pass",
       "verified_by": null,
-      "verified_at": null,
+      "verified_at": "2026-12-07T21:03:49.724963+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
