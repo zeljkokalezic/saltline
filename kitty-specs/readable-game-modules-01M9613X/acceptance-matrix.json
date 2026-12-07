@@ -28,10 +28,10 @@
       "criterion_id": "FR-003",
       "description": "Verify FR-003 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "WP06-WP15 naming reviews approved; WP16 name coverage gate approved (NFR-006: conventional-names list of 14, under 20). Accept run: npm run check:fidelity in lane-d at 5e0fc9a reports unrenamed bindings 0, kept-conventional 0, stale kept-names records 0, 11630 bindings mapped; binding-names unit test passes in npm run check (281/281).",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-07T08:04:24.033133+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
