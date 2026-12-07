@@ -8,10 +8,10 @@
       "criterion_id": "FR-001",
       "description": "Verify FR-001 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "WP05 review approved (format, Biome, listed rewrites). Accept run 2026-12-07 in lane-d worktree at 5e0fc9a: npm run check passes; biome check --error-on-warnings reports 0 warnings, 0 errors over 68 files including src/game (42 infos, noUselessRename, documented in README).",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-07T08:04:13.886643+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
