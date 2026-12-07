@@ -1,7 +1,7 @@
 {
-  "event_count": 42,
-  "last_event_id": "01M98FJSWW2HAB1GWM6G7K3271",
-  "materialized_at": "2026-12-07T14:47:31.996497+00:00",
+  "event_count": 43,
+  "last_event_id": "01M98FKNKPTZCN7XQ7EWVEC3HF",
+  "materialized_at": "2026-12-07T14:48:00.374079+00:00",
   "mission_number": "",
   "mission_slug": "weapon-switching-01M97YPA",
   "mission_type": "software-dev",
@@ -11,9 +11,9 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 1,
+    "for_review": 0,
     "in_progress": 0,
-    "in_review": 0,
+    "in_review": 1,
     "planned": 2
   },
   "work_packages": {
@@ -211,20 +211,20 @@
       }
     },
     "WP07": {
-      "actor": "claude-strata",
-      "agent": "claude-strata",
+      "actor": "claude",
+      "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "for_review",
-      "last_event_id": "01M98FJSWW2HAB1GWM6G7K3271",
-      "last_transition_at": "2026-12-07T14:47:31.996497+00:00",
+      "lane": "in_review",
+      "last_event_id": "01M98FKNKPTZCN7XQ7EWVEC3HF",
+      "last_transition_at": "2026-12-07T14:48:00.374079+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review: new weapons Playwright project (22 tests, all green under npm run check), driver wheel input, README updated. Pistol-drawn stats calls=489 tris=2872895 recorded; mutation sanity done; owner playtest waiver OPEN."
       ],
       "provider": "__resolved_provider_absent__",
-      "role": "implementer",
+      "role": "reviewer",
       "shell_pid": 1578061,
       "shell_pid_created_at": "1796633941.01",
       "subtasks": {
