@@ -1,7 +1,7 @@
 {
-  "event_count": 78,
-  "last_event_id": "01M993JEPJFMC67D6XM0WM4X7T",
-  "materialized_at": "2026-12-07T20:36:52.050486+00:00",
+  "event_count": 79,
+  "last_event_id": "01M993K7YAX0H82NYRSFFRQ0E4",
+  "materialized_at": "2026-12-07T20:37:17.898861+00:00",
   "mission_number": "",
   "mission_slug": "weapon-switching-01M97YPA",
   "mission_type": "software-dev",
@@ -9,12 +9,12 @@
     "approved": 8,
     "blocked": 0,
     "canceled": 0,
-    "claimed": 0,
+    "claimed": 1,
     "done": 0,
     "for_review": 0,
     "in_progress": 0,
     "in_review": 0,
-    "planned": 1
+    "planned": 0
   },
   "work_packages": {
     "WP01": {
@@ -115,14 +115,14 @@
       }
     },
     "WP04": {
-      "actor": "user",
+      "actor": "claude",
       "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 5,
-      "lane": "planned",
-      "last_event_id": "01M993JEPJFMC67D6XM0WM4X7T",
-      "last_transition_at": "2026-12-07T20:36:52.050486+00:00",
+      "lane": "claimed",
+      "last_event_id": "01M993K7YAX0H82NYRSFFRQ0E4",
+      "last_transition_at": "2026-12-07T20:37:17.898861+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review: P-12 pistol (procedural model + viewmodel) created by the arsenal after the rifle, semi-automatic fire, own ammunition and reload, own seeded RNG; bench --query added. npm run check green, stats fixture and both replays unchanged. Two things to rule on, both recorded in the Activity Log: the 25-percent triangle target is not met (44.3 percent, because the two required gloved hands are 40.7 percent of the rifle on their own; the pistol's own model is 6.2 percent of the rifle's), and the owner bench plus owner playtest are OPEN with exact steps.",
@@ -139,7 +139,7 @@
         "reviewer": "user",
         "verdict": "changes_requested"
       },
-      "role": "reviewer",
+      "role": "implementer",
       "shell_pid": null,
       "shell_pid_created_at": null,
       "subtasks": {
