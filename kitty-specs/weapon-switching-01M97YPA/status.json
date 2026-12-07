@@ -158,6 +158,9 @@
       "last_event_id": "01M98D8EX84CP9NV02W83VZ3CC",
       "last_transition_at": "2026-12-07T14:06:55.912349+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: pistolShotSound generator (0.26 s, 4 variants, distinct from rifle), boot-registered pistol_shot, weapon:fire routes on payload.weapon === 'pistol' with the rifle branch unchanged; unit test green and mutation-proven; npm run check green; listening check and owner playtest OPEN"
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 1578061,
