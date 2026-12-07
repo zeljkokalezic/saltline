@@ -1,16 +1,16 @@
 {
-  "event_count": 91,
-  "last_event_id": "01M9956GM3Q56JR3T5B1H1XMJ8",
-  "materialized_at": "2026-12-07T21:05:17.955467+00:00",
+  "event_count": 92,
+  "last_event_id": "01M9956Q486Z9FA4JZ7YGSM95R",
+  "materialized_at": "2026-12-07T21:05:24.616333+00:00",
   "mission_number": "",
   "mission_slug": "weapon-switching-01M97YPA",
   "mission_type": "software-dev",
   "summary": {
-    "approved": 1,
+    "approved": 0,
     "blocked": 0,
     "canceled": 0,
     "claimed": 0,
-    "done": 8,
+    "done": 9,
     "for_review": 0,
     "in_progress": 0,
     "in_review": 0,
@@ -280,14 +280,14 @@
       }
     },
     "WP09": {
-      "actor": "user",
+      "actor": "merge",
       "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
-      "lane": "approved",
-      "last_event_id": "01M98NZA8BNB7PJGADNWHG668C",
-      "last_transition_at": "2026-12-07T16:39:13.419674+00:00",
+      "lane": "done",
+      "last_event_id": "01M9956Q486Z9FA4JZ7YGSM95R",
+      "last_transition_at": "2026-12-07T21:05:24.616333+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Review passed: cycle 1 was the owner replan (retire, not re-pin), with no code issues to carry over, and the replanned scope is delivered. Commit 3f42bb2 touches only the 7 owned files (no src/game, scripts, lockfile or record fixtures). T041: the four rules are on in top-level linter.rules, in the right groups; npm run lint gives 0 errors, 0 warnings, 42 infos. T042: lint-rules.test.js pins the config and lints probes in a temp project built from the project's own rules object, one case per rule, and clean.js and lib.js stay silent. T043: the game-fidelity diff only deletes code (plus the describe rename and a header comment); the remaining helpers still have callers. T044: the reference-free gate plus the q and dt synthetic cases share the helper shortNamesIn. T045: identityEnforced and check:fidelity are gone; the README section is in the past tense, with a retirement note citing DM-01M98MQ5YWTQBWHP2FG5VVMYYE, a Bug checks paragraph and no Re-pin rule. Reviewer runs: vitest on the 3 files gave 50 passed, 0 skipped. Proof run 2 was redone on a scratch copy of weapon-arsenal.js, because reviewers cannot write the lane: noImportAssign errors at the write and the gate logic reports qq. Anti-pattern checklist: 1 PASS (test-only WP, new helpers are used), 2 PASS (real Biome binary, real config), 3 PASS, 4 PASS, 5 PASS, 6 PASS, 7 PASS (README is shared with WP08, which came earlier in the same lane; WP09 edits are sequential), 8 N/A. Owner playtest/waiver is still OPEN, as recorded (SALT-002 human gate). Follow-ups, not blocking: the behaviour cases do not assert error severity themselves (the config pin covers it); the README restructure paragraph still says the scripts run the fidelity check at the end, in the present tense; full npm run check was not rerun by the reviewer, so it rests on the implementer's recorded run."
