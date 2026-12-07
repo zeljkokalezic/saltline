@@ -8,6 +8,23 @@ import { defineConfig, devices } from '@playwright/test';
 // WebGL2 on ANGLE/SwiftShader; channel 'chromium' (new headless) is an equivalent fallback.
 const swiftshader = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 
+// Opt-in hardware path. `PLAYWRIGHT_GPU=1` renders on the local NVIDIA card through EGL instead of
+// SwiftShader, which is much faster for exploratory runs. It is opt-in and never the default
+// because it renders different pixels: the references in tests/visual/__screenshots__/ and the
+// tolerances measured from them (threshold 0.02, the two pixel caps) are SwiftShader-exact, so a
+// GPU run must never be used to refresh references or to prove NFR-003. Measured on this host:
+// the args below reach ANGLE (NVIDIA Corporation, Quadro K2200/PCIe/SSE2, OpenGL ES 3.2).
+const gpuEgl = ['--use-gl=angle', '--use-angle=gl-egl', '--ignore-gpu-blocklist'];
+const useGpu = process.env.PLAYWRIGHT_GPU === '1';
+const launchArgs = useGpu ? gpuEgl : swiftshader;
+if (useGpu) {
+  console.warn(
+    '[playwright] PLAYWRIGHT_GPU=1: rendering on the local GPU. Visual references and their ' +
+      'tolerances are SwiftShader-exact, so visual/replay comparisons and any snapshot refresh ' +
+      'are invalid in this run.',
+  );
+}
+
 export default defineConfig({
   testDir: 'tests/e2e',
   // Explicit projects so each safety-net concern can run and be refreshed on its own, e.g.
@@ -41,7 +58,7 @@ export default defineConfig({
   use: {
     ...devices['Desktop Chrome'],
     viewport: { width: 1280, height: 720 },
-    launchOptions: { args: swiftshader },
+    launchOptions: { args: launchArgs },
     deviceScaleFactor: 1,
   },
   // --strictPort: fail fast on a port collision instead of silently testing something else.
