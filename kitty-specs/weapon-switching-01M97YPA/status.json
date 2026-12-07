@@ -131,7 +131,8 @@
         "Cycle 5: trigger clear of the frame web, wrist offset scaled with the hand, ribs 864 -> 96 tris. npm run check exit 0.",
         "Review passed (cycle 5, commit c1fd741): all three cycle-4 defects closed and independently verified. Frame web 0.012 clears the trigger with exactly one interior see-through region; the wrist offset now scales with the hand, moving the fist 10.5 mm onto the grip; ribs 864 -> 96 tris. Reload, sprint, fire, hip and aim re-captured with no regression. Gate exit 0 confirmed by the reviewer.",
         "cycle 7: reference silhouette + straight idle",
-        "cycle 7 (bbd1076): frame traced from owner reference, hip yaw 0.62->0.085, hands re-seated; gate exit 0"
+        "cycle 7 (bbd1076): frame traced from owner reference, hip yaw 0.62->0.085, hands re-seated; gate exit 0",
+        "Owner playtest (SALT-002) passed on lane tip cb660db. Owner, verbatim: after cycle 7 'the rest is great' (arms aside); after the forearm fix 'looks good conitinue'. Cycle-7 work: frame traced from the owner's reference (bbd1076), forearms lengthened (1d8d3c1) and run back toward the camera (cb660db); gate exit 0 on each."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
