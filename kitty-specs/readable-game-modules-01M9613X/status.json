@@ -1,18 +1,18 @@
 {
-  "event_count": 148,
-  "last_event_id": "01M97PHQ2X2DJTXQBQ1FRHYBAQ",
-  "materialized_at": "2026-12-07T07:30:01.949302+00:00",
+  "event_count": 149,
+  "last_event_id": "01M97QFDVASWJC6VCZ8E90SFVX",
+  "materialized_at": "2026-12-07T07:46:15.530782+00:00",
   "mission_number": "",
   "mission_slug": "readable-game-modules-01M9613X",
   "mission_type": "software-dev",
   "summary": {
     "approved": 18,
-    "blocked": 0,
+    "blocked": 1,
     "canceled": 0,
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 1,
+    "in_progress": 0,
     "in_review": 0,
     "planned": 0
   },
@@ -595,19 +595,26 @@
       }
     },
     "WP19": {
-      "actor": "claude-strata",
+      "actor": "user",
       "agent": "claude-strata",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "in_progress",
-      "last_event_id": "01M97PHQ2X2DJTXQBQ1FRHYBAQ",
-      "last_transition_at": "2026-12-07T07:30:01.949302+00:00",
+      "lane": "blocked",
+      "last_event_id": "01M97QFDVASWJC6VCZ8E90SFVX",
+      "last_transition_at": "2026-12-07T07:46:15.530782+00:00",
       "model": "__resolved_model_absent__",
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 871845,
-      "shell_pid_created_at": "1796600584.24"
+      "shell_pid_created_at": "1796600584.24",
+      "subtasks": {
+        "T085": "done",
+        "T086": "done",
+        "T087": "done",
+        "T088": "done",
+        "T089": "done"
+      }
     }
   }
 }
