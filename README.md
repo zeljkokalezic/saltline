@@ -80,8 +80,11 @@ In a new shell, run `nvm use` in the repo root before any `npm` command.
 | `npm run bench` | Builds, then compares frame times of the capture and the build in a visible browser on your GPU. Owner-run. `npm run bench -- --baseline <dir>` compares against another built site (for example the pre-mission `dist/`) instead of the capture. |
 
 The five Playwright projects (`boot`, `visual`, `replay`, `stats`, `weapons`) share one
-configuration: headless Chromium with software WebGL (SwiftShader), 1280×720,
-device pixel ratio 1, Google Fonts blocked. A normal run never updates
+configuration: headless Chromium on the local GPU (ANGLE over EGL), 1280×720,
+device pixel ratio 1, Google Fonts blocked. `PLAYWRIGHT_GPU=0` switches to
+software WebGL (SwiftShader) for a host without a usable GPU; there every
+project except `visual` still passes, because the screenshot references are
+GPU-recorded. A normal run never updates
 snapshots.
 
 The game is a set of ES modules: `index.html` loads the entry
@@ -107,9 +110,10 @@ It must exit 0. It builds, lints with Biome (warnings fail), runs the Vitest
 unit tests, and runs all five Playwright projects (boot, visual, replay,
 stats, weapons).
 
-The boot check uses software WebGL (SwiftShader) and takes about 40 seconds;
-it needs ports 4173 and 4174, so stop any running `npm run preview` first. It
-blocks Google Fonts on purpose, to prove the game boots without them. Playwright
+The browser tests render on the local GPU and take about 70 seconds (about
+200 on SwiftShader). They need ports 4173 and 4174, so stop any running
+`npm run preview` first. The boot check blocks Google Fonts on purpose, to
+prove the game boots without them. Playwright
 runs 3 workers by default; override with `PLAYWRIGHT_WORKERS` on machines that
 want a different count:
 
@@ -806,7 +810,7 @@ scripts/restructure/          the de-minification record: rewrite-syntax.mjs, re
 scripts/bench-compare.mjs    the benchmark comparison behind npm run bench, including --baseline
 vite.config.js               relative base (works from any sub-path), CSS not minified
 vitest.config.js             unit tests only
-playwright.config.js         five projects, headless Chromium with SwiftShader, preview servers on 4173/4174
+playwright.config.js         five projects, headless Chromium on the GPU (PLAYWRIGHT_GPU=0: SwiftShader), preview servers on 4173/4174
 .kittify/, kitty-specs/      Spec Kitty governance and mission records
 ```
 

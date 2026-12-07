@@ -10,6 +10,9 @@ import { errors, input, openGame, step, urlFor } from './support/driver.js';
 //
 // Tolerance is the worst per-scene difference measured across 10 identical runs of the
 // unchanged build, plus a small margin (T008). See the Activity Log for the measured table.
+// The references were re-recorded on the local GPU on 2026-12-07 (owner decision), after the
+// unchanged build had passed the SwiftShader references; 10 repeated GPU runs of all four scenes
+// then passed at the tolerances below unchanged (40 of 40), so the GPU is no noisier.
 
 const ORIGIN = 'http://localhost:4173/';
 

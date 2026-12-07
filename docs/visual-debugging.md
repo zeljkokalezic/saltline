@@ -75,7 +75,7 @@ const advance = async (n) => { await step(page, n - 1); await step(page, 1, { re
 await advance(45);
 ```
 
-The Playwright suite has the same switch: `PLAYWRIGHT_GPU=1 npm run check`.
+The Playwright suite renders on the GPU by default; `PLAYWRIGHT_GPU=0` switches it to SwiftShader.
 
 **Diagnostic colours (browser only).** Replace each part's material with a flat colour, keyed by its
 index among the viewmodel root's children. The pistol's children are: 0 slide, 1 frame, 2 sights and
