@@ -1,7 +1,7 @@
 {
-  "event_count": 92,
-  "last_event_id": "01M96Z5KCWB4K40MF8DS1KZTGB",
-  "materialized_at": "2026-12-07T00:41:27.708904+00:00",
+  "event_count": 93,
+  "last_event_id": "01M96Z642CXZ7BZJ7KCRDJ5N8X",
+  "materialized_at": "2026-12-07T00:41:44.780678+00:00",
   "mission_number": "",
   "mission_slug": "readable-game-modules-01M9613X",
   "mission_type": "software-dev",
@@ -11,9 +11,9 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 1,
+    "for_review": 0,
     "in_progress": 0,
-    "in_review": 0,
+    "in_review": 1,
     "planned": 8
   },
   "work_packages": {
@@ -311,14 +311,14 @@
       }
     },
     "WP10": {
-      "actor": "user",
-      "agent": null,
+      "actor": "claude",
+      "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
-      "lane": "for_review",
-      "last_event_id": "01M96Z5KCWB4K40MF8DS1KZTGB",
-      "last_transition_at": "2026-12-07T00:41:27.708904+00:00",
+      "lane": "in_review",
+      "last_event_id": "01M96Z642CXZ7BZJ7KCRDJ5N8X",
+      "last_transition_at": "2026-12-07T00:41:44.780678+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review: every local in src/game/render/ (create-render, sky-and-post, materials, particle-systems, create-effects, material-shaders) now has a meaningful name; fidelity --unrenamed prints no entries for render/. Shader text untouched; renames only via rename-bindings. Gates: check:fidelity ok, lint 0 errors/0 warnings, npm run check green (246 unit + 10 e2e incl. render stats 494 draw calls / 2,902,527 triangles); diff of tests/visual, tests/replays, tests/fixtures/render-stats.json, package-lock.json vs e033610 empty. T051: comment-only markers for 9 never-read locals and dev URL settings (post, ao/vol/bloom/mb, shot/show, dynres, tex, wet, only, fxshow, fxhold, fxsize, fxt, fxsoft); remaining --unused reports are tool double-binding false positives on called function declarations, left unmarked deliberately. SALT-002: covered by the blanket owner playtest waiver recorded in the WP Activity Log (owner: give playtest waiver to all tasks I will playtest at the end; scope WP01-WP18)."
@@ -331,9 +331,9 @@
         "reviewer": "user",
         "verdict": "changes_requested"
       },
-      "role": "implementer",
-      "shell_pid": null,
-      "shell_pid_created_at": null,
+      "role": "reviewer",
+      "shell_pid": 871845,
+      "shell_pid_created_at": "1796600584.24",
       "subtasks": {
         "T048": "done",
         "T049": "done",
