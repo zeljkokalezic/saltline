@@ -48,10 +48,10 @@
       "criterion_id": "FR-005",
       "description": "Verify FR-005 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "WP02 review approved: fidelity comparison fails with a location on any property, string, shader, URL setting, settings key, element id/class or test-hook difference (mutation tests). Accept run in lane-d at 5e0fc9a: check:fidelity ok (184 statements compared); all 4 visual scenes, both replays and render stats pass in npm run check.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-07T08:04:34.492232+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
