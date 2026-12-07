@@ -468,7 +468,7 @@
     },
     "WP15": {
       "actor": "user",
-      "agent": "claude",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -480,6 +480,7 @@
         "Ready for review: every local in src/game/ui/ named (hud.js 160, menus.js 72) via rename-bindings, one marker for the Controls panel's inert Melee row, --unrenamed src/game/ui/ empty, gates green (fidelity, lint, npm run check with all four screenshot scenes unchanged), no-refresh diff empty. Playtest covered by the blanket WP01-WP18 waiver in the WP history."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "/mnt/data/experiments/saltline/kitty-specs/readable-game-modules-01M9613X/tasks/WP15-local-names-ui/review-cycle-1.md",
         "reference": "review-cycle://readable-game-modules-01M9613X/WP15-local-names-ui/review-cycle-1.md",
@@ -487,13 +488,13 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 871845,
-      "shell_pid_created_at": "1796600584.24",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T068": "done",
-        "T069": "done",
-        "T070": "done",
-        "T071": "done"
+        "T068": "planned",
+        "T069": "planned",
+        "T070": "planned",
+        "T071": "planned"
       }
     },
     "WP16": {
