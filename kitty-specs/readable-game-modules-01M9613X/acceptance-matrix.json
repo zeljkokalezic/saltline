@@ -137,11 +137,11 @@
     {
       "criterion_id": "FR-014",
       "description": "Verify FR-014 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "proof_type": "review",
+      "evidence": "WP19 T085-T087 (commit 5e0fc9a, README.md only), review approved 2026-12-07: README covers the game source layout and every module, how to edit by hand, the fidelity check, the generator's record role, the 14 lint exceptions, binding names and the 2,000-line exemptions, plus the Decisions: Readable game modules (2026-12) note with the six decision ids (SALT-007). Reviewer verified every npm command and path exists.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-07T08:05:21.636939+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
