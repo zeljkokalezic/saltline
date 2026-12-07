@@ -295,11 +295,11 @@
       "shell_pid": null,
       "shell_pid_created_at": null,
       "subtasks": {
-        "T041": "planned",
-        "T042": "planned",
-        "T043": "planned",
-        "T044": "planned",
-        "T045": "planned"
+        "T041": "done",
+        "T042": "done",
+        "T043": "done",
+        "T044": "done",
+        "T045": "done"
       }
     }
   }
