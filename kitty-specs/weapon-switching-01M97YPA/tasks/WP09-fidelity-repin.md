@@ -1,6 +1,6 @@
 ---
 work_package_id: WP09
-title: Fidelity re-pin
+title: "Fidelity retirement and lint bug checks"
 dependencies:
 - WP07
 - WP08
@@ -16,30 +16,30 @@ subtasks:
 - T043
 - T044
 - T045
-phase: Phase 5 - Docs and re-pin
+phase: Phase 5 - Docs and fidelity retirement
 history:
 - !!omap
   - at: '2026-12-07T10:30:34Z'
   - actor: system
   - action: Prompt generated via /spec-kitty.tasks
-agent_profile: node-norris
-authoritative_surface: scripts/
+- !!omap
+  - at: '2026-12-07T16:30:00Z'
+  - actor: claude
+  - action: "Replanned by the owner: retire instead of re-pin (DM-01M98MQ5YWTQBWHP2FG5VVMYYE)"
+agent_profile: implementer-ivan
+authoritative_surface: tests/unit/
 create_intent:
-- scripts/repin-reference.mjs
-- tests/unit/repin-reference.test.js
+- tests/unit/lint-rules.test.js
 execution_mode: code_change
 model: ''
 owned_files:
-- scripts/repin-reference.mjs
-- scripts/game-fidelity.mjs
-- tests/fixtures/game-reference.json
-- tests/fixtures/kept-names/core.json
-- tests/fixtures/kept-names/input.json
+- biome.json
+- package.json
+- README.md
 - tests/fixtures/fidelity-gates.json
 - tests/unit/game-fidelity.test.js
 - tests/unit/binding-names.test.js
-- tests/unit/repin-reference.test.js
-- README.md
+- tests/unit/lint-rules.test.js
 role: implementer
 agent: claude
 tags: []
@@ -47,14 +47,14 @@ task_type: implement
 tracker_refs: []
 ---
 
-# Work Package Prompt: WP09 – Fidelity re-pin
+# Work Package Prompt: WP09 – Fidelity retirement and lint bug checks
 
 ## ⚡ Do This First: Load Agent Profile
 
 Use the `/ad-hoc-profile-load` skill to load the agent profile named in the frontmatter, and follow its
 guidance before you read the rest of this prompt.
 
-- **Profile**: `node-norris`
+- **Profile**: `implementer-ivan`
 - **Role**: `implementer`
 - **Agent/tool**: `claude`
 
@@ -70,7 +70,7 @@ package's `task_type` and `authoritative_surface`.
 - **The execution workspace is resolved later**: worktrees are allocated per computed lane from `lanes.json`;
   trust the path printed by `spec-kitty agent action implement WP09 --agent <name>`. This WP is **last**: it
   depends on WP07 and WP08 and through them on every WP that changes `src/game/**`. The lane must carry all of
-  WP01–WP08 before you start; if it does not, follow the implement command's instructions.
+  WP01–WP08 (lane tip `60ce21d` or later) before you start.
 - **Never commit `kitty-specs/` files on the lane branch.** Stage owned files by name.
 - **If `move-task` refuses because the lane's `kitty-specs/` differs from the planning branch**, run this in the
   lane worktree, then retry:
@@ -78,223 +78,265 @@ package's `task_type` and `authoritative_surface`.
 
 ---
 
-## ⚠️ IMPORTANT: Review Feedback
+## ⚠️ IMPORTANT: Replanned, and Review Feedback
 
-Check `review_ref` in the event log (`spec-kitty agent status`) and the Activity Log below. If this WP came back
-from review, address every item and log what you changed.
+This WP was **replanned** after a first claim. The earlier prompt asked for a re-pin script
+(`scripts/repin-reference.mjs`, a `joined-source` reference kind, kept-names re-keying). **That is cancelled. Do
+not build any of it.** The failed run's uncommitted re-pin edits were discarded, so the lane starts clean at the
+WP08 commit. `review-cycle-1.md` in this WP's folder records the replan; it is not a code review.
+
+Check `review_ref` in the event log (`spec-kitty agent status`) and the Activity Log below for anything newer.
 
 ---
 
 ## Objectives & Success Criteria
 
-Make the game-fidelity check meaningful again against the **post-mission** game, as a repeatable command for
-later gameplay missions (owner decision DM-01M97Z4Y65683JHP7Z9ABQH305), and end the exception
-(DM-01M97Z8SVBGXVST777S1NF1QFW). Follow `contracts/fidelity-repin.md` Phase 2 and `research.md` R2, with the
-one design change in "Squash-merge safety" below.
+The owner retired the real-source fidelity comparison (DM-01M98MQ5YWTQBWHP2FG5VVMYYE, which supersedes
+DM-01M97Z4Y65683JHP7Z9ABQH305 "re-base at the end"). Why: once gameplay changes on purpose, the reference can only
+be re-derived from the source itself. The comparison then shows only that the source equals the source at the last
+re-pin, and it would have to be paused and re-pinned in every gameplay mission, which is exactly when it would
+matter. Its genuine bug detectors do not need a reference, and four Biome rules cover them.
 
-Success (contract "Acceptance"):
+This WP ends the SALT-008 exception (DM-01M97Z8SVBGXVST777S1NF1QFW) **by retirement**:
 
-1. `node scripts/repin-reference.mjs --commit <sha> [--dry-run]` joins the post-mission modules into the
-   reference shape and writes the fixtures; it refuses (exit 2, nothing written) on unsafe input.
-2. `tests/fixtures/game-reference.json` has `kind: "joined-source"`; `loadReference()` dispatches on `kind`
-   (`capture` stays the default when absent) and still verifies the hash.
-3. The name report uses the `joined-source` rule; kept-names records are re-keyed to the new reference.
-4. `identityEnforced` is back to `true`; `npm run check` is green with **no** fidelity skips;
-   `npm run check:fidelity` exits 0; every mutation case fails at its mutation site against the new reference.
-5. Running the command twice on the same `<sha>` produces byte-identical fixtures.
-6. README: "Retirement rule" and WP01's "Exception in force" paragraph are replaced by a "Re-pin rule".
-7. **No gameplay change** in this WP (SALT-005): no `src/game/**` edit.
+1. Four Biome bug rules are on for every linted file. `npm run lint` stays 0 errors / 0 warnings (42 infos).
+2. `tests/unit/lint-rules.test.js` proves the four rules are configured and that each one catches its bug. This
+   replaces the mutation suite as the proof that the bug checks bite.
+3. The real-source groups in `tests/unit/game-fidelity.test.js` are deleted (identity, consistent rename, hand
+   rewrites, mutations). The capture reference-chain, normaliser and synthetic split tests stay as the
+   de-minification record.
+4. The binding-name gate runs without a reference and is never skipped.
+5. `identityEnforced` is gone from the fixture and the tests, and the `check:fidelity` npm script is removed.
+6. README: the fidelity section is past tense, has a retirement note and a "Bug checks" paragraph, and no
+   Re-pin rule.
+7. `npm run check` is green with **0 skipped** in the two fidelity test files.
+8. **No gameplay change** (SALT-005): no `src/game/**` edit.
 
 Requirements: NFR-004, C-006 (SALT-001), SALT-008 (exception closed), SALT-005.
 
-## Squash-merge safety (design change, flag it to the reviewer)
-
-This repository's mission merge is a **squash merge** (main's history shows
-`feat(kitty/mission-…): squash merge of mission`). A lane commit hash recorded as `source_commit` is therefore not
-an ancestor of `feat/weapon-switching` or `main` after the merge and may disappear when lane branches are deleted
-and git collects garbage. If `loadReference()` re-ran the join from that commit, the check would break after merge.
-
-Fix: also record the **tree id of `src/game` at that commit** (`git rev-parse <sha>:src/game`) as
-`source_tree` and make the join read files through it (`git show <tree>:<path-inside-src/game>`). Tree and blob
-ids are content-addressed: the squash commit (and every later commit until `src/game` changes) contains the
-identical `src/game` tree, so the objects stay reachable through history. Keep `source_commit` for humans.
-Record this change and its reason in the Activity Log and in the README "Re-pin rule" text.
-
 ## Context & Constraints
 
-- Read `contracts/fidelity-repin.md`, `research.md` R1 and R2, and `scripts/game-fidelity.mjs`:
-  `loadReference()` / `verifyReference()` / `readReferenceFixture()` (around lines 90–130),
-  `referenceSide()` (around 925: requires exactly the two `three` imports then one zero-argument arrow IIFE),
-  `linkModuleGraph(entry, { files, root })` (around 776; **not exported today**), `collectTopLevel`,
-  `exportedNamesOf`, `checkThreeImports`, `nameReport(ctx)` (around 1629), `readGates()`, `readKeptNames()`,
-  `checkGameFidelity({ files, reference, keptNames, gates … })` (around 1838; read its options).
-- Current fixture: `{ "source_commit": "c27501f", "sha256": "b9d0…", "bytes": 698388, "statements": 544 }`
-  (capture kind, implied).
-- Kept-names records today: `core.json` (`t`, lerp factor), `input.json` (`x`, `y`, edge-turn pointer
-  coordinates); each is `{ ref, name, role }` keyed by **reference offset**.
-- Tests that assume the capture reference (all must keep passing after the re-pin):
-  - `describe('reference chain (FR-007)')`: "same SHA-256 and byte count", "two imports and 544 body statements,
-    360 of them functions", the refusal tests;
-  - the identity case: hard-coded `functionsMatched === 360` and `modules === layout.modules.length + 1`;
-  - WP01 gated the identity, rename, hand-rewrite, mutation cases and the binding-name gate on `identityEnforced`.
-- New code in this mission was written with unique top-level names and descriptive identifiers so the join is
-  mechanical; if the join refuses, **report the collision**: do not rename game code here (SALT-005); a rename is
-  a separate, owner-visible fix in the module's owning area.
-- `package.json` and the lockfile do not change (research R15: no WP changes them); the command is run with
-  `node scripts/repin-reference.mjs`. Node built-ins and the parser the checker already uses only.
+- Read `contracts/fidelity-repin.md` (Phase 2 is now "retirement") and the decision
+  `decisions/DM-01M98MQ5YWTQBWHP2FG5VVMYYE.md`.
+- **Measured during replanning** (2026-12-07, post-mission lane source, all 74 files Biome covers, project config
+  plus the four rules): the four rules report **0 findings**. Across all 39 game modules there are 215 bindings of
+  two characters or fewer (`i` 94, `x` 31, `y` 26, `z` 25, `dt` 13, `j` 11, `k` 7, `uv` 4, `gl` 3, `t` 1), and
+  every one of those names is on `tests/fixtures/conventional-names.json`. If your numbers differ, find out why
+  before going further.
+- Biome is 2.6.9. **Group names matter**: `noUndeclaredVariables`, `noUnresolvedImports` and `noConstAssign` are
+  in `correctness`; `noImportAssign` is in `suspicious`. Any other group fails with "Found an unknown key".
+- **Biome stdin mode does not work for these tests**: `biome lint --stdin-file-path=…` echoes the source and only
+  says "The contents aren't fixed"; it never names a rule. Use the temp-project approach in T042, which was proven
+  during replanning.
+- Lane worktrees have no `node_modules`; deps resolve from the parent checkout. Resolve the Biome binary with
+  `createRequire(import.meta.url).resolve('@biomejs/biome/bin/biome')`, never `npx`.
+- `tests/unit/game-fidelity.test.js` contains bytes that make `grep` treat it as binary. Use `grep -a`, edit with
+  the Edit tool, and do not re-encode it.
+- Do **not** edit `scripts/game-fidelity.mjs`, `scripts/derive-game-module.mjs`,
+  `tests/fixtures/game-reference.json` or `tests/fixtures/kept-names/*`. They stay unchanged as the record.
+- Do **not** turn any of the 14 `src/game/**` Biome overrides back on. That is a follow-up mission.
 
 ## Subtasks & Detailed Guidance
 
-### Subtask T041 – `scripts/repin-reference.mjs`
+### Subtask T041 – Turn on the four Biome bug rules
 
 **Steps**:
 
-1. CLI: `--commit <sha>` (required), `--dry-run` (print the summary and the would-be fixture, write nothing),
-   `--json`. Usage errors exit 2 with the usage text.
-2. Resolve `<sha>` (`git rev-parse --verify <sha>^{commit}`), then `tree = git rev-parse <sha>:src/game`.
-   List files with `git ls-tree -r --name-only <tree>` and read each `*.js` with `git show <tree>:<path>`
-   (use `execFileSync('git', [...])`, never a shell string). Build a `files` map keyed the way the checker keys
-   source files (`src/game/<path>`).
-3. Export the linker from `scripts/game-fidelity.mjs` (add `export` to `linkModuleGraph` and whatever small
-   helpers you need; do not change their behaviour) and link from `src/game/saltline.js`. **Do not write a second
-   linker**: evaluation order must be the checker's.
-4. Emit the joined module text:
-   ```
-   import * as THREE from 'three';
-   import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-   (() => {
-   <every linked statement in evaluation order, source text sliced by offsets,
-    local import declarations dropped, a leading `export ` keyword stripped>
-   })();
-   ```
-   Use LF line endings, one statement per line group, a final newline; no timestamps (idempotence).
-5. Refuse (exit 2, nothing written) on: a top-level name declared by two modules; an import that is neither a local
-   relative module nor one of the two `three` imports; `export *`, `export default`, export lists or aliased
-   imports; a parse error; the joined text failing `referenceSide()`; or a kept-names record that cannot be re-keyed
-   (T043). Each refusal names the file, line and reason.
-6. Output summary: modules joined, statements, functions, bytes, sha256.
-
-### Subtask T042 – Reference kinds and `loadReference()`
-
-**Steps**:
-
-1. Fixture for `joined-source`:
+1. In `biome.json`, top-level `linter.rules` (not the `src/game/**` override, so the rules apply everywhere), add:
    ```json
-   { "kind": "joined-source", "source_commit": "<sha>", "source_tree": "<tree id>", "sha256": "…",
-     "bytes": 0, "statements": 0, "functions": 0, "modules": 0 }
+   "correctness": {
+     "usePlaywrightValidDescribeCallback": "off",
+     "noUndeclaredVariables": "error",
+     "noUnresolvedImports": "error",
+     "noConstAssign": "error"
+   },
+   "suspicious": { "noImportAssign": "error" }
    ```
-   `statements` = body statements inside the IIFE; `functions` = top-level function declarations in the body;
-   `modules` = source modules joined (entry included, matching the checker's `stats.modules`).
-2. `loadReference()` dispatches: `kind` absent or `"capture"` → today's derivation, unchanged; `"joined-source"` →
-   run the join (import the join function from `repin-reference.mjs`, or put the join in `game-fidelity.mjs` and
-   have the script call it: one implementation) from `source_tree`, then `verifyReference(code, fixture)` as today
-   (hash and bytes; mismatch exits 2). Unknown `kind` → exit 2 with a clear message.
-3. `readReferenceFixture()` validates the fields per kind.
-4. Write the join so the checker and the script produce the same bytes for the same tree (shared function).
+   (keep the existing `usePlaywrightValidDescribeCallback` entry).
+2. `npm run lint` must still give 0 errors and 0 warnings, with the 42 `noUselessRename` infos unchanged.
 
-### Subtask T043 – Name rule and kept-names re-keying
+**What each one replaces**: `noImportAssign` replaces the checker's `cross-module-write` (assigning to an import
+throws TypeError at run time). `noUndeclaredVariables` replaces `free-name` (ReferenceError). `noUnresolvedImports`
+catches an import of an export that does not exist. `noConstAssign` catches reassignment of a `const`.
 
-**Steps**:
+### Subtask T042 – `tests/unit/lint-rules.test.js`
 
-1. Name report for `joined-source` (contract "Checker changes"): `unrenamed` = "two characters or fewer and not on
-   the conventional list" only (keeping the reference name is no longer a finding, because the reference is
-   readable source). `kept-conventional` is unchanged (loop counter or a kept-names record).
-2. Re-key every kept-names record `ref` (old capture offset) to the new reference offset, in three steps, refusing
-   on any ambiguity:
-   - **Old reference → pre-mission source binding**: read the pre-mission `src/game` (the tree at
-     `git merge-base main HEAD`, or the last commit before WP03's first `src/game` change; record which) and run the
-     checker against the capture reference in memory (`checkGameFidelity({ files, … })`). The identity held then,
-     so the binding pairing is complete. Expose the pairing from the checker if it is not already in the result
-     (e.g. a `bindingMap` array of `{ refOffset, file, offset, name }`; additive only).
-   - **Pre-mission source binding → post-mission source binding**: same file, same name, same declaration kind and
-     the same enclosing-function chain (by function names). Exactly one match, or refuse.
-   - **Post-mission source binding → joined reference offset**: through the join's offset table (each copied
-     statement's source start/end and its start in the joined text; account for a stripped `export ` prefix).
-3. Names and roles stay unchanged; only `ref` changes. Write the records with the same formatting as today.
-4. Running the re-pin twice yields identical kept-names files.
-
-### Subtask T044 – Tests
+**Purpose**: the mutation suite proved that the fidelity checker catches what it claims to. This file does the
+same for the rules that replace it.
 
 **Steps**:
 
-1. `tests/unit/game-fidelity.test.js`:
-   - identity case: read `functionsMatched` and the module count from the fixture (`fixture.functions`,
-     `fixture.modules`) when `kind === 'joined-source'`; keep the capture expectations (`360`, `layout.json`) for
-     `kind` absent/`capture`. Remove the WP01 gating once `identityEnforced` is `true` **or** keep the gate code
-     (it reads `true` now) — prefer removing the paused branch so no dead skip text remains; keep the
-     `identityEnforced !== false` read only if the README keeps the exception pattern documented for later
-     missions (it does: keep a single helper, no skips at run time).
-   - reference chain tests: make "same SHA-256 and byte count" and the shape test kind-aware (statements and
-     functions from the fixture for `joined-source`); keep a capture-kind test by deriving the capture reference
-     explicitly (call the capture path directly) so the capture derivation stays covered.
-2. `tests/unit/binding-names.test.js`: the gate runs (no skip) with `namesEnforced && identityEnforced`.
-3. `tests/fixtures/fidelity-gates.json`: `"identityEnforced": true`.
-4. New `tests/unit/repin-reference.test.js` (synthetic inputs, no network, temp dirs via `node:os` `tmpdir()`):
-   - the join of a small two-module graph produces the expected text and passes `referenceSide()`;
-   - refusals: duplicate top-level name, aliased import, `export default`, unknown import; each exits/throws with a
-     message naming file and reason and writes nothing;
-   - idempotence: two joins of the same input are byte-identical;
-   - the re-key maps a binding through a moved statement correctly and refuses an ambiguous one.
+1. **Config pin**: read `biome.json` and assert that `linter.rules.correctness.noUndeclaredVariables`,
+   `…noUnresolvedImports`, `…noConstAssign` and `linter.rules.suspicious.noImportAssign` are each `"error"`.
+2. **Behaviour**: create a temp directory with `mkdtempSync(join(tmpdir(), 'saltline-lint-'))`. Write a
+   `biome.json` there with `{ "linter": { "enabled": true, "rules": <the project's linter.rules object, read from
+   biome.json> }, "formatter": { "enabled": false } }`. Use the project's rules object itself, not a hand copy, so
+   the test exercises the real settings. Write these probe files:
+   - `lib.js`: `export const value = 1;\nexport function make() { return value; }\n`
+   - `importassign.js`: `import { make } from './lib.js';\nmake = null;\nexport { make };\n`
+   - `undeclared.js`: `export function f() { return ghostFunction(); }\n`
+   - `unresolved.js`: `import { noSuchExport } from './lib.js';\nexport const g = noSuchExport;\n`
+   - `constassign.js`: `const k = 1;\nk = 2;\nexport { k };\n`
+   - `clean.js`: `import { make } from './lib.js';\nexport const v = make();\n`
+3. Run `execFileSync(biomeBin, ['lint', '--reporter=json', '.'], { cwd: dir })` inside try/catch (it exits 1 on
+   findings), and parse the JSON from **stdout**. Do not write the report into the directory being linted. Assert
+   that `diagnostics` contains `lint/suspicious/noImportAssign` for `importassign.js`,
+   `lint/correctness/noUndeclaredVariables` for `undeclared.js`, `lint/correctness/noUnresolvedImports` for
+   `unresolved.js` and `lint/correctness/noConstAssign` for `constassign.js`, and nothing at error severity for
+   `clean.js` or `lib.js`. Remove the temp directory in `finally`.
+   - Verified during replanning: exactly those four `(file, category)` pairs at `error`, and nothing for
+     `clean.js`. A diagnostic's file is at `location.path.file` (it may be a string in some versions; handle both).
+4. Use `it.each` over the four `(file, rule)` pairs, so each rule reports on its own line.
 
-### Subtask T045 – Run the re-pin; README; handoff
+**Validation**: `npx vitest run tests/unit/lint-rules.test.js` passes. Delete one rule from the temp config by hand
+and confirm that its case fails, then put it back.
+
+### Subtask T043 – Retire the real-source groups in `game-fidelity.test.js`
 
 **Steps**:
 
-1. `<sha>` = `git log -1 --format=%H -- src/game` in the lane (the last commit that changes `src/game/**`; the
-   re-pin commit changes only scripts, fixtures, tests and README).
-2. `node scripts/repin-reference.mjs --commit <sha> --dry-run` → review the summary; then run without `--dry-run`.
-   Run it a second time and confirm `git diff` shows nothing new (idempotent).
-3. `npm run check:fidelity` → exit 0. `npm run check` → green with **no** fidelity skips (record the Vitest summary:
-   0 skipped in the two fidelity files). Every mutation case must still fail at its site.
-4. Prove the check still catches changes: make a throwaway edit (e.g. change the pistol's damage literal), run
-   `npm run check:fidelity` → a `literal` finding at that line; revert; never commit it.
-5. README "The fidelity check": replace the **Retirement rule** paragraph and WP01's **Exception in force** paragraph
-   with a **Re-pin rule**:
-   > **Re-pin rule**: every mission that changes gameplay on purpose re-pins the reference in its last work package
-   > with `node scripts/repin-reference.mjs --commit <sha>` (`<sha>` = the last commit that changes `src/game/**`),
-   > after pausing the real-source tests behind `identityEnforced: false` in its first work package (an
-   > owner-approved gate exception, SALT-008). The reference fixture records the commit and the `src/game` tree
-   > id; the tree id keeps the reference readable after a squash merge.
-   Also update "Fix the code; never change the reference fixture" so it says the fixture changes only through the
-   re-pin command. Keep the rest of the section.
-6. Commit (owned files by name): subject `test: re-pin the game-fidelity reference to the post-mission source`; body
-   names `<sha>`, the tree id and "Gate exception closed (SALT-008): identityEnforced=true."
-7. Owner gate: no game feel change; the playtest can be waived only by the owner. Record "Owner waiver: OPEN – no
-   gameplay change; the owner may waive with the reason 'no game feel change'". Also record for the merge/mission
-   review: after the squash merge, run `npm run check:fidelity` on the merged branch to confirm the tree id is
-   reachable.
+1. Delete these, each with every helper, constant and comment that **only** it uses:
+   - the identity case (`the current game source equals the reference (identity)`);
+   - the consistent-rename case;
+   - `HAND_REWRITES` and its `it.each`;
+   - `MUTATIONS` and its `it.each`;
+   - WP01's gating: the `identityEnforced` read, `PAUSED` and `realSourceIt`.
+   Find the shared helpers (for example `gameFiles()` and the site finders) with `grep -a -n`, and delete a helper
+   only after confirming no remaining test calls it.
+2. **Keep, unchanged**: `describe('reference chain (FR-007)')` (capture), `describe('normaliser (FR-015)')`, and
+   every test that passes `files`/`reference` overrides with synthetic sources (`checkSplit`, the cross-module write
+   case, and the other synthetic cases near the end of the file). They are the record of the de-minification, and
+   none of them reads the real game source.
+3. If what remains of `describe('fidelity check (FR-006, SC-006)')` is only synthetic tests, rename it to
+   `describe('fidelity check on synthetic sources (FR-006)')`.
+
+**Validation**: `npx vitest run tests/unit/game-fidelity.test.js` passes with **0 skipped**. `grep -a -c
+checkGameFidelity()` (with no arguments, i.e. over the real source) finds 0.
+
+### Subtask T044 – Binding-name gate without a reference
+
+**Purpose**: keep "no unexplained short names" as a standing rule for new code, without the reference pairing
+that kept-names records needed.
+
+**Rule**: every declared binding in `src/game/**/*.js` whose name has **two characters or fewer** must be on
+`tests/fixtures/conventional-names.json`. Nothing else is checked. With no reference, the gate cannot tell a
+chosen `x` from one the minifier left, so the kept-names records have no role here. They stay untouched as part of
+the retired checker's record.
+
+**Steps**:
+
+1. In `tests/unit/binding-names.test.js`, replace the whole `describe('the binding-name gate (NFR-006)')` block
+   (both the `namesEnforced` and the skip branches) with a gate that:
+   - walks `src/game` for `*.js` files, sorted;
+   - runs `parseAst(source)` (from `vite`, already imported) and then `analyze(program)` (import it from
+     `../../scripts/derive-game-module.mjs`);
+   - takes each `node` of `analysis.declarations.keys()` whose `node.name.length <= 2` and whose name is not in the
+     conventional list, and records `file:line:column  name` (compute the line from `node.start`);
+   - asserts the list is empty, using the list itself as the message.
+   It needs no `TIMEOUT` (it parses 39 files, not two 698 KB copies) and has no skip branch.
+2. Add two synthetic cases that run the same function over an in-memory source, so the rule is pinned without
+   touching game files: `var q = 1;` is reported, and `var dt = 1;` is not. Factor the per-source check into a
+   small helper that both the gate and these cases call.
+3. Leave `describe('conventional names and kept-names records')` and `describe('the kept-conventional rule')`
+   unchanged. They exercise the retired checker through synthetic references and do not need re-basing.
+
+**Validation**: `npx vitest run tests/unit/binding-names.test.js` passes with 0 skipped, and the gate reports 0
+offenders.
+
+### Subtask T045 – Fixture, script, README, handoff
+
+**Steps**:
+
+1. `tests/fixtures/fidelity-gates.json`: remove `"identityEnforced"`. Keep `listedFormsBlocking` and
+   `namesEnforced` (the checker still reads them in the synthetic tests).
+2. `package.json`: remove the `"check:fidelity"` script. Checked against the capture it can only fail now, and
+   `node scripts/game-fidelity.mjs` stays available as the record. This departs from research R15 ("no WP changes
+   package.json"); record the departure and its reason in the Activity Log. Do not touch the lockfile.
+3. README (SALT-007):
+   - Rename "The fidelity check" to **"The fidelity check (retired)"** and rewrite it in the past tense: it proved
+     the de-minification alpha-equivalent to the capture. Keep the description of what it compared and the
+     finding kinds, because they are useful history.
+   - Replace the **Retirement rule** paragraph and WP01's **Exception in force** paragraph with a **retirement
+     note**: retired in the weapon-switching mission by the owner (DM-01M98MQ5YWTQBWHP2FG5VVMYYE). Kept as the
+     record: `scripts/game-fidelity.mjs`, `scripts/derive-game-module.mjs`, the reference fixture and the
+     synthetic-source tests. Why there is no re-pin: a reference re-derived from the source can only show that the
+     source equals itself.
+   - Add a **"Bug checks"** paragraph (under the lint section or next to the retirement note) that lists the four
+     rules and the run-time error each one prevents.
+   - Fix every other mention: the intro paragraph (the `npm run check:fidelity` link), the `npm test` row
+     (remove "the game-fidelity mutation suite"; add "the lint-rule tests"), the `npm run check` row ("The fidelity
+     check runs inside it" becomes the bug checks via lint), **delete** the `npm run check:fidelity` row, the
+     module-guidance bullets about import order and "any change the fidelity check flags" (import order still
+     matters; a wrong order now shows up in the boot and replay checks), the test-layout list (add
+     `tests/unit/lint-rules.test.js`; describe `game-fidelity.test.js` as the record's synthetic tests) and the
+     `scripts/game-fidelity.mjs` line ("the retired fidelity check, kept as the record").
+   - "Lint exceptions for the game source": add one sentence saying the overrides exist because of the retired
+     check, and that turning them back on (one rule at a time, each with a recorded reason) is a planned follow-up.
+   - Run `grep -n -i "fidelity\|re-pin\|identityEnforced" README.md` and check every hit still reads correctly.
+4. Commit only the owned files, by name. Subject: `test: retire the real-source fidelity check; add lint bug
+   checks`. Body line (required): `Gate exception closed (SALT-008): real-source fidelity tests retired,
+   identityEnforced removed (DM-01M98MQ5YWTQBWHP2FG5VVMYYE).`
+5. **Owner gate**: there is no game feel change. Record "Owner playtest/waiver: OPEN – this WP changes no
+   gameplay; the owner may waive with the reason 'no game feel change'." Never write a waiver yourself.
 
 ## Test Strategy
 
-- New `tests/unit/repin-reference.test.js` (synthetic); changed fidelity tests (kind-aware); the full existing
-  fidelity suite against the new reference is the acceptance test (identity, rename, hand-rewrite, mutations).
+- New: `tests/unit/lint-rules.test.js` (config pin plus one behaviour case per rule, temp dir, no network).
+- Changed: `game-fidelity.test.js` (real-source groups deleted) and `binding-names.test.js` (reference-free gate
+  plus two synthetic cases).
+- The evidence reviewers check is the proof runs below, recorded in the Activity Log.
+
+## Proof runs (record each summary line in the Activity Log)
+
+1. `npm run check` from the lane worktree: build OK; lint 0 errors / 0 warnings (42 infos); Vitest with **0
+   skipped** in the two fidelity files (record files / passed / skipped); Playwright all green. If the firing replay
+   misses its `player.health` tolerance under load, rerun it alone and then the full suite before calling it a
+   regression.
+2. **Bug-check proof**: in a game module, add a write to an imported binding and add an unlisted two-character
+   binding (for example `let qq = 0;`). Then `npm run lint` must fail at the write, and
+   `npx vitest run tests/unit/binding-names.test.js` must fail naming `qq`. Revert with
+   `git checkout -- src/game` and confirm `git status` shows no `src/game` change. Never commit the throwaway edit.
+3. `git grep -n identityEnforced -- ':!kitty-specs'` finds nothing. `git grep -n "check:fidelity"` finds nothing
+   outside `kitty-specs/`.
 
 ## Risks & Mitigations
 
 | Risk | Mitigation |
 |---|---|
-| Join order differs from ES evaluation order | Reuse the checker's `linkModuleGraph`; identity + mutation tests green |
-| Top-level name collision between modules | Refuse with file and name; fix outside this WP with the owner informed |
-| Squash merge drops `source_commit` | `source_tree` pin (content-addressed); post-merge `check:fidelity` |
-| Kept-names cannot be mapped | Three-step map with refusal; no guessing |
-| Non-deterministic output | No timestamps, sorted inputs, LF; idempotence test |
-| Gameplay change rides along | No `src/game/**` in the diff |
+| A rule set in the wrong group, so Biome refuses the config | Group names are listed above, and `npm run lint` fails fast on an unknown key |
+| A deleted helper was still used by a kept synthetic test | Delete a helper only after `grep -a` shows no remaining caller; the kept tests must still pass |
+| The rule tests pass vacuously (no diagnostics parsed) | Assert the exact `(file, rule)` pairs, and assert that `clean.js` has none; T042's manual "remove a rule" check |
+| README still points to `check:fidelity` or the Re-pin rule | The final grep in T045 step 3 |
+| Gameplay change rides along | The WP owns no `src/game/**` file; proof run 2 is reverted and checked |
 
 ## Definition of Done
 
-- [ ] T041–T045 done and marked done.
-- [ ] Fixture `kind: "joined-source"` with `source_commit` and `source_tree`; kept-names re-keyed.
-- [ ] `identityEnforced: true`; `npm run check` green with no fidelity skips; `check:fidelity` exit 0.
-- [ ] Idempotence proven; throwaway-edit proof recorded.
-- [ ] README Re-pin rule; owner waiver recorded as OPEN (or the owner's words).
+- [ ] T041–T045 done and marked done (`spec-kitty agent tasks mark-status T041 T042 T043 T044 T045 --status done`).
+- [ ] Four rules on; `npm run lint` 0/0; `lint-rules.test.js` green.
+- [ ] Real-source groups deleted; name gate reference-free; 0 fidelity skips; `identityEnforced` and
+  `check:fidelity` gone.
+- [ ] README retirement note and Bug checks paragraph; no Re-pin rule.
+- [ ] Proof runs recorded; commit contains only owned files and the SALT-008 sentence.
+- [ ] Owner playtest/waiver recorded as OPEN (or the owner's own words if given).
 
 ## Reviewer Guidance
 
-- `git show --stat`: no `src/game/**`, no `package.json`, no lockfile.
-- Read the join: uses the checker's linker; refusals cover the contract list.
-- Run the re-pin twice yourself; `git status` stays clean after the second run.
-- Confirm the squash-merge design change (`source_tree`) is explained in the README and the Activity Log.
+- `git show --stat`: only the owned files. No `src/game/**`, no `scripts/**`, no lockfile.
+- `game-fidelity.test.js` diff: only deletions (plus a possible `describe` rename); the kept synthetic and
+  capture tests are byte-identical.
+- Run `npx vitest run tests/unit/lint-rules.test.js tests/unit/binding-names.test.js tests/unit/game-fidelity.test.js`
+  and confirm 0 skipped.
+- Repeat proof run 2 yourself (and revert it).
+- Read the README fidelity section: past tense, retirement note citing DM-01M98MQ5YWTQBWHP2FG5VVMYYE, no Re-pin rule.
+
+## Out of scope (follow-ups)
+
+- Turning the 14 `src/game/**` Biome overrides back on, one at a time with a recorded reason each. This touches
+  game source, so it needs its own mission.
+- `baseline-tests.json` in this WP's folder captured `pytest` with 0 tests. If the claim recaptures it, check that
+  it used the Vitest runner.
 
 ## Activity Log
 
 - 2026-12-07T10:30:34Z – system – Prompt generated via /spec-kitty.tasks
+- 2026-12-07T16:30:00Z – claude – Replanned at the owner's request (DM-01M98MQ5YWTQBWHP2FG5VVMYYE, which supersedes DM-01M97Z4Y65683JHP7Z9ABQH305): retire the real-source fidelity comparison instead of re-pinning it. The first claim's Conductor run failed; its uncommitted re-pin edits (scripts/game-fidelity.mjs, tests/unit/game-helpers.test.js) were discarded without saving, at the owner's request, and the lane is clean at 60ce21d. Name gate: reference-free, as the owner chose. The kept-names records are not re-keyed, because the reference-free rule has no use for them (215 short bindings, all on the conventional list).

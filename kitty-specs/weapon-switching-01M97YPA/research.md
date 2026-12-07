@@ -7,8 +7,9 @@ Source facts were read from the code at `feat/weapon-switching` @ `7691936` (202
 
 | Decision Moment | Question | Answer |
 |---|---|---|
-| DM-01M97Z4Y65683JHP7Z9ABQH305 | Retire or re-base the game-fidelity check (README "Retirement rule")? | **Re-base at the end**: keep the check; the last WP re-pins the reference to the post-mission game source. Every later gameplay mission must re-pin again. |
+| DM-01M97Z4Y65683JHP7Z9ABQH305 | Retire or re-base the game-fidelity check (README "Retirement rule")? | **Re-base at the end**: keep the check; the last WP re-pins the reference to the post-mission game source. Every later gameplay mission must re-pin again. **Superseded by DM-01M98MQ5YWTQBWHP2FG5VVMYYE.** |
 | DM-01M97Z8SVBGXVST777S1NF1QFW | How do WPs before the re-pin pass `npm run check`? | **Recorded gate exception (SALT-008)**: the first WP adds `identityEnforced` to `tests/fixtures/fidelity-gates.json`, set `false`; the real-source fidelity tests show as skipped with the reason; the last WP re-pins and sets it back to `true`. |
+| DM-01M98MQ5YWTQBWHP2FG5VVMYYE | Replan WP09: re-pin or retire? (taken after WP08, supersedes DM-01M97Z4Y65683JHP7Z9ABQH305) | **Retire**: delete the real-source comparison in WP09; four Biome rules replace its bug checks; the binding-name gate is rewritten so it needs no reference; `game-fidelity.mjs` and its synthetic tests stay as the record. |
 | DM-01M97ZBPRPAMN37PXCYV2Q1ZET | Engineering Alignment | **Confirmed as written** (summarised in plan.md "Engineering Alignment"). |
 
 ---
@@ -45,6 +46,11 @@ then fail, so `npm run check` could not pass); deleting tests (loses the checker
 re-pin needs).
 
 ## R2 — How to re-pin the reference to the post-mission source
+
+> **Superseded by DM-01M98MQ5YWTQBWHP2FG5VVMYYE (2026-12-07): no re-pin.** The owner retired the real-source
+> comparison instead: a reference re-derived from the source can only show that the source equals itself, and it
+> would need re-pinning after every gameplay mission. The bug checks move to four Biome rules. See
+> contracts/fidelity-repin.md Phase 2 (retirement). This section is kept as history.
 
 **Facts.**
 - The reference today is re-derived in memory from the capture (`c27501f:index.html`) by
@@ -285,6 +291,7 @@ and the WP cannot close until the owner runs it or waives it (SALT-008).
 ## R15 — Supply chain (DIRECTIVE_051, SALT-006)
 
 **Decision.** No dependency is added, upgraded or removed (C-002). `package.json` and the lockfile must not
-change in any WP; a reviewer checks `git diff --stat` for both. Node stays at the pinned `>=26`. Because no
+change in any WP (one scripts-only exception: WP09 removes the `check:fidelity` script after the replan,
+DM-01M98MQ5YWTQBWHP2FG5VVMYYE; the dependency sections and the lockfile stay unchanged); a reviewer checks `git diff --stat` for both. Node stays at the pinned `>=26`. Because no
 dependency decision is made, no adversarial-squad pass is required for this plan; this is recorded here
 rather than silently skipped.

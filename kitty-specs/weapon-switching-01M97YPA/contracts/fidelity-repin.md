@@ -1,7 +1,8 @@
 # Contract: fidelity check exception and re-pin
 
-Owner decisions: DM-01M97Z4Y65683JHP7Z9ABQH305 (re-base at the end), DM-01M97Z8SVBGXVST777S1NF1QFW
-(recorded exception until then). Details: research R1, R2.
+Owner decisions: DM-01M97Z4Y65683JHP7Z9ABQH305 (re-base at the end; **superseded** by
+DM-01M98MQ5YWTQBWHP2FG5VVMYYE, retire instead), DM-01M97Z8SVBGXVST777S1NF1QFW (recorded exception until the
+last WP). Details: research R1 (R2 superseded).
 
 ## Phase 1 — the exception (first WP, no gameplay change)
 
@@ -23,49 +24,45 @@ Owner decisions: DM-01M97Z4Y65683JHP7Z9ABQH305 (re-base at the end), DM-01M97Z8S
 - Commit message and WP activity log record: "Gate exception (SALT-008): real-source fidelity tests paused
   until the re-pin, approved by the owner in DM-01M97Z8SVBGXVST777S1NF1QFW."
 
-## Phase 2 — the re-pin (last WP)
+## Phase 2 — retirement (last WP)
 
-### Command
+Supersedes the re-pin that this contract first specified. Owner decision DM-01M98MQ5YWTQBWHP2FG5VVMYYE
+(supersedes DM-01M97Z4Y65683JHP7Z9ABQH305). There is no re-pin script, no `joined-source` reference kind and no
+kept-names re-keying.
 
-```
-node scripts/repin-reference.mjs --commit <sha> [--dry-run]
-```
+**Why**: a reference re-derived from the source can only show that the source equals itself as of the last
+re-pin, and every gameplay mission would have to pause it and re-pin it, which is exactly when it would matter.
+The checker's real bug detectors (`cross-module-write`, `free-name`) need no reference, and Biome rules cover
+them.
 
-`<sha>`: the last commit on the mission branch that changes `src/game/**` (the re-pin commit itself
-changes only scripts, fixtures, tests and README).
+### Changes
 
-### Behaviour
-
-1. Read every `src/game/**/*.js` at `<sha>` via `git show`. Link from `src/game/saltline.js` with the
-   checker's evaluation-order linker.
-2. Emit the joined reference: the two `three` imports, then one `(() => { … })();` with every statement
-   in evaluation order, local `import` declarations dropped and `export` keywords stripped.
-3. Refuse (exit 2, nothing written) on: a top-level name declared by two modules, an import that is not a
-   local relative module or one of the two `three` imports, `export *`/`export default`/aliased
-   imports, a parse error, or a kept-names record that cannot be re-keyed.
-4. Write `tests/fixtures/game-reference.json`:
-   ```json
-   { "kind": "joined-source", "source_commit": "<sha>", "sha256": "…", "bytes": 0,
-     "statements": 0, "functions": 0, "modules": 0 }
-   ```
-5. Re-key each `tests/fixtures/kept-names/*.json` record's `ref` to the new reference offset
-   (old reference binding → source binding → new reference binding); names and roles unchanged.
-6. Set `identityEnforced` back to `true`.
-
-### Checker changes
-
-- `loadReference()` dispatches on `kind`: `capture` (default when absent; today's derivation) or
-  `joined-source` (re-run the join from git at `source_commit`, then verify the hash as today).
-- Identity test: `functionsMatched` and the module count come from the fixture, not from `360` and
-  `scripts/restructure/layout.json`.
-- Name report for `joined-source`: `unrenamed` = "≤2 characters and not on the conventional list";
-  `kept-conventional` unchanged.
+1. `biome.json`, top-level `linter.rules` (all linted files): `correctness.noUndeclaredVariables`,
+   `correctness.noUnresolvedImports`, `correctness.noConstAssign` and `suspicious.noImportAssign`, each `"error"`.
+2. `tests/unit/lint-rules.test.js`: asserts the four rules are configured, and that each one reports on a
+   synthetic probe in a temp project built from the project's own rule settings (and stays silent on a clean
+   file).
+3. `tests/unit/game-fidelity.test.js`: delete the identity, consistent-rename, hand-rewrite and mutation groups
+   and the Phase 1 gating. Keep the capture reference-chain, normaliser and synthetic-source tests as the
+   record.
+4. `tests/unit/binding-names.test.js`: the binding-name gate runs over `src/game/**` without a reference. A
+   declared binding of two characters or fewer must be on `tests/fixtures/conventional-names.json`. No skip
+   branch.
+5. `tests/fixtures/fidelity-gates.json`: `identityEnforced` removed. `package.json`: `check:fidelity` script
+   removed (scripts only; C-002 holds).
+6. Unchanged, as the record: `scripts/game-fidelity.mjs`, `scripts/derive-game-module.mjs`,
+   `tests/fixtures/game-reference.json` and `tests/fixtures/kept-names/*`.
 
 ### Acceptance
 
-- `npm run check` green with **no** fidelity skips; `npm run check:fidelity` exits 0.
-- All mutation cases fail the check at their mutation site against the new reference (the checker still
-  catches changes).
-- Running the command twice on the same `<sha>` produces byte-identical fixtures (idempotent).
-- README: "Retirement rule" replaced by "Re-pin rule" naming the command and stating that every mission
-  that changes gameplay on purpose re-pins in its last WP, with the exception pattern above in between.
+- `npm run check` green with **0 skipped** in `game-fidelity.test.js` and `binding-names.test.js`. `npm run lint`
+  0 errors / 0 warnings.
+- `lint-rules.test.js`: each of the four rules reports on its own probe, and nothing reports on the clean probe.
+- A throwaway write to an imported binding in a game module fails `npm run lint`, and a throwaway unlisted
+  two-character binding fails the name gate. Both are reverted.
+- No `identityEnforced` and no `check:fidelity` outside `kitty-specs/`.
+- README: the fidelity section is in the past tense, with a retirement note citing DM-01M98MQ5YWTQBWHP2FG5VVMYYE
+  and a "Bug checks" paragraph. The "Retirement rule" and "Exception in force" paragraphs are gone, and no
+  "Re-pin rule" is added.
+- Commit body: "Gate exception closed (SALT-008): real-source fidelity tests retired, identityEnforced removed
+  (DM-01M98MQ5YWTQBWHP2FG5VVMYYE)."

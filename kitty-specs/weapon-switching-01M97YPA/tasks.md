@@ -19,15 +19,17 @@ independently deliverable and reviewable. Subtask completion is recorded with
 - Module forms stay inside the README "How to edit the game" rules: named relative imports (imported name
   equals exported name, no `as`), `export function` / `export var|let|const` / `export class`; no default
   exports, export lists, re-exports or dynamic imports.
-- Every new **top-level** name is unique across all of `src/game/` (the WP09 re-pin join refuses a
-  collision). New code uses descriptive names (no new names of two characters or fewer except `i`/`j`/`k`
+- Every new **top-level** name is unique across all of `src/game/` (planned for the WP09 re-pin join; kept
+  as a naming rule after the replan retired the re-pin). New code uses descriptive names (no new names of two characters or fewer except `i`/`j`/`k`
   loop counters).
 - New code never calls `game.rng` or `game.rng.fork()` (research R3).
 - No file under `src/game/` grows past 2,000 lines unless it is already on the README waiver list.
-- `package.json` and `package-lock.json` never change (C-002); `src/styles/ui.css`, `index.html`,
+- `package.json` and `package-lock.json` never change (C-002), except that WP09 removes the `check:fidelity`
+  script (DM-01M98MQ5YWTQBWHP2FG5VVMYYE; scripts only, no dependency change); `src/styles/ui.css`, `index.html`,
   `tests/replays/*.json`, `tests/visual/__screenshots__/*` and `tests/fixtures/render-stats.json` never change.
 - `npm run check` is green before handoff (SALT-001, C-006). Until WP09, the real-source fidelity tests show
-  as skipped with the `identityEnforced=false` reason; that is the approved exception, not a failure.
+  as skipped with the `identityEnforced=false` reason; that is the approved exception, not a failure. WP09
+  retires them (DM-01M98MQ5YWTQBWHP2FG5VVMYYE).
 - Owner playtest (SALT-002, C-003): a WP that changes game feel or rendering is done only after the owner
   playtests it or explicitly waives the playtest. Unattended runs record the playtest as OPEN with exact
   steps; nobody invents a report or a waiver.
@@ -38,7 +40,7 @@ independently deliverable and reviewable. Subtask completion is recorded with
 WP01 → WP02 → WP03 → WP04 → WP05 → WP06 → WP07 → WP08 → WP09     (one execution lane: lane-a)
 ```
 
-Why one serial lane: WP01 pauses the real-source fidelity tests and WP09 restores them, so both must own
+Why one serial lane: WP01 pauses the real-source fidelity tests and WP09 retires them, so both must own
 `tests/fixtures/fidelity-gates.json` and the two fidelity test files. Spec Kitty puts WPs that share files in the
 same lane, and every other WP sits between WP01 and WP09 in the dependency graph, so any split into parallel lanes
 forms a lane cycle (finalize-tasks rejects it). Each code WP also owns `README.md` because it documents its own
@@ -287,7 +289,7 @@ module table and layout, playtest checklist, bench variant and the decision note
 
 ### Implementation Notes
 - WP02–WP07 each add their own README rows; WP08 checks them against the code and completes the rest.
-- The fidelity "Retirement rule" paragraph is WP09's; WP08 leaves the fidelity section as WP01 left it.
+- The fidelity "Retirement rule" paragraph is WP09's (replaced by its retirement note); WP08 leaves the fidelity section as WP01 left it.
 
 ### Parallel Opportunities
 - None (single serial lane).
@@ -300,27 +302,33 @@ module table and layout, playtest checklist, bench variant and the decision note
 
 ---
 
-## Work Package WP09: Fidelity re-pin (Priority: P0, last)
+## Work Package WP09: Fidelity retirement and lint bug checks (Priority: P0, last)
 
-**Goal**: Re-pin the game-fidelity reference to the post-mission source with a repeatable command, restore
-`identityEnforced: true`, and replace the README "Retirement rule" with a "Re-pin rule" (IC-07).
-**Independent Test**: `npm run check` green with no fidelity skips; `npm run check:fidelity` exits 0; every
-mutation case still fails at its site; the re-pin is idempotent.
-**Prompt**: `tasks/WP09-fidelity-repin.md`
-**Estimated prompt size**: ~560 lines
+**Goal**: End the SALT-008 exception by **retiring** the real-source fidelity comparison
+(DM-01M98MQ5YWTQBWHP2FG5VVMYYE, which supersedes DM-01M97Z4Y65683JHP7Z9ABQH305 "re-base at the end"). Its
+bug checks are replaced by four Biome rules, the binding-name gate is rewritten so it needs no reference, and the
+README fidelity section becomes a record (IC-07).
+**Independent Test**: `npm run check` green with 0 skipped in the two fidelity test files; `npm run lint` 0/0 with
+the four rules on; `tests/unit/lint-rules.test.js` shows each rule catching its bug; no `identityEnforced`, no
+`check:fidelity`.
+**Prompt**: `tasks/WP09-fidelity-repin.md` (filename kept from the first plan)
+**Estimated prompt size**: ~330 lines
 
 ### Included Subtasks
-- T041 `scripts/repin-reference.mjs`: read `src/game/**` at a commit, link with the checker's linker, emit the joined module, refuse on unsafe input (WP09)
-- T042 `game-reference.json` `kind` + `loadReference()` dispatch (`capture` / `joined-source`), hash-pinned (WP09)
-- T043 Name rule for `joined-source` and kept-names `ref` re-keying through the binding map (WP09)
-- T044 Tests: fixture-driven identity counts, `identityEnforced: true`, re-pin refusal and idempotence tests (WP09)
-- T045 Run the re-pin, full check with no skips, README "Re-pin rule", owner waiver handoff (WP09)
+- T041 Turn on `noImportAssign`, `noUndeclaredVariables`, `noUnresolvedImports`, `noConstAssign` in `biome.json` for every linted file (WP09)
+- T042 `tests/unit/lint-rules.test.js`: config pin plus one temp-project behaviour case per rule (WP09)
+- T043 Delete the real-source groups (identity, rename, hand rewrites, mutations) and WP01's gating from `game-fidelity.test.js`; keep the capture, normaliser and synthetic tests (WP09)
+- T044 Binding-name gate without a reference: a short name (two characters or fewer) must be on the conventional list; two synthetic cases (WP09)
+- T045 Remove `identityEnforced` and the `check:fidelity` script; README retirement note and "Bug checks"; proofs; owner waiver handoff (WP09)
 
 ### Implementation Notes
-- Reuse the checker's evaluation-order linker; do not write a second one.
-- `source_commit` = last mission commit that changes `src/game/**`.
-- Design change vs. `contracts/fidelity-repin.md`: the fixture also pins `source_tree` (the `src/game` tree id) and
-  the join reads through it, because this repo's mission merge is a squash merge and would orphan a lane commit.
+- Replanned after the first claim: no re-pin script, no `joined-source` reference, no kept-names re-keying.
+- Measured while replanning (post-mission lane source): the four rules report 0 findings across all 74 linted files;
+  all 215 short bindings in `src/game/` are on the conventional list.
+- Biome stdin mode does not name rules in 2.6.9; the rule tests use a temp project built from the project's own
+  rule settings.
+- Removing the `check:fidelity` script is the one `package.json` change in this mission. It touches scripts
+  only, and no dependency changes (C-002 holds).
 
 ### Parallel Opportunities
 - None; it is last.
@@ -329,7 +337,8 @@ mutation case still fails at its site; the re-pin is idempotent.
 - Depends on WP07, WP08.
 
 ### Risks & Mitigations
-- Evaluation order or top-level collisions: the script refuses rather than guesses; green identity and mutation tests are the acceptance test.
+- A kept synthetic test loses a helper it needs: delete a helper only after confirming nothing else calls it; the kept tests must still pass.
+- Rule tests pass vacuously: assert the exact (file, rule) pairs and that the clean file has none.
 
 ---
 
@@ -377,8 +386,8 @@ mutation case still fails at its site; the re-pin is idempotent.
 | T038 | README modules and layout | WP08 | [P] |
 | T039 | README playtest and bench | WP08 | [P] |
 | T040 | README decision note, verification | WP08 | No |
-| T041 | Re-pin script | WP09 | No |
-| T042 | Reference kinds | WP09 | No |
-| T043 | Joined-source name rule, kept-names re-key | WP09 | No |
-| T044 | Re-pin tests | WP09 | No |
-| T045 | Run re-pin, README Re-pin rule | WP09 | No |
+| T041 | Four Biome bug rules | WP09 | No |
+| T042 | Lint-rule tests | WP09 | No |
+| T043 | Retire real-source fidelity groups | WP09 | No |
+| T044 | Reference-free name gate | WP09 | No |
+| T045 | Fixture, script, README retirement, handoff | WP09 | No |

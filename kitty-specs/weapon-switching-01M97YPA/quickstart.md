@@ -34,7 +34,7 @@ npx playwright test --project weapons
 
 Until the last WP, `npm run check` shows the real-source fidelity tests as **skipped** with the reason
 `identityEnforced=false (DM-01M97Z8SVBGXVST777S1NF1QFW)`. That is the approved exception, not a failure.
-After the re-pin WP there are no fidelity skips.
+After the last WP (the fidelity retirement, DM-01M98MQ5YWTQBWHP2FG5VVMYYE) there are no fidelity skips.
 
 ## Owner-run performance check (SALT-003, NFR-001)
 
@@ -49,10 +49,12 @@ git worktree remove ../saltline-base
 
 PASS = frame time within +5% of the baseline. Report draw calls and triangles before/after in the WP.
 
-## Re-pin (last WP only)
+## Fidelity retirement (last WP only)
 
 ```bash
-node scripts/repin-reference.mjs --commit <last src/game commit> --dry-run
-node scripts/repin-reference.mjs --commit <last src/game commit>
-npm run check:fidelity   # exit 0
+npm run lint                                      # four bug rules on; 0 errors, 0 warnings
+npx vitest run tests/unit/lint-rules.test.js      # each rule catches its bug
+npx vitest run tests/unit/game-fidelity.test.js tests/unit/binding-names.test.js   # 0 skipped
 ```
+
+There is no re-pin and no `check:fidelity` script any more (DM-01M98MQ5YWTQBWHP2FG5VVMYYE).

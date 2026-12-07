@@ -14,8 +14,9 @@ so the HUD, player, loop and test hooks keep working unchanged. The rifle module
 and the existing replays stay exact. The switching rules live in a pure, unit-tested state module.
 
 This is the first mission that changes gameplay on purpose, so the game-fidelity check is paused by an
-owner-approved gate exception from the first WP and **re-pinned to the post-mission source in the last WP**
-(DM-01M97Z4Y65683JHP7Z9ABQH305, DM-01M97Z8SVBGXVST777S1NF1QFW).
+owner-approved gate exception from the first WP and **retired in the last WP**, with its bug checks replaced by
+four Biome rules (DM-01M98MQ5YWTQBWHP2FG5VVMYYE, which supersedes the earlier re-pin decision
+DM-01M97Z4Y65683JHP7Z9ABQH305; exception DM-01M97Z8SVBGXVST777S1NF1QFW).
 
 ## Engineering Alignment (confirmed: DM-01M97ZBPRPAMN37PXCYV2Q1ZET)
 
@@ -31,7 +32,8 @@ owner-approved gate exception from the first WP and **re-pinned to the post-miss
    a new `pistol_shot`; Controls panel and README updated; title legend unchanged.
 7. Vitest for the state module; a new Playwright `weapons` project via the frame driver (+ `wheel` input
    type); existing replays, screenshots and stats untouched.
-8. First WP: `identityEnforced: false` exception. Last WP: re-pin + `identityEnforced: true`. Bench and
+8. First WP: `identityEnforced: false` exception. Last WP: real-source comparison retired, four Biome bug
+   rules on, `identityEnforced` removed (DM-01M98MQ5YWTQBWHP2FG5VVMYYE). Bench and
    playtests are owner gates.
 
 ## Technical Context
@@ -44,7 +46,7 @@ owner-approved gate exception from the first WP and **re-pinned to the post-miss
 **Project Type**: single project (browser game, `src/game/**` ES modules)
 **Performance Goals**: steady 60 fps on a mid-range desktop GPU; frame time with the pistol drawn and while switching within 5% of the rifle-only baseline (NFR-001); zero per-frame allocations from switching/pistol fire (NFR-002); switch starts on the next rendered frame (NFR-005)
 **Constraints**: rifle-drawn behaviour bit-for-bit unchanged for the replays, screenshots and stats fixture (NFR-003); `src/styles/ui.css` is byte-pinned to the capture, so no CSS edits (research R10); no `game.rng` consumption by new code (research R3); existing colour tokens/fonts only (C-001)
-**Scale/Scope**: 2 weapons, 6 switch inputs over 4 devices, ~4 new game modules (~1.5–2.5k lines incl. procedural pistol geometry), 2 new test files, 1 new script (re-pin), README/Controls updates
+**Scale/Scope**: 2 weapons, 6 switch inputs over 4 devices, ~4 new game modules (~1.5–2.5k lines incl. procedural pistol geometry), 3 new test files (incl. lint-rule tests), no new script (the re-pin was replaced by retirement), README/Controls updates
 
 ## Charter Check
 
@@ -52,18 +54,18 @@ owner-approved gate exception from the first WP and **re-pinned to the post-miss
 
 | Directive | Requirement | Plan status |
 |---|---|---|
-| SALT-001 Boots and playable | `npm run check` green before each handoff; handoff says how to playtest | **Pass with recorded exception**: real-source fidelity tests skipped via `identityEnforced=false` until the re-pin (owner-approved, SALT-008). Every WP handoff includes playtest steps (quickstart.md). |
+| SALT-001 Boots and playable | `npm run check` green before each handoff; handoff says how to playtest | **Pass with recorded exception**: real-source fidelity tests skipped via `identityEnforced=false` until the last WP retires them (owner-approved, SALT-008; DM-01M98MQ5YWTQBWHP2FG5VVMYYE). Every WP handoff includes playtest steps (quickstart.md). |
 | SALT-002 Owner playtest | WP done only after playtest or waiver | Every WP that changes feel/rendering ends with an owner playtest step; unattended runs park such WPs as `blocked` with the exact unblock action (C-003). |
 | SALT-003 No frame-rate regression | before/after frame time, draw calls, triangles; no per-frame allocation; dispose | Pistol created at load, hidden when holstered; stats fixture proves no change with rifle drawn; pistol-drawn stats logged; owner bench (research R14). |
 | SALT-004 Look and feel | reuse tokens/fonts; flag styling changes | SWAP uses `.t-btn` + inline position with existing `--sar`/`--sab`; HUD label reuses `.h-wname`; pistol uses existing materials. Reviewers flag the SWAP button and pistol model explicitly. |
-| SALT-005 Restructure behaviour-preserving | no gameplay in restructure WPs; three.js stays r180 | The exception WP and the re-pin WP contain **no gameplay change**; gameplay WPs contain no restructuring. three.js unchanged. |
+| SALT-005 Restructure behaviour-preserving | no gameplay in restructure WPs; three.js stays r180 | The exception WP and the retirement WP contain **no gameplay change**; gameplay WPs contain no restructuring. three.js unchanged. |
 | SALT-006 Static, offline | no backend; deps need reason + check | No new dependency; procedural audio and geometry, no new assets. |
-| SALT-007 README current | controls, decisions | README controls table, playtest checklist, "where things live", fidelity "Re-pin rule" and decision notes updated. |
+| SALT-007 README current | controls, decisions | README controls table, playtest checklist, "where things live", fidelity retirement note, "Bug checks" and decision notes updated. |
 | SALT-008 Gate exceptions | owner approval recorded | DM-01M97Z8SVBGXVST777S1NF1QFW; recorded again in the WP and commit message. |
 | SALT-009 Lane topology | `meta.json` topology lanes | Verified `"topology": "lanes"` at plan time; re-check before the first implement claim. |
 | DIRECTIVE_001 / 024 Boundaries, locality | clear components, small blast radius | Facade + pure state module + separate pistol module; rifle edits limited to two hooks. |
 | DIRECTIVE_003 Decisions documented | material decisions recorded | research.md, decision moments, README decision notes. |
-| DIRECTIVE_030 / 041 Test gate, tests as scaffold | tests fail only on contract violation | Pure-logic tests assert outcomes; e2e checks real game state; fidelity tests skipped visibly (not deleted) during the exception and re-enabled after the re-pin. |
+| DIRECTIVE_030 / 041 Test gate, tests as scaffold | tests fail only on contract violation | Pure-logic tests assert outcomes; e2e checks real game state; fidelity tests skipped visibly (not deleted) during the exception, then deleted in the last WP because the owner retired the invariant they check (DM-01M98MQ5YWTQBWHP2FG5VVMYYE); lint-rule tests prove the replacement bug checks bite. |
 | DIRECTIVE_033 Targeted staging | stage only WP deliverables | Commits name files explicitly; `package.json`/lockfile must stay unchanged. |
 | DIRECTIVE_051 Supply chain | dependency checks | Not triggered (no dependency change); recorded in research R15. |
 
@@ -106,21 +108,22 @@ src/game/
 └── ui/menus.js                     # Controls panel rows (keyboard, touch, gamepad note)
 
 scripts/
-├── game-fidelity.mjs               # identityEnforced gate read; joined-source reference kind; name rule
-└── repin-reference.mjs             # NEW (last WP): join post-mission modules into the reference
+└── game-fidelity.mjs               # unchanged; the retired check, kept as the record
+
+biome.json                          # last WP: + four bug rules for every linted file
+package.json                        # last WP: - check:fidelity script (no dependency change)
 
 tests/
-├── fixtures/fidelity-gates.json    # + identityEnforced
-├── fixtures/game-reference.json    # re-pinned in the last WP (kind: joined-source)
-├── fixtures/kept-names/*.json      # refs re-keyed in the last WP
-├── unit/game-fidelity.test.js      # real-source cases gated by identityEnforced; fixture-driven counts
-├── unit/binding-names.test.js      # name gate gated by identityEnforced
+├── fixtures/fidelity-gates.json    # + identityEnforced (first WP), removed again (last WP)
+├── unit/game-fidelity.test.js      # real-source cases gated (first WP), then deleted (last WP)
+├── unit/binding-names.test.js      # name gate gated (first WP), then reference-free (last WP)
+├── unit/lint-rules.test.js         # NEW (last WP): the four bug rules are on and bite
 ├── unit/weapon-switch-state.test.js  # NEW
 ├── e2e/weapons.spec.js             # NEW (Playwright project "weapons")
 └── e2e/support/driver.js           # + wheel input type (snapshot unchanged)
 
 playwright.config.js                # + { name: 'weapons', testMatch: 'weapons.spec.js' }
-README.md                           # controls, playtest, where-things-live, Re-pin rule, decision notes
+README.md                           # controls, playtest, where-things-live, fidelity retirement, decision notes
 ```
 
 **Structure Decision**: single project; new code goes into `src/game/weapons/` next to the rifle, following the
@@ -160,7 +163,7 @@ Per-frame order inside `arsenal.update(dt)`: read requests → `switchState.step
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
-| Real-source fidelity tests skipped during the mission | The check compares against the pre-change reference and cannot pass deliberate gameplay code | Owner chose re-pin at the end (DM-01M97Z4Y65683JHP7Z9ABQH305) and approved the interim skip (DM-01M97Z8SVBGXVST777S1NF1QFW); re-pinning in every WP was offered and not chosen |
+| Real-source fidelity tests skipped during the mission | The check compares against the pre-change reference and cannot pass deliberate gameplay code | Owner chose re-pin at the end (DM-01M97Z4Y65683JHP7Z9ABQH305) and approved the interim skip (DM-01M97Z8SVBGXVST777S1NF1QFW); re-pinning in every WP was offered and not chosen. Later replanned: the last WP retires the comparison instead (DM-01M98MQ5YWTQBWHP2FG5VVMYYE) |
 | SWAP button positioned by inline style | `ui.css` is byte-pinned to the capture by `tests/unit/fidelity.test.js` | Editing `ui.css` or adding a stylesheet breaks that pin and would need a second exception |
 
 ## Implementation Concern Map
@@ -213,13 +216,13 @@ Per-frame order inside `arsenal.update(dt)`: read requests → `switchState.step
 - **Sequencing/depends-on**: IC-02, IC-03, IC-04 (can grow alongside them; each gameplay concern should land its own e2e cases)
 - **Risks**: Firing must use `Enter` (synthetic mouse has no effect without pointer lock); the firing replay can flake under 3-worker load, so rerun it alone before calling it a regression; the snapshot shape must not change.
 
-### IC-07 — Fidelity re-pin
+### IC-07 — Fidelity retirement and lint bug checks
 
-- **Purpose**: Make the fidelity check meaningful again against the post-mission game, as a repeatable command for later gameplay missions.
-- **Relevant requirements**: NFR-004, C-006; owner decisions DM-01M97Z4Y65683JHP7Z9ABQH305 / DM-01M97Z8SVBGXVST777S1NF1QFW; contracts/fidelity-repin.md Phase 2
-- **Affected surfaces**: `scripts/repin-reference.mjs` (new), `scripts/game-fidelity.mjs` (`loadReference` kinds, name rule), `tests/fixtures/game-reference.json`, `tests/fixtures/kept-names/*.json`, `tests/fixtures/fidelity-gates.json`, `tests/unit/game-fidelity.test.js`, README
+- **Purpose**: End the gate exception by retiring the real-source fidelity comparison, which can only be re-based by re-deriving the reference from the source it checks, and keep its real bug detection as Biome rules that never need re-basing. (Replanned; the first plan was a re-pin.)
+- **Relevant requirements**: NFR-004, C-006; owner decisions DM-01M98MQ5YWTQBWHP2FG5VVMYYE (supersedes DM-01M97Z4Y65683JHP7Z9ABQH305) / DM-01M97Z8SVBGXVST777S1NF1QFW; contracts/fidelity-repin.md Phase 2 (retirement)
+- **Affected surfaces**: `biome.json` (four rules), `package.json` (`check:fidelity` script removed), `tests/unit/lint-rules.test.js` (new), `tests/unit/game-fidelity.test.js` (real-source groups deleted), `tests/unit/binding-names.test.js` (reference-free gate), `tests/fixtures/fidelity-gates.json`, README
 - **Sequencing/depends-on**: last; after every concern that changes `src/game/**`
-- **Risks**: Evaluation order in the join must match the linker (reuse it, don't reimplement); top-level name collisions from new modules (new code must use unique, descriptive top-level names); kept-names re-keying; no gameplay change in this concern.
+- **Risks**: Deleting a helper a kept synthetic test still uses; rule tests passing vacuously; no gameplay change in this concern.
 
 ## Owner gates and unattended runs
 
@@ -229,6 +232,6 @@ Per-frame order inside `arsenal.update(dt)`: read requests → `switchState.step
 ## Risks summary
 
 1. Exact movement replay broken by RNG or boot-order changes → research R3, contract arsenal-api "rifle first".
-2. Fidelity re-pin harder than planned (evaluation order, name collisions) → reuse the checker's linker; the re-pin refuses rather than guesses.
+2. Fidelity retirement removes a helper a kept synthetic test needs → delete only helpers with no remaining caller; kept tests must stay green. (Replaced the re-pin risk after DM-01M98MQ5YWTQBWHP2FG5VVMYYE.)
 3. Trackpad wheel noise causing unwanted switches → notch rule; owner playtest tunes thresholds.
 4. Pistol model cost on weak GPUs → triangle budget (≤ 25% of the rifle), hidden when holstered, owner bench.

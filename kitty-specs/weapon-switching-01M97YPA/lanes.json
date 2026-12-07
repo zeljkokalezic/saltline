@@ -20,10 +20,11 @@
       ],
       "write_scope": [
         "README.md",
+        "biome.json",
+        "package.json",
         "playwright.config.js",
         "scripts/bench-compare.mjs",
         "scripts/game-fidelity.mjs",
-        "scripts/repin-reference.mjs",
         "src/game/audio/audio-engine.js",
         "src/game/audio/sound-generators.js",
         "src/game/input/input.js",
@@ -43,8 +44,8 @@
         "tests/unit/bench-compare.test.js",
         "tests/unit/binding-names.test.js",
         "tests/unit/game-fidelity.test.js",
+        "tests/unit/lint-rules.test.js",
         "tests/unit/pistol-shot-sound.test.js",
-        "tests/unit/repin-reference.test.js",
         "tests/unit/weapon-switch-state.test.js"
       ],
       "predicted_surfaces": [
