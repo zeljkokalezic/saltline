@@ -124,6 +124,9 @@
       "last_event_id": "01M98CSB522PYCQGZ7HFJD7ZK6",
       "last_transition_at": "2026-12-07T13:58:40.546237+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: P-12 pistol (procedural model + viewmodel) created by the arsenal after the rifle, semi-automatic fire, own ammunition and reload, own seeded RNG; bench --query added. npm run check green, stats fixture and both replays unchanged. Two things to rule on, both recorded in the Activity Log: the 25-percent triangle target is not met (44.3 percent, because the two required gloved hands are 40.7 percent of the rifle on their own; the pistol's own model is 6.2 percent of the rifle's), and the owner bench plus owner playtest are OPEN with exact steps."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 1578061,
