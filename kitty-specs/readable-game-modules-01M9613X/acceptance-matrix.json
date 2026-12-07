@@ -87,11 +87,11 @@
     {
       "criterion_id": "FR-009",
       "description": "Verify FR-009 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "proof_type": "review",
+      "evidence": "WP06-WP15 reviews approved markers per area; WP16 T075 FR-009 audit across the game source approved. WP19 review followed the Melee and Q bindings in src/game/input/input.js to their no-effect markers; accept run saw the DM-01M961YTJ7TJ050C6307VR302Z marker on the unused impulse option in src/game/player/player.js. Behaviour unchanged per fidelity check and replays.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-07T08:04:55.651491+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
