@@ -312,7 +312,7 @@
     },
     "WP10": {
       "actor": "user",
-      "agent": "claude",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 2,
@@ -332,13 +332,13 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 871845,
-      "shell_pid_created_at": "1796600584.24",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T048": "done",
-        "T049": "done",
-        "T050": "done",
-        "T051": "done"
+        "T048": "planned",
+        "T049": "planned",
+        "T050": "planned",
+        "T051": "planned"
       }
     },
     "WP11": {
