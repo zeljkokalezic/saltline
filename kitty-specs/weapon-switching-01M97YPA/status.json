@@ -27,6 +27,9 @@
       "last_event_id": "01M983AA9E2FVAXXDEB6EYH03G",
       "last_transition_at": "2026-12-07T11:13:10.958043+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: identityEnforced=false in tests/fixtures/fidelity-gates.json; the five real-source groups (identity, rename, 5 hand-rewrites, 11 mutations, binding-name gate) skip with the re-pin reason; README records the exception. Commit 27c6d1f. npm run check green (262 passed / 19 skipped; Playwright 10 passed); flip-to-true 60/60 pass; throwaway gameplay edit stayed green and was reverted."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 1578061,
