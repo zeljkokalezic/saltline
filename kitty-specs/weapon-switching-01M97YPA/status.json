@@ -1,7 +1,7 @@
 {
-  "event_count": 80,
-  "last_event_id": "01M993KEFJR6J7AV8BA0SN3RFV",
-  "materialized_at": "2026-12-07T20:37:24.594117+00:00",
+  "event_count": 81,
+  "last_event_id": "01M993M7G5VQQVXQ2E4Q3QDBE7",
+  "materialized_at": "2026-12-07T20:37:50.213578+00:00",
   "mission_number": "",
   "mission_slug": "weapon-switching-01M97YPA",
   "mission_type": "software-dev",
@@ -11,8 +11,8 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 0,
-    "in_progress": 1,
+    "for_review": 1,
+    "in_progress": 0,
     "in_review": 0,
     "planned": 0
   },
@@ -120,9 +120,9 @@
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 5,
-      "lane": "in_progress",
-      "last_event_id": "01M993KEFJR6J7AV8BA0SN3RFV",
-      "last_transition_at": "2026-12-07T20:37:24.594117+00:00",
+      "lane": "for_review",
+      "last_event_id": "01M993M7G5VQQVXQ2E4Q3QDBE7",
+      "last_transition_at": "2026-12-07T20:37:50.213578+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review: P-12 pistol (procedural model + viewmodel) created by the arsenal after the rifle, semi-automatic fire, own ammunition and reload, own seeded RNG; bench --query added. npm run check green, stats fixture and both replays unchanged. Two things to rule on, both recorded in the Activity Log: the 25-percent triangle target is not met (44.3 percent, because the two required gloved hands are 40.7 percent of the rifle on their own; the pistol's own model is 6.2 percent of the rifle's), and the owner bench plus owner playtest are OPEN with exact steps.",
@@ -144,13 +144,13 @@
       "shell_pid": null,
       "shell_pid_created_at": null,
       "subtasks": {
-        "T017": "planned",
-        "T018": "planned",
-        "T019": "planned",
-        "T020": "planned",
-        "T021": "planned",
-        "T022": "planned",
-        "T023": "planned"
+        "T017": "done",
+        "T018": "done",
+        "T019": "done",
+        "T020": "done",
+        "T021": "done",
+        "T022": "done",
+        "T023": "done"
       }
     },
     "WP05": {
