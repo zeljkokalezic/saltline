@@ -78,10 +78,10 @@
       "criterion_id": "FR-008",
       "description": "Verify FR-008 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "WP19 T088/T089 (review approved): visual 10/10, replay 10/10, stats exact (494 draw calls, 2,902,527 triangles). Accept run in lane-d at 5e0fc9a: git diff e033610 over tests/visual, tests/replays, tests/fixtures/render-stats.json is empty (nothing refreshed); npm run check passes 4 visual scenes, movement and firing replays and render stats.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-07T08:04:50.369906+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
